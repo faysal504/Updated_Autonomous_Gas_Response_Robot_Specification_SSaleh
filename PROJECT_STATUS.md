@@ -4,22 +4,24 @@ _Last updated: 2026-10-28_
 
 ## Current milestone
 
-**M0 — Requirements and repository** (in progress)
+**M1 — Reproducible development environment** (not started)
 
-M0 acceptance criteria (from the specification):
+M1 acceptance criteria (from the specification):
 
-- [x] Private GitHub repository exists (`faysal504/Updated_Autonomous_Gas_Response_Robot_Specification_SSaleh`)
+- [ ] Documented installation commands succeed
+- [ ] Version checks and a sample launch work
+- [ ] Compatibility (Ubuntu, ROS 2 Humble, Gazebo, TurtleBot3) is recorded
+
+## Completed milestones
+
+### M0 — Requirements and repository ✅ (2026-10-28)
+
+- [x] Private GitHub repository exists (verified: repository is private)
 - [x] Specification committed (`docs/specification/`)
 - [x] Decision log committed (`DECISIONS.md`)
 - [x] Next-step status present (this file)
-- [ ] No secrets committed — to be confirmed by the user reviewing the repository
-- [ ] M0 changes merged into `main`
-
-## Verified completed work
-
-- Specification v1.0 reviewed; four spec conflicts discussed and decided (see `DECISIONS.md` D-001 to D-004).
-
-Nothing has been installed or tested yet.
+- [x] No secrets committed (reviewed by user in faysal504/Updated_Autonomous_Gas_Response_Robot_Specification_SSaleh#1)
+- [x] M0 changes merged into `main` (merge commit `5739d5f`)
 
 ## Environment status
 
@@ -32,7 +34,7 @@ Nothing has been installed or tested yet.
 
 ## Blockers
 
-None for M0.
+None.
 
 ## Open items (not blocking now)
 
@@ -40,5 +42,4 @@ See `DECISIONS.md` → Open items (O-001 to O-003).
 
 ## Next step
 
-Finish M0: merge the `m0-repository-setup` branch into `main`. Then start M1 by confirming
-the state of the Ubuntu 22.04 VMware installation on the development PC.
+Start M1: confirm whether Ubuntu 22.04 is already installed in VMware on the development PC.
