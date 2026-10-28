@@ -77,8 +77,9 @@ sudo apt install ros-humble-turtlebot3 ros-humble-turtlebot3-simulations
     -file /opt/ros/humble/share/turtlebot3_gazebo/models/turtlebot3_waffle/model.sdf \
     -x -2.0 -y -0.5 -z 0.01
   ```
-  or stop and relaunch. Later launches spawned normally (~6 s). If it recurs, raise the spawn
-  timeout in our own launch file (M2) rather than editing installed packages.
+  or stop and relaunch. Later launches spawned normally (~6 s), and three consecutive M2
+  launches spawned in 1.2–2.0 s, so this is a first-launch (cold cache) effect. If it recurs,
+  raise the spawn timeout in our own launch file rather than editing installed packages.
 
 ## Shell configuration
 

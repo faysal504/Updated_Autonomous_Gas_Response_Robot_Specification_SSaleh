@@ -19,3 +19,11 @@
   known first-launch spawn timeout.
 - Recorded decision D-004 (Gazebo Classic 11, apt binaries); narrowed open item O-003.
 - `PROJECT_STATUS.md` marks M1 complete and moves to M2.
+
+## 2026-10-28 — M2 simulation platform complete
+
+- Added `docs/simulation_guide.md`: launch/RViz/teleop commands, topic rates and frames,
+  TF tree, simulation-vs-hardware differences.
+- Spawn repeatability confirmed (3/3); updated the known-issue note in
+  `docs/development_environment.md`.
+- `PROJECT_STATUS.md` marks M2 complete and moves to M3.
