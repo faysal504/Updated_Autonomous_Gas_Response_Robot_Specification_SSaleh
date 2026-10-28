@@ -61,6 +61,23 @@ specification v1.0 PDF, **this log takes precedence**.
   e-Manual. Same version (2.3.8); apt binaries need no build and are easier to reproduce.
 - **Details:** `docs/development_environment.md`.
 
+## D-005 — SLAM Toolbox for SLAM and localization
+
+- **Date:** 2026-10-28
+- **Status:** Confirmed by user
+- **Context:** M3 needs a LiDAR SLAM package for Humble. Both candidates were already
+  installed as dependencies: SLAM Toolbox 2.6.10 (via `nav2_bringup`) and Cartographer
+  (via `turtlebot3`).
+- **Evidence:** SLAM Toolbox is actively maintained, used by the official Nav2 SLAM tutorial,
+  and launched by `nav2_bringup/slam_launch.py`; it supports saving a map and later
+  localizing on it. The Cartographer README states it is "no longer actively maintained".
+- **Decision:** Use SLAM Toolbox. No installation needed.
+- **Alternative kept as fallback:** Cartographer (installed; can run on scan matching alone).
+- **Constraint (user):** no IMU. The hardware list in the specification has no IMU, so the
+  design must not rely on one. The simulated Waffle has an IMU, but it is not used.
+- **Consequence:** SLAM Toolbox needs an `odom → base_footprint` transform. In simulation the
+  diff-drive plugin provides it from wheel motion; the real TS100 has no encoders. See O-004.
+
 ---
 
 ## Open items
@@ -69,6 +86,7 @@ specification v1.0 PDF, **this log takes precedence**.
 |---|---|---|---|
 | O-001 | Arduino Uno R3 pins: touchscreen shield vs. L298N | M7 | Shield model unknown. Common Uno TFT shields leave ~4–5 free pins; L298N normally needs 6. Possible fixes: different wiring scheme, different motor driver, or separate board for the display. Shield model needed by M7. |
 | O-002 | Pi 5 power-bank 5 A negotiation and runtime | Pi setup / M7 | See D-002. |
-| O-003 | Package compatibility with Humble (RPLIDAR C1 driver, frontier exploration, SO-101 software) | M3–M8 | Gazebo/TurtleBot3 part resolved by D-004. Remaining items: verify each before installing, at the milestone that needs it. |
+| O-003 | Package compatibility with Humble (RPLIDAR C1 driver, frontier exploration, SO-101 software) | M3–M8 | Gazebo/TurtleBot3 part resolved by D-004; SLAM resolved by D-005. Remaining items: verify each before installing, at the milestone that needs it. |
+| O-004 | Odometry source on the real TS100 (no wheel encoders, no IMU) | Before M7 | Only the LiDAR is available, so odometry must come from scan matching (laser odometry, e.g. a scan-to-scan matcher feeding `odom → base_footprint`). Select and verify a Humble-compatible package; consider testing SLAM in simulation with laser odometry instead of wheel odometry before hardware. Adding an IMU or encoders would be a hardware change requiring user approval. |
 
 All other open engineering questions from specification section 14 remain open.

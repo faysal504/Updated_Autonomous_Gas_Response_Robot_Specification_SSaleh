@@ -61,10 +61,9 @@ None.
 
 ## Open items (not blocking now)
 
-See `DECISIONS.md` → Open items (O-001 to O-003).
+See `DECISIONS.md` → Open items (O-001 to O-004).
 
 ## Next step
 
-Merge the M2 branch into `main`, then start M3: verify SLAM Toolbox compatibility with Humble
-and choose the SLAM package (SLAM Toolbox vs. the already-installed Cartographer) before
-installing anything.
+M3: add `3_slam.launch.py` (SLAM Toolbox, D-005) to `gas_robot_bringup` and build a first map
+of `turtlebot3_world` with keyboard teleop.
