@@ -3,9 +3,9 @@ project(gas_robot_bringup)
 
 find_package(ament_cmake REQUIRED)
 
-# This package has no compiled code: it only installs launch, RViz (and later config) files.
+# This package has no compiled code: it only installs launch, RViz and config files.
 # Guides for each part are in docs/ (not installed).
-install(DIRECTORY launch rviz
+install(DIRECTORY launch rviz config
   DESTINATION share/${PROJECT_NAME}
 )
 

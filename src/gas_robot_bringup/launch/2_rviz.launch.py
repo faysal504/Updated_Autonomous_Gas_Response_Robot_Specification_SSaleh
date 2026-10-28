@@ -2,26 +2,23 @@
 
 RViz does not simulate anything; it only displays ROS data. Start Part 1 first.
 
-Displays (from rviz/simulation.rviz):
-  - Grid           reference grid
-  - TF             coordinate frames (odom, base_footprint, base_scan, ...)
-  - LaserScan      LiDAR points from /scan
-  - Odometry       pose estimates from /odom
-  - RobotModel     3D robot model from /robot_description
+Layouts (rviz/<layout>.rviz):
+  simulation   Grid, TF, LaserScan, Odometry, RobotModel; fixed frame odom   (Parts 1-2)
+  slam         same + Map (/map); fixed frame map                           (Part 3)
 
 Run:
-  ros2 launch gas_robot_bringup 2_rviz.launch.py
+  ros2 launch gas_robot_bringup 2_rviz.launch.py                 # simulation layout
+  ros2 launch gas_robot_bringup 2_rviz.launch.py layout:=slam    # with the SLAM map
 
 Options (all optional):
-  rviz_config:=/path/to/file.rviz   use a different display layout
+  layout:=simulation|slam            choose a layout from rviz/
+  rviz_config:=/path/to/file.rviz    use any other layout file (overrides layout)
 """
-
-import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 
 
@@ -30,8 +27,12 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument(
+            'layout', default_value='simulation',
+            description='RViz layout name in rviz/ (simulation, slam)'),
+        DeclareLaunchArgument(
             'rviz_config',
-            default_value=os.path.join(bringup_dir, 'rviz', 'simulation.rviz'),
+            default_value=PathJoinSubstitution(
+                [bringup_dir, 'rviz', [LaunchConfiguration('layout'), '.rviz']]),
             description='RViz display configuration file'),
 
         Node(

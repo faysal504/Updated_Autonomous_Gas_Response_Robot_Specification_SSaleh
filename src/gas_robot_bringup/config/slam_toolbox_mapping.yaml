@@ -1,0 +1,78 @@
+# SLAM Toolbox parameters for building a map (Part 3, decision D-005).
+#
+# Based on slam_toolbox 2.6.10 config/mapper_params_online_async.yaml.
+# Changed from that file (search "PROJECT"):
+#   - max_laser_range: 20.0 -> 3.5   (simulated TurtleBot3 LiDAR range; re-tune for RPLIDAR C1)
+# Everything else is the upstream default. Edit values here, never under /opt.
+
+slam_toolbox:
+  ros__parameters:
+
+    # --- Solver (optimises the pose graph; leave as is) ---
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type: TRADITIONAL_DOGLEG
+    ceres_loss_function: None
+
+    # --- Frames and topics ---
+    odom_frame: odom              # frame from odometry (simulation: wheel odometry)
+    map_frame: map                # frame SLAM creates
+    base_frame: base_footprint    # robot frame on the ground
+    scan_topic: /scan
+    use_map_saver: true
+    mode: mapping                 # mapping = build a new map; localization = use a saved map
+
+    debug_logging: false
+    throttle_scans: 1                 # use every Nth scan (1 = all)
+    transform_publish_period: 0.02    # [s] how often map -> odom is published
+    map_update_interval: 5.0          # [s] how often /map is republished (lower = livelier map, more CPU)
+    resolution: 0.05                  # [m] size of one map cell (smaller = finer map, more memory)
+    min_laser_range: 0.0              # [m] ignore closer readings when drawing the map
+    max_laser_range: 3.5              # [m] PROJECT: simulated LiDAR max range (upstream 20.0)
+    minimum_time_interval: 0.5        # [s] min time between scans added to the map
+    transform_timeout: 0.2
+    tf_buffer_duration: 30.
+    stack_size_to_use: 40000000       # needed to save large maps
+    enable_interactive_mode: true
+
+    # --- When a new scan is added ---
+    use_scan_matching: true
+    use_scan_barycenter: true
+    minimum_travel_distance: 0.5      # [m] robot must move this far before adding a scan
+    minimum_travel_heading: 0.5       # [rad] ...or turn this much
+    scan_buffer_size: 10
+    scan_buffer_maximum_scan_distance: 10.0
+    link_match_minimum_response_fine: 0.1
+    link_scan_maximum_distance: 1.5
+
+    # --- Loop closure (recognising a place seen before and correcting drift) ---
+    loop_search_maximum_distance: 3.0
+    do_loop_closing: true
+    loop_match_minimum_chain_size: 10
+    loop_match_maximum_variance_coarse: 3.0
+    loop_match_minimum_response_coarse: 0.35
+    loop_match_minimum_response_fine: 0.45
+
+    # --- Correlation (scan matching search window) ---
+    correlation_search_space_dimension: 0.5
+    correlation_search_space_resolution: 0.01
+    correlation_search_space_smear_deviation: 0.1
+
+    loop_search_space_dimension: 8.0
+    loop_search_space_resolution: 0.05
+    loop_search_space_smear_deviation: 0.03
+
+    # --- Scan matcher ---
+    distance_variance_penalty: 0.5
+    angle_variance_penalty: 1.0
+
+    fine_search_angle_offset: 0.00349
+    coarse_search_angle_offset: 0.349
+    coarse_angle_resolution: 0.0349
+    minimum_angle_penalty: 0.9
+    minimum_distance_penalty: 0.5
+    use_response_expansion: true
+    min_pass_through: 2
+    occupancy_threshold: 0.1
