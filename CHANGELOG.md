@@ -36,3 +36,10 @@
   120 s spawn timeout) and `2_rviz.launch.py` (project-owned `rviz/simulation.rviz`, sim time).
 - Added part guides in `src/gas_robot_bringup/docs/` (simulation, RViz, teleop).
 - Tested by the user: both parts start in sequence; custom start pose works.
+
+## 2026-10-28 — Recovery guide
+
+- Added `docs/recovery.md`: resume prompt for a new session, full rebuild of the PC (locale,
+  ROS 2 apt source, Humble, project packages, clone, build, shell and Git setup).
+- Recorded D-005 (SLAM Toolbox, no IMU) and O-004 (odometry without encoders or IMU).
+- README links all guides.
