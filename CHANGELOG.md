@@ -6,3 +6,16 @@
 - Added `README.md`, `.gitignore`, `PROJECT_STATUS.md`, `DECISIONS.md`, `CHANGELOG.md`,
   and `docs/MASTER_PROMPT.md`.
 - Recorded decisions D-001 to D-003 and open items O-001 to O-003.
+
+## 2026-10-28 — M0 complete
+
+- M0 merged into `main` (faysal504/Updated_Autonomous_Gas_Response_Robot_Specification_SSaleh#1). `PROJECT_STATUS.md` moved to M1.
+
+## 2026-10-28 — M1 development environment complete
+
+- Installed Gazebo Classic 11.10.2 (`ros-humble-gazebo-ros-pkgs`) and TurtleBot3
+  (`ros-humble-turtlebot3`, `ros-humble-turtlebot3-simulations`) from apt on the VMware PC.
+- Added `docs/development_environment.md`: versions, install commands, verification results,
+  known first-launch spawn timeout.
+- Recorded decision D-004 (Gazebo Classic 11, apt binaries); narrowed open item O-003.
+- `PROJECT_STATUS.md` marks M1 complete and moves to M2.

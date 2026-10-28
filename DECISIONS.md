@@ -45,6 +45,22 @@ specification v1.0 PDF, **this log takes precedence**.
   LiDAR's 360° scan plane; it stays within the robot footprint used by Nav2; arm behaviour
   from this pose when the E-stop removes servo power (drop risk).
 
+## D-004 — Gazebo Classic 11 with TurtleBot3 apt binary packages
+
+- **Date:** 2026-10-28
+- **Status:** Confirmed by user
+- **Context:** The PC already had Gazebo Fortress (Ignition 6) and `ros_gz` from an earlier
+  install. The specification leaves the Gazebo release to be verified.
+- **Evidence:** `turtlebot3_gazebo` 2.3.8 (`humble` branch `package.xml`) and the apt package
+  `ros-humble-turtlebot3-gazebo` both depend on `gazebo_ros_pkgs` (Gazebo Classic), not `ros_gz`.
+  A dry-run install of Gazebo Classic removed no packages (no conflict with Fortress).
+- **Decision:** Use Gazebo Classic 11 (11.10.2) with `ros-humble-turtlebot3` and
+  `ros-humble-turtlebot3-simulations` from apt, not built from source.
+  Leave Fortress installed but unused.
+- **Alternative rejected:** Building `turtlebot3_simulations` from source as in the ROBOTIS
+  e-Manual. Same version (2.3.8); apt binaries need no build and are easier to reproduce.
+- **Details:** `docs/development_environment.md`.
+
 ---
 
 ## Open items
@@ -53,6 +69,6 @@ specification v1.0 PDF, **this log takes precedence**.
 |---|---|---|---|
 | O-001 | Arduino Uno R3 pins: touchscreen shield vs. L298N | M7 | Shield model unknown. Common Uno TFT shields leave ~4–5 free pins; L298N normally needs 6. Possible fixes: different wiring scheme, different motor driver, or separate board for the display. Shield model needed by M7. |
 | O-002 | Pi 5 power-bank 5 A negotiation and runtime | Pi setup / M7 | See D-002. |
-| O-003 | Package compatibility with Humble (RPLIDAR C1 driver, frontier exploration, SO-101 software) | M1 | Verify before installing. |
+| O-003 | Package compatibility with Humble (RPLIDAR C1 driver, frontier exploration, SO-101 software) | M3–M8 | Gazebo/TurtleBot3 part resolved by D-004. Remaining items: verify each before installing, at the milestone that needs it. |
 
 All other open engineering questions from specification section 14 remain open.
