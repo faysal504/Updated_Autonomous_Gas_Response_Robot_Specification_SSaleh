@@ -27,3 +27,12 @@
 - Spawn repeatability confirmed (3/3); updated the known-issue note in
   `docs/development_environment.md`.
 - `PROJECT_STATUS.md` marks M2 complete and moves to M3.
+
+## 2026-10-28 — Workspace and `gas_robot_bringup` package
+
+- The repository is now the ROS 2 workspace (`src/`); build with `colcon build --symlink-install`.
+- Added `gas_robot_bringup` with one launch file per part, for testing and presentation:
+  `1_simulation.launch.py` (world/start-pose arguments, waffle model set automatically,
+  120 s spawn timeout) and `2_rviz.launch.py` (project-owned `rviz/simulation.rviz`, sim time).
+- Added part guides in `src/gas_robot_bringup/docs/` (simulation, RViz, teleop).
+- Tested by the user: both parts start in sequence; custom start pose works.

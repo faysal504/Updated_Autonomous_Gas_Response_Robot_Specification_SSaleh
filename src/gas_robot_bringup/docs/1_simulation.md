@@ -1,0 +1,104 @@
+# Part 1 — Simulation
+
+**File:** `launch/1_simulation.launch.py`
+**Purpose:** start a Gazebo Classic 11 world with a TurtleBot3 Waffle, the stand-in for the
+real TS100 robot during navigation development.
+
+## Run
+
+Development PC (VMware Ubuntu). Close Firefox first to free RAM.
+
+```bash
+cd ~/gas_response_robot && source install/setup.bash
+ros2 launch gas_robot_bringup 1_simulation.launch.py
+```
+
+Stop with `Ctrl+C`.
+
+Expected: Gazebo window with the robot among hexagonal pillars; terminal shows
+`Successfully spawned entity [waffle]`.
+
+## What it starts
+
+| Process | Role |
+|---|---|
+| `gzserver` | Physics engine and simulated sensors |
+| `gzclient` | Gazebo 3D window (can be closed without stopping the simulation) |
+| `robot_state_publisher` | Publishes the robot's fixed TF frames from its URDF |
+| `spawn_entity.py` | Inserts the robot into the world, then exits |
+
+Nodes running inside Gazebo (from the robot model):
+
+| Node | Publishes / subscribes |
+|---|---|
+| `/turtlebot3_laserscan` | publishes `/scan` (LiDAR) |
+| `/turtlebot3_imu` | publishes `/imu` |
+| `/turtlebot3_diff_drive` | subscribes `/cmd_vel`, publishes `/odom` and TF `odom → base_footprint` |
+| `/turtlebot3_joint_state` | publishes `/joint_states` (wheel angles) |
+| `/camera_driver` | publishes `/camera/image_raw`, `/camera/camera_info` |
+
+## Options (no code change needed)
+
+| Argument | Default | Meaning |
+|---|---|---|
+| `world:=<path>` | `turtlebot3_world.world` | Map layout |
+| `x_pose:=<m>` | `-2.0` | Robot start X |
+| `y_pose:=<m>` | `-0.5` | Robot start Y |
+
+Examples:
+
+```bash
+# Start somewhere else (the mission must work from any start pose)
+ros2 launch gas_robot_bringup 1_simulation.launch.py x_pose:=0.5 y_pose:=0.5
+
+# Another built-in layout (a house)
+ros2 launch gas_robot_bringup 1_simulation.launch.py \
+  world:=/opt/ros/humble/share/turtlebot3_gazebo/worlds/turtlebot3_house.world
+```
+
+Other built-in worlds are in `/opt/ros/humble/share/turtlebot3_gazebo/worlds/`. A start pose
+inside an obstacle makes the robot spawn stuck; pick a free spot.
+
+List every argument: `ros2 launch gas_robot_bringup 1_simulation.launch.py --show-args`
+
+## Settings inside the file
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `ROBOT_MODEL` | `waffle` | TurtleBot3 model (`burger`, `waffle`, `waffle_pi`); set so no `export` is needed |
+| `SPAWN_TIMEOUT` | `120` s | How long to wait for Gazebo before giving up on spawning (default 30 s was too short on the first VMware launch) |
+
+## Simulated robot properties (read-only reference)
+
+These come from the installed TurtleBot3 model
+(`/opt/ros/humble/share/turtlebot3_gazebo/models/turtlebot3_waffle/model.sdf`). To change
+them, copy the model into this project first; never edit files under `/opt`.
+
+| Item | Value |
+|---|---|
+| LiDAR | 360 samples over 360°, 5 Hz, range 0.12–3.5 m, noise σ 0.01 m, frame `base_scan` |
+| IMU | 200 Hz, frame `imu_link` |
+| Camera | 1920×1080, 30 Hz, horizontal FOV 59°, frame `camera_rgb_frame` |
+| Drive | Differential drive, wheel separation 0.287 m, wheel diameter 0.066 m, max wheel acceleration 1.0, odometry at 30 Hz |
+| Speed limit | Not enforced by the simulator; the teleop node limits it (see [teleop.md](teleop.md)) |
+
+## Checks
+
+```bash
+ros2 topic list                 # /scan /odom /imu /cmd_vel /tf ...
+ros2 topic hz /scan             # ≈ 5 Hz (slightly less: real-time factor ≈ 0.89)
+ros2 topic echo --once /scan --field header.frame_id    # base_scan
+```
+
+## Troubleshooting
+
+| Symptom | Likely cause | Action |
+|---|---|---|
+| World but no robot | Spawn timed out, or a previous Gazebo still running | Stop everything with `Ctrl+C`; check `ps aux \| grep gz`; relaunch |
+| `Package 'gas_robot_bringup' not found` | Workspace not sourced | `source ~/gas_response_robot/install/setup.bash` |
+| Very slow simulation | RAM/CPU pressure in the VM | Close Firefox; close the Gazebo window (`gzclient`) — the simulation keeps running |
+
+## Differences from the real robot
+
+Waffle has wheel encoders and a body-mounted camera; the real TS100 has tracks, no encoders,
+and the camera on the SO-101 arm. See `docs/simulation_guide.md`.
