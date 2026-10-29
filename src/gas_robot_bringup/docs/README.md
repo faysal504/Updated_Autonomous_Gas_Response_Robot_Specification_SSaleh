@@ -1,0 +1,54 @@
+# gas_robot_bringup — Part Guides
+
+`gas_robot_bringup` holds the launch and display files for the Autonomous Gas-Response Robot.
+Each part of the system has its own launch file, so parts can be started one by one (for
+testing or for a presentation) and each has its own guide in this folder.
+
+| # | Part | Launch / command | Guide | Status |
+|---|---|---|---|---|
+| 1 | Simulation (Gazebo + TurtleBot3 Waffle) | `ros2 launch gas_robot_bringup 1_simulation.launch.py` | [1_simulation.md](1_simulation.md) | ✅ M2 |
+| 2 | Visualisation (RViz) | `ros2 launch gas_robot_bringup 2_rviz.launch.py` | [2_rviz.md](2_rviz.md) | ✅ M2 |
+| — | Manual driving (keyboard) | `ros2 run turtlebot3_teleop teleop_keyboard` | [teleop.md](teleop.md) | ✅ M2 |
+| 3 | SLAM (mapping + localization) | `ros2 launch gas_robot_bringup 3_slam.launch.py` | [3_slam.md](3_slam.md) | ✅ M3 |
+| 4 | Navigation (Nav2, click a goal) | `ros2 launch gas_robot_bringup 4_navigation.launch.py` | [4_navigation.md](4_navigation.md) | 🔶 M4 in progress |
+| 5 | Frontier exploration | `5_exploration.launch.py` | — | M5 |
+
+## Before running anything
+
+Every new terminal needs ROS 2 and this workspace loaded (development PC, VMware Ubuntu):
+
+```bash
+cd ~/gas_response_robot
+source install/setup.bash
+```
+
+After changing files in `src/`, rebuild from the workspace root:
+
+```bash
+cd ~/gas_response_robot
+colcon build --symlink-install
+```
+
+With `--symlink-install`, edits to existing launch and `.rviz` files take effect without
+rebuilding; new files still need a build.
+
+## Package layout
+
+```
+src/gas_robot_bringup/
+├── package.xml          package name, version, dependencies
+├── CMakeLists.txt       installs launch/ and rviz/ into install/
+├── launch/              one launch file per part
+├── config/              parameter files (SLAM, Nav2) — the values to explain and edit
+├── rviz/                RViz display layouts (simulation, slam, navigation)
+└── docs/                these guides
+```
+
+## Presentation order
+
+1. Part 1 — show the world, the robot, and explain the simulated sensors.
+2. Part 2 — show what ROS sees: TF frames, laser scan, odometry.
+3. Teleop — drive the robot; the scan stays aligned with obstacles.
+4. Part 3 — drive with teleop and watch the map being built (RViz `layout:=slam`).
+5. Part 4 — click Nav2 Goal; the robot plans and drives around obstacles (RViz `layout:=navigation`).
+6. Later parts (exploration, mission) are added at M5–M6.

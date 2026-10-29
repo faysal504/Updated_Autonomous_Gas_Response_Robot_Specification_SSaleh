@@ -24,6 +24,10 @@ blockers, and the exact next step.
 | [PROJECT_STATUS.md](PROJECT_STATUS.md) | Current milestone and next step |
 | [CHANGELOG.md](CHANGELOG.md) | Meaningful changes to code and architecture |
 | [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) | Master prompt for the AI development assistant |
+| [docs/recovery.md](docs/recovery.md) | Rebuild the development PC from scratch; resume work in a new session |
+| [docs/development_environment.md](docs/development_environment.md) | Installed versions and compatibility (M1) |
+| [docs/simulation_guide.md](docs/simulation_guide.md) | Simulation results and reference (M2+) |
+| [src/gas_robot_bringup/docs/](src/gas_robot_bringup/docs/README.md) | One guide per runnable part (simulation, RViz, teleop, …) |
 
 ## Hardware (summary)
 
