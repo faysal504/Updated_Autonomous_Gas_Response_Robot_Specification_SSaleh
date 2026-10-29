@@ -44,6 +44,7 @@ Nodes running inside Gazebo (from the robot model):
 | `world:=<path>` | `turtlebot3_world.world` | Map layout |
 | `x_pose:=<m>` | `-2.0` | Robot start X |
 | `y_pose:=<m>` | `-0.5` | Robot start Y |
+| `gui:=false` | `true` | Run without the Gazebo 3D window. The simulation still runs; watch it in RViz. Lighter on the PC (use it if the laptop overheats or shuts down) |
 
 Examples:
 
@@ -51,9 +52,12 @@ Examples:
 # Start somewhere else (the mission must work from any start pose)
 ros2 launch gas_robot_bringup 1_simulation.launch.py x_pose:=0.5 y_pose:=0.5
 
-# Another built-in layout (a house)
+# Another built-in layout (a house; tested at M3)
 ros2 launch gas_robot_bringup 1_simulation.launch.py \
   world:=/opt/ros/humble/share/turtlebot3_gazebo/worlds/turtlebot3_house.world
+
+# No 3D window (lighter)
+ros2 launch gas_robot_bringup 1_simulation.launch.py gui:=false
 ```
 
 Other built-in worlds are in `/opt/ros/humble/share/turtlebot3_gazebo/worlds/`. A start pose

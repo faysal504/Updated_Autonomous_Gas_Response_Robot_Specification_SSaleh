@@ -43,3 +43,15 @@
   ROS 2 apt source, Humble, project packages, clone, build, shell and Git setup).
 - Recorded D-005 (SLAM Toolbox, no IMU) and O-004 (odometry without encoders or IMU).
 - README links all guides.
+
+## 2026-10-29 — M3 complete; M4 started (first Nav2 goal)
+
+- Part 3 (SLAM Toolbox): `3_slam.launch.py`, `config/slam_toolbox_mapping.yaml`, `rviz/slam.rviz`.
+- `scripts/slam_error_monitor.py` measures SLAM error against ground-truth simulated odometry;
+  results in `test_results/m3/` (world 2.8 cm, house indoor 5.4 cm max).
+- Reference maps saved in `maps/reference/` (world, house).
+- Part 4 (Nav2): `4_navigation.launch.py`, `config/nav2_params.yaml` (official Humble, D-006),
+  `rviz/navigation.rviz`. First click-goal navigation with obstacle avoidance succeeded.
+- `1_simulation.launch.py`: `gui:=false` option (no Gazebo window, lighter on the PC).
+- `2_rviz.launch.py`: `layout:=simulation|slam|navigation`.
+- Guides `3_slam.md`, `4_navigation.md`; decisions D-006, open item O-005; M3 marked complete.

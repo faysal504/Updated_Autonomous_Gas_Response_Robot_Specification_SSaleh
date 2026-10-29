@@ -1,17 +1,35 @@
 # Project Status
 
-_Last updated: 2026-10-28_
+_Last updated: 2026-10-29_
 
 ## Current milestone
 
-**M3 — SLAM and localization** (not started)
+**M4 — Nav2 and recovery** (in progress)
 
-M3 acceptance criteria (from the specification):
+M4 acceptance criteria (from the specification):
 
-- [ ] Map builds in simulation
-- [ ] Localization remains usable across representative layouts
+- [x] Goal navigation with obstacle avoidance works — first goal succeeded (2026-10-29):
+      (-2.00, -0.50) → (0.42, 0.04) between the pillars in 13.7 s, with SLAM, no errors
+- [ ] Repeated navigation tests pass (several goals, both layouts)
+- [ ] Failures are detected rather than silently treated as success (e.g. unreachable goal)
+- [ ] Return to a saved start pose
+
+How to run: `src/gas_robot_bringup/docs/4_navigation.md`.
 
 ## Completed milestones
+
+### M3 — SLAM and localization ✅ (2026-10-29)
+
+- [x] Map builds in simulation: `turtlebot3_world` (5.6 × 5.2 m) and `turtlebot3_house`
+      (14.8 × 10.4 m, several rooms); reference maps in `maps/reference/`
+- [x] Localization usable across layouts (criterion < 10 cm, < 5°, measured against
+      ground-truth odometry): world 18.3 m → max 2.8 cm / 1.4°; house (inside) 20.2 m →
+      max 5.4 cm / 0.8°
+- Decision D-005: SLAM Toolbox, no IMU. Results: `test_results/m3/README.md`.
+
+Notes: the indoor house run ended after 20.2 m because the PC powered off; a run that left
+the house was invalid (open ground beyond the 3.5 m LiDAR range → wrong scan matches, O-005).
+Simulated odometry is ground truth, so results are optimistic for the real robot (O-004).
 
 ### M2 — Simulation platform ✅ (2026-10-28)
 
@@ -50,20 +68,22 @@ First-launch spawn timeout (`spawn_entity.py` 30 s while Gazebo loaded) did not 
 |---|---|
 | Development PC (VMware, Ubuntu 22.04.5) | Verified (see `docs/development_environment.md`) |
 | ROS 2 Humble on PC | Installed (`ros-humble-desktop`) |
-| Gazebo Classic 11 + TurtleBot3 + Nav2 on PC | Installed; Waffle simulation verified (M2) |
-| SLAM Toolbox / frontier exploration | Not installed (decide at M3 / M5) |
+| Gazebo Classic 11 + TurtleBot3 + Nav2 + SLAM Toolbox on PC | Installed; used in M2–M4 |
+| Workspace | `~/gas_response_robot` (package `gas_robot_bringup`, Parts 1–4) |
+| Frontier exploration package | Not chosen (M5, O-003) |
 | Raspberry Pi 5 host OS + Humble Docker | Not started |
 | Hardware | Not yet inventoried |
 
 ## Blockers
 
-None.
+- The laptop powered off twice during heavy simulation (house world with Gazebo, SLAM, RViz).
+  Mitigation: keep the charger connected; use `gui:=false` in Part 1.
 
 ## Open items (not blocking now)
 
-See `DECISIONS.md` → Open items (O-001 to O-004).
+See `DECISIONS.md` → Open items (O-001 to O-005).
 
 ## Next step
 
-M3: add `3_slam.launch.py` (SLAM Toolbox, D-005) to `gas_robot_bringup` and build a first map
-of `turtlebot3_world` with keyboard teleop.
+M4: run repeated Nav2 goals in `turtlebot3_world` (e.g. five goals around the pillars) and record
+success/time; then test an unreachable goal to confirm Nav2 reports failure.

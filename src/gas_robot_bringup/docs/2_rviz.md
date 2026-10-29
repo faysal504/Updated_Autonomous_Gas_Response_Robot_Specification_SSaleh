@@ -1,6 +1,6 @@
 # Part 2 — Visualisation (RViz)
 
-**Files:** `launch/2_rviz.launch.py`, `rviz/simulation.rviz`
+**Files:** `launch/2_rviz.launch.py`, `rviz/simulation.rviz`, `rviz/slam.rviz`, `rviz/navigation.rviz`
 **Purpose:** show what ROS sees. RViz simulates nothing; Gazebo is the world, RViz is the
 robot's view of its data.
 
@@ -45,7 +45,17 @@ changes to `map` once SLAM provides it.
 
 | Argument | Default | Meaning |
 |---|---|---|
-| `rviz_config:=<path>` | `rviz/simulation.rviz` | Use a different display layout |
+| `layout:=<name>` | `simulation` | Layout file `rviz/<name>.rviz` (table below) |
+| `rviz_config:=<path>` | from `layout` | Use any other layout file (overrides `layout`) |
+
+| Layout | Use with | Adds | Fixed Frame |
+|---|---|---|---|
+| `simulation` | Parts 1–2 | Grid, TF, LaserScan, Odometry, RobotModel | `odom` |
+| `slam` | Part 3 | Map (`/map`) | `map` |
+| `navigation` | Part 4 | Nav2 view from `nav2_bringup`: map, global/local costmaps, planned path, Nav2 panel, **Nav2 Goal** button | `map` |
+
+The `slam` and `navigation` layouts need SLAM running (they use the `map` frame); start Part 3
+before RViz.
 
 ## What can be edited
 

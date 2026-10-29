@@ -1,8 +1,24 @@
 # Simulation Guide
 
 TurtleBot3 Waffle in Gazebo Classic 11 on the development PC (VMware Ubuntu 22.04, ROS 2 Humble).
-Setup: `docs/development_environment.md`. Later sections (SLAM, Nav2, exploration) are added
-at M3–M5.
+Setup: `docs/development_environment.md`. How to run each part (with what can be edited):
+`src/gas_robot_bringup/docs/`. This file records milestone results and reference facts.
+
+## M3 — SLAM and localization (summary)
+
+SLAM Toolbox (D-005) builds maps of `turtlebot3_world` and `turtlebot3_house`
+(`maps/reference/`). Localization error measured against ground-truth odometry: world max
+2.8 cm / 1.4° over 18.3 m; house (inside) max 5.4 cm / 0.8° over 20.2 m. Full results:
+`test_results/m3/README.md`. Guide: `src/gas_robot_bringup/docs/3_slam.md`.
+
+**Important:** the Gazebo diff-drive plugin's `odometry_source` is not set in the Waffle model,
+so it defaults to the world (true) pose — `/odom` has no drift in simulation. Real-robot
+odometry will be much worse (O-004).
+
+## M4 — Navigation (in progress)
+
+Nav2 with the official Humble parameters (D-006), running with SLAM. First click goal succeeded
+in 13.7 s. Guide: `src/gas_robot_bringup/docs/4_navigation.md`.
 
 ## M2 — Simulation platform
 

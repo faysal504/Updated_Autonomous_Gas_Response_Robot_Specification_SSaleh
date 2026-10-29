@@ -1,0 +1,93 @@
+# Part 4 — Navigation (Nav2)
+
+**Files:** `launch/4_navigation.launch.py`, `config/nav2_params.yaml`, `rviz/navigation.rviz`
+**Purpose:** click a goal on the map; Nav2 plans a path and drives the robot there while
+avoiding obstacles. Runs together with SLAM (navigating while mapping), which matches the
+mission: the environment is unknown and there is no saved map.
+
+## Run
+
+Development PC (VMware Ubuntu), four terminals, in this order. In each:
+`cd ~/gas_response_robot && source install/setup.bash`
+
+| Terminal | Command | Wait for |
+|---|---|---|
+| 1 | `ros2 launch gas_robot_bringup 1_simulation.launch.py` (add `gui:=false` for no Gazebo window) | `Successfully spawned entity [waffle]` |
+| 2 | `ros2 launch gas_robot_bringup 3_slam.launch.py` | `Registering sensor` |
+| 3 | `ros2 launch gas_robot_bringup 4_navigation.launch.py` | `Managed nodes are active` |
+| 4 | `ros2 launch gas_robot_bringup 2_rviz.launch.py layout:=navigation` | RViz shows the map |
+
+In RViz: click **Nav2 Goal**, click a free (white) spot on the map, drag to set the final
+heading, release. A path appears and the robot drives to the goal.
+
+Sending a goal without RViz (same as the button):
+
+```bash
+ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
+  "{pose: {header: {frame_id: map}, pose: {position: {x: 0.5, y: 0.0}, orientation: {w: 1.0}}}}"
+```
+
+## What it starts
+
+`nav2_bringup/launch/navigation_launch.py` (Humble) with our parameters:
+
+| Node | Role |
+|---|---|
+| `planner_server` | Plans a path on the **global costmap** (NavFn) |
+| `controller_server` | Follows the path with the DWB controller, reacting to obstacles in the **local costmap** |
+| `smoother_server` | Smooths the planned path |
+| `behavior_server` | Recovery behaviours: spin, back up, drive on heading, wait |
+| `bt_navigator` | Behaviour tree for "navigate to pose": plan → follow → recover → retry |
+| `waypoint_follower` | Visits a list of goals |
+| `velocity_smoother` | Limits speed and acceleration; publishes the final `/cmd_vel` |
+| `lifecycle_manager_navigation` | Starts the nodes above in order ("Managed nodes are active") |
+
+Not started: `amcl` and `map_server` — SLAM (Part 3) provides the map and localization.
+
+**Costmaps**: grids of "how dangerous is this cell". Obstacles from the map and the live LiDAR
+are marked, then *inflated* by a safety margin so the planned path keeps away from them.
+Global costmap (whole map, for planning) and local costmap (3 × 3 m around the robot, for
+reacting).
+
+## Options
+
+| Argument | Default | Meaning |
+|---|---|---|
+| `params_file:=<path>` | `config/nav2_params.yaml` | Use another Nav2 parameter file |
+
+## What can be edited (`config/nav2_params.yaml`)
+
+The file is the official Humble `nav2_params.yaml` (nav2_bringup 1.1.20), unchanged (D-006).
+
+| Setting (key in the file) | Value | Effect |
+|---|---|---|
+| `controller_server` → `FollowPath.max_vel_x` | 0.26 m/s | Top forward speed of the controller |
+| `controller_server` → `FollowPath.max_vel_theta` | 1.0 rad/s | Top turn rate |
+| `velocity_smoother` → `max_velocity` | [0.26, 0.0, 1.0] | Final limits [x, y, turn] sent on `/cmd_vel` |
+| `velocity_smoother` → `max_accel` | [2.5, 0.0, 3.2] | Acceleration limits |
+| `local_costmap` / `global_costmap` → `robot_radius` | 0.22 m | Robot size for collision checks |
+| `inflation_layer.inflation_radius` | 0.55 m | Safety margin around obstacles |
+| `obstacle_max_range` / `raytrace_max_range` | 2.5 / 3.0 m | How far the LiDAR marks / clears obstacles |
+| `general_goal_checker.xy_goal_tolerance` | 0.25 m | Distance at which the goal counts as reached |
+| `general_goal_checker.yaw_goal_tolerance` | 0.25 rad | Heading tolerance at the goal |
+
+Edit, then restart Part 4. Keep speed limits low for the real robot (M7).
+
+## Results (2026-10-29)
+
+| Test | Result |
+|---|---|
+| Goal from (-2.00, -0.50) to (0.42, 0.04) between the pillars, `turtlebot3_world`, with SLAM | ✅ `Goal succeeded` in 13.7 s; path replanned about once per second; no errors in `bt_navigator` / `controller_server` logs |
+
+Still to test for M4: repeated goals, failure detection (unreachable goal), return to the saved
+start pose.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Action |
+|---|---|---|
+| Nav2 Goal does nothing | Part 4 not active yet | Wait for `Managed nodes are active` |
+| "Frame [map] does not exist" | SLAM not running | Start Part 3 before Parts 4 and RViz |
+| Robot stops, spins or backs up | Recovery behaviour (blocked path) | Normal; if it repeats, choose a goal in free space |
+| Goal in grey/unknown area fails | No path through unknown space yet | Drive or explore first (Part 5) |
+| PC very slow or shuts down | Too much load | `gui:=false` in Part 1; close Firefox |

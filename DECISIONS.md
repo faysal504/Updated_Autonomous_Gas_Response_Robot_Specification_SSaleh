@@ -76,7 +76,19 @@ specification v1.0 PDF, **this log takes precedence**.
 - **Constraint (user):** no IMU. The hardware list in the specification has no IMU, so the
   design must not rely on one. The simulated Waffle has an IMU, but it is not used.
 - **Consequence:** SLAM Toolbox needs an `odom → base_footprint` transform. In simulation the
-  diff-drive plugin provides it from wheel motion; the real TS100 has no encoders. See O-004.
+  diff-drive plugin provides it; the real TS100 has no encoders. See O-004.
+
+## D-006 — Nav2 with the official Humble parameters, navigating while mapping
+
+- **Date:** 2026-10-29
+- **Status:** Confirmed by user (goal: click a goal on the map, robot drives there avoiding obstacles)
+- **Evidence:** TurtleBot3's `param/waffle.yaml` targets newer Nav2 (has `docking_server` and
+  `::` plugin names, which Humble does not use); its `param/humble/waffle.yaml` uses the older
+  `recoveries_server`. The `nav2_bringup` 1.1.20 `params/nav2_params.yaml` matches the
+  installed Humble Nav2 and is tuned for TurtleBot3 Waffle in Gazebo.
+- **Decision:** `config/nav2_params.yaml` = that file, unchanged. Nav2 runs with SLAM
+  (no `map_server`/`amcl`), matching the mission (unknown environment, no saved map).
+- **Result:** first goal succeeded (see `src/gas_robot_bringup/docs/4_navigation.md`).
 
 ---
 
@@ -87,6 +99,7 @@ specification v1.0 PDF, **this log takes precedence**.
 | O-001 | Arduino Uno R3 pins: touchscreen shield vs. L298N | M7 | Shield model unknown. Common Uno TFT shields leave ~4–5 free pins; L298N normally needs 6. Possible fixes: different wiring scheme, different motor driver, or separate board for the display. Shield model needed by M7. |
 | O-002 | Pi 5 power-bank 5 A negotiation and runtime | Pi setup / M7 | See D-002. |
 | O-003 | Package compatibility with Humble (RPLIDAR C1 driver, frontier exploration, SO-101 software) | M3–M8 | Gazebo/TurtleBot3 part resolved by D-004; SLAM resolved by D-005. Remaining items: verify each before installing, at the milestone that needs it. |
-| O-004 | Odometry source on the real TS100 (no wheel encoders, no IMU) | Before M7 | Only the LiDAR is available, so odometry must come from scan matching (laser odometry, e.g. a scan-to-scan matcher feeding `odom → base_footprint`). Select and verify a Humble-compatible package; consider testing SLAM in simulation with laser odometry instead of wheel odometry before hardware. Adding an IMU or encoders would be a hardware change requiring user approval. |
+| O-004 | Odometry source on the real TS100 (no wheel encoders, no IMU) | Before M7 | Only the LiDAR is available, so odometry must come from scan matching (laser odometry, e.g. a scan-to-scan matcher feeding `odom → base_footprint`). Select and verify a Humble-compatible package; consider testing SLAM in simulation with laser odometry instead of wheel odometry before hardware. Adding an IMU or encoders would be a hardware change requiring user approval. Note (M3): simulated `/odom` is ground truth (diff-drive `odometry_source` default = world), so simulation SLAM results are optimistic; test with LiDAR-only odometry in simulation before hardware. |
+| O-005 | Occasional SLAM scan-match jumps with the 3.5 m simulated LiDAR | M5 | Seen when the robot left the house (up to 2.5 m, corrected by loop closure) and once early in an aborted run (22 cm). The indoor house run passed (max 5.4 cm over 20 m). Watch during exploration in the house; tune SLAM if it recurs. |
 
 All other open engineering questions from specification section 14 remain open.
