@@ -1,14 +1,21 @@
 # Nav2 parameters for Part 4 (goal navigation with obstacle avoidance).
 #
-# Copied unchanged from nav2_bringup 1.1.20 params/nav2_params.yaml (the official Humble
+# Copied from nav2_bringup 1.1.20 params/nav2_params.yaml (the official Humble
 # configuration, tuned for TurtleBot3 Waffle in Gazebo). Edit values here, never under /opt.
 # TurtleBot3's own param/waffle.yaml was not used: it targets newer Nav2 releases
 # (docking_server, "::" plugin names) and does not match Humble.
 #
+# Changed from upstream (search "PROJECT"):
+#   - local/global costmap: robot_radius 0.22 -> footprint polygon of the real Waffle body
+#     (model.sdf: 0.265 m box centred 0.064 m behind base_link, wheels to +-0.153 m).
+#     The circle closed a 0.7 m doorway in turtlebot3_house (M4 test, O-007).
+#   - local/global inflation_radius 0.55 -> 0.35 (still > 0.253 m circumscribed radius of the
+#     footprint); the wide margin made narrow passages too costly in the house (O-007).
+#
 # Most useful settings to explain or edit (search for the key):
 #   controller_server.FollowPath.max_vel_x / max_vel_theta    top speed of the controller [m/s, rad/s]
 #   velocity_smoother.max_velocity / max_accel                final speed/acceleration limits
-#   local_costmap / global_costmap .robot_radius              robot size used for collision checks [m]
+#   local_costmap / global_costmap .footprint                 robot outline used for collision checks [m]
 #   inflation_layer.inflation_radius                          safety margin around obstacles [m]
 #   obstacle_max_range / raytrace_max_range                   how far LiDAR marks/clears obstacles [m]
 #   general_goal_checker.xy_goal_tolerance / yaw_goal_tolerance   when the goal counts as reached
@@ -208,12 +215,13 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      robot_radius: 0.22
+      # PROJECT: real Waffle outline in base_link (x forward, y left) [m], was robot_radius: 0.22
+      footprint: "[[0.07, 0.155], [0.07, -0.155], [-0.20, -0.155], [-0.20, 0.155]]"
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.55
+        inflation_radius: 0.35   # PROJECT: was 0.55
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -247,7 +255,8 @@ global_costmap:
       global_frame: map
       robot_base_frame: base_link
       use_sim_time: True
-      robot_radius: 0.22
+      # PROJECT: real Waffle outline in base_link (x forward, y left) [m], was robot_radius: 0.22
+      footprint: "[[0.07, 0.155], [0.07, -0.155], [-0.20, -0.155], [-0.20, 0.155]]"
       resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
@@ -271,7 +280,7 @@ global_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.55
+        inflation_radius: 0.35   # PROJECT: was 0.55
       always_send_full_costmap: True
 
 map_server:
