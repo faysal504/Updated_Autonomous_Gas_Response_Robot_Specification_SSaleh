@@ -38,3 +38,37 @@ up onto a low object the 2D LiDAR cannot see (scan plane ≈ 0.17 m high). Teleo
 it. Recorded as open item O-006.
 
 Not yet tested in this run: goal inside a wall; return to the saved start pose.
+
+## Run 3 — manual click goals, whole house (2026-10-29)
+
+7 goals succeeded across the house (x -4.6 … 7.1, y -5.1 … 5.1); 2 goals failed with a correct
+report (`failed to create plan` / `goal is off the global costmap`), one of them clicked on
+the outer wall at (7.78, -2.81) — failed within 5 s. Many goals were preempted by new clicks.
+
+Return to start then failed: the global costmap had closed the 0.7 m doorway between the
+upper and lower parts of the house. Cause: the circular `robot_radius` 0.22 m inflated a single
+noise cell inside the doorway so the whole gap became "inscribed" (O-007). Fixes applied in
+`config/nav2_params.yaml`: real Waffle footprint polygon instead of the circle, and
+`inflation_radius` 0.55 → 0.35 m.
+
+A later session after these changes showed a SLAM failure (map → odom offset ≈ 1.2 m, robot
+slightly tilted 1.5°/2.6°); that map was discarded (O-005, possibly linked to O-006).
+
+## Run 4 — scripted goals through the doorway and return home, house (2026-10-29)
+
+Fresh start; new footprint and inflation; goals sent with `ros2 action send_goal`; SLAM error
+logged with `scripts/slam_error_monitor.py` (`slam_error_house_nav_run3.csv`).
+
+| # | Goal | Result | Time | Note |
+|---|---|---|---|---|
+| 1 | (2.80, 0.30) | ❌ aborted (reported) | 23 s | Outside the map known at start (`worldToMap failed`) — correct |
+| 2 | (0.15, -1.62) | ✅ succeeded | 25 s | |
+| 3 | (1.10, -0.60) | ✅ succeeded | 14 s | In front of the doorway |
+| 4 | (2.60, 0.40) | ✅ succeeded | 19 s | **Through the doorway** into the upper area |
+| 5 | (1.20, 2.50) | ❌ aborted (reported) | 33 s | Off the known map — correct |
+| 6 | **return to saved start (-1.998, -0.500)** | ✅ **succeeded** | 29 s | **Back through the doorway** |
+
+Return-home accuracy: final pose on the map (-1.788, -0.588) — 0.23 m from the saved start
+(goal tolerance 0.25 m); true pose (odom) (-1.732, -0.589) — 0.28 m from the true start;
+heading 13° (tolerance 14°). SLAM error over 12.1 m: max 17.3 cm (early, in the large start
+room), 5.6 cm at the end, heading max 0.6°.
