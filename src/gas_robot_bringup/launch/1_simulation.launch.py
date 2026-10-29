@@ -12,6 +12,7 @@ Run:
 Options (all optional):
   world:=/path/to/file.world   map layout (default: turtlebot3_world)
   x_pose:=-2.0 y_pose:=-0.5    robot start position in metres
+  gui:=false                   no Gazebo 3D window (simulation still runs; lighter on the PC)
 """
 
 import os
@@ -19,6 +20,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -53,6 +55,9 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'y_pose', default_value='-0.5',
             description='Robot start Y position [m]'),
+        DeclareLaunchArgument(
+            'gui', default_value='true',
+            description='Open the Gazebo 3D window (false = lighter on the PC)'),
 
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
@@ -61,7 +66,8 @@ def generate_launch_description():
 
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
-                os.path.join(gazebo_ros_dir, 'launch', 'gzclient.launch.py'))),
+                os.path.join(gazebo_ros_dir, 'launch', 'gzclient.launch.py')),
+            condition=IfCondition(LaunchConfiguration('gui'))),
 
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(

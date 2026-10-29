@@ -5,13 +5,16 @@ RViz does not simulate anything; it only displays ROS data. Start Part 1 first.
 Layouts (rviz/<layout>.rviz):
   simulation   Grid, TF, LaserScan, Odometry, RobotModel; fixed frame odom   (Parts 1-2)
   slam         same + Map (/map); fixed frame map                           (Part 3)
+  navigation   Nav2 view: map, costmaps, planned path, Nav2 panel and
+               "Nav2 Goal" button (from nav2_bringup); fixed frame map      (Part 4)
 
 Run:
-  ros2 launch gas_robot_bringup 2_rviz.launch.py                 # simulation layout
-  ros2 launch gas_robot_bringup 2_rviz.launch.py layout:=slam    # with the SLAM map
+  ros2 launch gas_robot_bringup 2_rviz.launch.py                       # simulation layout
+  ros2 launch gas_robot_bringup 2_rviz.launch.py layout:=slam          # with the SLAM map
+  ros2 launch gas_robot_bringup 2_rviz.launch.py layout:=navigation    # click goals for Nav2
 
 Options (all optional):
-  layout:=simulation|slam            choose a layout from rviz/
+  layout:=simulation|slam|navigation choose a layout from rviz/
   rviz_config:=/path/to/file.rviz    use any other layout file (overrides layout)
 """
 
@@ -28,7 +31,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument(
             'layout', default_value='simulation',
-            description='RViz layout name in rviz/ (simulation, slam)'),
+            description='RViz layout name in rviz/ (simulation, slam, navigation)'),
         DeclareLaunchArgument(
             'rviz_config',
             default_value=PathJoinSubstitution(
