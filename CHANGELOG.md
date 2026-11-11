@@ -97,3 +97,44 @@
 - `inflation_radius` 0.28 m tried and rejected (runs 11–12); 0.35 m kept, confirmed by run 13.
 - `test_results/m4/README.md`: runs 11–13 and the M4 summary of final Nav2 settings.
 - `PROJECT_STATUS.md`: all M4 criteria checked; next step is M5 (frontier exploration).
+
+## 2026-11-11 — M4 complete; M5 started
+
+- M4 merged into `main` (faysal504/Updated_Autonomous_Gas_Response_Robot_Specification_SSaleh#5).
+- `PROJECT_STATUS.md` moved to M5 (frontier exploration); branch `m5-frontier-exploration`.
+
+## 2026-11-11 — Part 5 (frontier exploration) added
+
+- Decision D-008: `frontier_exploration_ros2` v1.6.1, pinned in `dependencies.repos`, fetched
+  into `src/third_party/` (git-ignored) by `scripts/get_dependencies.sh`.
+- `gas_robot_bringup`: `5_exploration.launch.py`, `config/exploration_params.yaml`, guide
+  `docs/5_exploration.md`; `package.xml` depends on the exploration package.
+- `docs/recovery.md`: fetch step before the build. O-003 narrowed.
+
+## 2026-11-12 — Rotation shim controller; first exploration results
+
+- `config/nav2_params.yaml`: `FollowPath` = `nav2_rotation_shim_controller` wrapping DWB.
+- M4 scripted test repeated with it (run 10): 7/7.
+- `test_results/m5/README.md`: exploration runs 1–3 (two complete, one stuck before the
+  controller change).
+
+## 2026-11-12 — M5 tests: unreachable area and Nav2 failure
+
+- Added `worlds/turtlebot3_world_closed_bay.world` (arena with a closed-off bay).
+- `1_simulation.launch.py`: `world:=` accepts a name; the launch stops with an error if the
+  world file does not exist (Gazebo otherwise opens an empty world silently).
+- Runs 4–7 recorded in `test_results/m5/README.md`; M5 criteria 2 and 3 checked.
+
+## 2026-11-12 — Pure pursuit controller (D-009); second layout
+
+- `config/nav2_params.yaml`: `FollowPath` = Regulated Pure Pursuit (DWB and the rotation shim
+  removed). Decision D-009. M4 scripted test run 11: 7/7.
+- Added `worlds/square_room_static.world` (second layout, static copy of
+  `turtlebot3_dqn_stage4`).
+- M5 runs 8–9 recorded: stood still with RotationShim + DWB, completed with pure pursuit.
+
+## 2026-11-12 — M5 criteria passed
+
+- Exploration run 10 (`turtlebot3_world`, pure pursuit controller) recorded; M5 summary added
+  to `test_results/m5/README.md`.
+- `PROJECT_STATUS.md`: all M5 criteria checked; next step is M6 (mission mock integration).

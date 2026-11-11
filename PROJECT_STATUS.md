@@ -4,9 +4,39 @@ _Last updated: 2026-11-11_
 
 ## Current milestone
 
-**M4 — Nav2 and recovery** (all criteria passed 2026-11-11; pull request to be merged by the user)
+**M5 — Frontier exploration** (all criteria passed 2026-11-12; pull request to be merged by the user)
 
-M4 acceptance criteria (from the specification):
+M5 acceptance criteria (from the specification):
+
+- [x] Explores multiple static maps (final controller: `turtlebot3_world` run 10, `square_room_static` run 9)
+  - `turtlebot3_world`: 3 of 4 runs complete (2026-11-11/12), from two start poses: map
+    complete in 50–70 s and return to start within 0.24 m; one run stuck in front of a pillar
+    (before the controller change below). Results: `test_results/m5/README.md`
+  - second layout `square_room_static` (4.85 m square room with seven inner walls, static
+    copy of `turtlebot3_dqn_stage4`): explored in 75 s and returned to start 0.21 m (run 9,
+    pure pursuit controller); stood still in run 8 with the previous controller
+  - `turtlebot3_world_closed_bay`: 2 of 2 runs complete (runs 5–6)
+- [x] Does not confuse navigation failure with frontier exhaustion (2026-11-12): with Nav2
+      stopped mid-exploration the explorer reported the aborted goal and waited; no
+      "exploration complete" (run 7). With an unreachable bay it explored everything
+      reachable, left the bay and finished correctly (runs 5–6)
+- [x] Returns home when the frontiers are exhausted: 5 of 5 completed runs returned to within
+      0.24 m of the start (runs 1, 3, 4, 5, 6)
+
+Package chosen: `frontier_exploration_ros2` v1.6.1 (D-008). Part 5 added
+(`5_exploration.launch.py`, `config/exploration_params.yaml`).
+How to run: `src/gas_robot_bringup/docs/5_exploration.md`.
+
+Nav2 change during M5: the controller `FollowPath` is now Regulated Pure Pursuit. DWB (also
+wrapped in the rotation shim) repeatedly stood turning left and right with free space around
+it. M4 scripted test repeated with pure pursuit: 7/7, about 25 % slower.
+Known weakness: the explorer re-sends the same goal about every 5 s, which restarts Nav2's
+6 s progress timer, so a robot that stops advancing may never start the backup recovery.
+Simulation note: after Nav2 is stopped the simulated robot keeps its last velocity command.
+
+## Completed milestones
+
+### M4 — Nav2 and recovery ✅ (2026-11-11, merged in pull request #5)
 
 - [x] Goal navigation with obstacle avoidance works — first goal succeeded (2026-10-29):
       (-2.00, -0.50) → (0.42, 0.04) between the pillars in 13.7 s, with SLAM, no errors
@@ -35,9 +65,7 @@ Limits of the evidence: the house runs used earlier Nav2 settings and were not r
 (D-007); in `turtlebot3_world` the robot never got physically stuck during a reachable goal
 with the final settings.
 
-How to run: `src/gas_robot_bringup/docs/4_navigation.md`.
-
-## Completed milestones
+How to run: `src/gas_robot_bringup/docs/4_navigation.md`. Test: `scripts/nav_goal_test.py`.
 
 ### M3 — SLAM and localization ✅ (2026-10-29)
 
@@ -91,7 +119,7 @@ First-launch spawn timeout (`spawn_entity.py` 30 s while Gazebo loaded) did not 
 | ROS 2 Humble on PC | Installed (`ros-humble-desktop`) |
 | Gazebo Classic 11 + TurtleBot3 + Nav2 + SLAM Toolbox on PC | Installed; used in M2–M4 |
 | Workspace | `~/gas_response_robot` (package `gas_robot_bringup`, Parts 1–4) |
-| Frontier exploration package | Not chosen (M5, O-003) |
+| Frontier exploration package | `frontier_exploration_ros2` v1.6.1 from source in `src/third_party/` (D-008); fetch with `scripts/get_dependencies.sh` |
 | Raspberry Pi 5 host OS + Humble Docker | Not started |
 | Hardware | Not yet inventoried |
 
@@ -108,6 +136,12 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-Merge the M4 pull request (user). Then start M5 — frontier exploration: choose a
-Humble-compatible frontier exploration package (O-003) and agree on the second test layout
-that replaces the house (D-007).
+Merge the M5 pull request (user). Then start M6 — mission mock integration: mission state
+machine with mock target and arm interfaces (start gating, state transitions, return home,
+error states, touchscreen messages).
+
+Carried forward from M5: small pockets can stay unexplored (frontiers under 5 cells are
+ignored) — relevant when the camera must find the button; the explorer re-sends goals about
+every 5 s, which can keep Nav2's recovery from starting; the simulated robot keeps its last
+velocity command when Nav2 stops. Candidate tuning: backup before "clear costmaps" in the
+recovery tree.

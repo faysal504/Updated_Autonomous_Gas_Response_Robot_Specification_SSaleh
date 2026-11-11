@@ -10,7 +10,10 @@ Run:
   ros2 launch gas_robot_bringup 1_simulation.launch.py
 
 Options (all optional):
-  world:=/path/to/file.world   map layout (default: turtlebot3_world)
+  world:=<name or path>        map layout (default: turtlebot3_world). A name without "/" is
+                               looked up in this package's worlds/ folder and then in
+                               turtlebot3_gazebo, e.g. world:=turtlebot3_world_closed_bay or
+                               world:=turtlebot3_house. A full path to a .world file also works.
   x_pose:=-2.0 y_pose:=-0.5    robot start position in metres
   gui:=false                   no Gazebo 3D window (simulation still runs; lighter on the PC)
 """
@@ -19,7 +22,8 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
+from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction,
+                            SetEnvironmentVariable)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
@@ -34,11 +38,38 @@ ROBOT_MODEL = 'waffle'
 SPAWN_TIMEOUT = '120'
 
 
+def start_gzserver(context):
+    """Resolve the 'world' option to an existing file and start the Gazebo server.
+
+    Gazebo silently opens an empty world when the file does not exist (the robot spawns, the
+    LiDAR sees nothing and no map appears), so a wrong name or path stops the launch here.
+    """
+    value = LaunchConfiguration('world').perform(context)
+    if '/' in value:
+        candidates = [os.path.expanduser(value)]
+    else:
+        name = value if value.endswith('.world') else value + '.world'
+        candidates = [
+            os.path.join(get_package_share_directory('gas_robot_bringup'), 'worlds', name),
+            os.path.join(get_package_share_directory('turtlebot3_gazebo'), 'worlds', name),
+        ]
+    for world in candidates:
+        if os.path.isfile(world):
+            break
+    else:
+        raise RuntimeError(
+            f"World '{value}' not found. Looked for: " + ', '.join(candidates))
+
+    return [IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(
+            get_package_share_directory('gazebo_ros'), 'launch', 'gzserver.launch.py')),
+        launch_arguments={'world': world}.items())]
+
+
 def generate_launch_description():
     tb3_gazebo_dir = get_package_share_directory('turtlebot3_gazebo')
     gazebo_ros_dir = get_package_share_directory('gazebo_ros')
 
-    world = LaunchConfiguration('world')
     x_pose = LaunchConfiguration('x_pose')
     y_pose = LaunchConfiguration('y_pose')
 
@@ -47,8 +78,9 @@ def generate_launch_description():
 
         DeclareLaunchArgument(
             'world',
-            default_value=os.path.join(tb3_gazebo_dir, 'worlds', 'turtlebot3_world.world'),
-            description='Gazebo world file (map layout)'),
+            default_value='turtlebot3_world',
+            description='Gazebo world: a name (worlds/ of this package or of '
+                        'turtlebot3_gazebo) or a full path to a .world file'),
         DeclareLaunchArgument(
             'x_pose', default_value='-2.0',
             description='Robot start X position [m]'),
@@ -59,10 +91,7 @@ def generate_launch_description():
             'gui', default_value='true',
             description='Open the Gazebo 3D window (false = lighter on the PC)'),
 
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                os.path.join(gazebo_ros_dir, 'launch', 'gzserver.launch.py')),
-            launch_arguments={'world': world}.items()),
+        OpaqueFunction(function=start_gzserver),
 
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(

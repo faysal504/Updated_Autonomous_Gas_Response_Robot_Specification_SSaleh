@@ -91,10 +91,13 @@ cd ~
 gh repo clone faysal504/Updated_Autonomous_Gas_Response_Robot_Specification_SSaleh gas_response_robot
 cd ~/gas_response_robot
 source /opt/ros/humble/setup.bash
+sudo apt install python3-vcstool   # provides the "vcs" command (skip if already installed)
+scripts/get_dependencies.sh        # fetches third-party source packages (dependencies.repos)
 colcon build --symlink-install
 ```
 
-Expected: `Summary: N packages finished`, no errors.
+Expected: `Summary: 2 packages finished`, no errors (`gas_robot_bringup` and
+`frontier_exploration_ros2`; the second takes about a minute).
 
 ### 5. Shell setup (`~/.bashrc`)
 

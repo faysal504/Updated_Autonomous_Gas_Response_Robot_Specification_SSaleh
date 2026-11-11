@@ -1,0 +1,9 @@
+# Third-party source packages that are not available from apt for ROS 2 Humble.
+# Fetch them with scripts/get_dependencies.sh (uses vcstool); they land in src/third_party/,
+# which is not committed to this repository.
+repositories:
+  third_party/frontier_exploration_ros2:
+    type: git
+    url: https://github.com/mertgulerx/frontier_exploration_ros2.git
+    # v1.6.1 (first release with Humble support), commit of 2026-10-22; decision D-008
+    version: 11864e4ac6789dc81fd71bad51e43339c01deca2

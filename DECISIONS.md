@@ -103,6 +103,50 @@ specification v1.0 PDF, **this log takes precedence**.
   cover the second layout. For M5 a second layout other than the house must be agreed with the
   user before M5 can be marked complete.
 
+## D-008 — Frontier exploration with `frontier_exploration_ros2`
+
+- **Date:** 2026-11-11
+- **Status:** Confirmed by user
+- **Context:** M5 needs frontier exploration that is separate from Nav2. No exploration
+  package is available from apt for Humble, so any package is built from source.
+- **Options compared:**
+  - `explore_lite` (robo-friends/m-explore-ros2, 427 stars, targets Humble, last commit
+    2026-06): small, but on Humble it blacklists a frontier on any Nav2 abort and reports
+    exploration finished when only blacklisted frontiers remain — against the requirement not
+    to confuse navigation failure with frontier exhaustion.
+  - `frontier_exploration_ros2` (mertgulerx, Apache-2.0, 119 stars, Humble support since
+    v1.6.1, last push 2026-11): large C++ code base by one author; records the start pose,
+    optional return to start, completion event, optional temporary suppression of failing
+    frontiers.
+  - A minimal own Python node: full control, but duplicates existing functionality.
+- **Evidence:** trial on 2026-11-11 in `turtlebot3_world` with our Nav2 and SLAM settings
+  unchanged: explored in 70 s, no recoveries, `No more frontiers found`, returned to start
+  (0.24 m). Dependencies are all already installed (Nav2 messages, tf2, rclcpp).
+- **Decision:** use `frontier_exploration_ros2`, pinned to commit `11864e4` (v1.6.1) in
+  `dependencies.repos`, fetched into `src/third_party/` (not committed) by
+  `scripts/get_dependencies.sh`. Our settings: `config/exploration_params.yaml`. The optional
+  RViz panel package is skipped.
+- **Fallback:** a minimal own node, if the package fails the M5 criteria.
+- **To verify in M5:** an unreachable frontier is not reported as exploration complete; a
+  second layout (D-007); behaviour with the real LiDAR range later.
+
+## D-009 — Nav2 controller: Regulated Pure Pursuit instead of DWB
+
+- **Date:** 2026-11-12
+- **Status:** Confirmed by user
+- **Context:** D-006 took the official Humble parameters, which use the DWB controller. DWB
+  stood in place turning left and right with free space around it in M4 (world runs 6, 11,
+  12) and M5 (runs 2 and 8). Changing its obstacle critic and wrapping it in
+  `nav2_rotation_shim_controller` did not cure this.
+- **Decision:** `FollowPath` uses `nav2_regulated_pure_pursuit_controller` (part of the
+  installed Nav2 1.1.20): rotate in place to the path direction, follow the path, stop when a
+  collision is imminent. Obstacle avoidance comes from replanning at 1 Hz.
+- **Evidence:** M4 scripted test 7/7 (run 11); exploration of `square_room_static` completed
+  where the previous controller stood still (M5 runs 8–9).
+- **Cost:** about 25 % slower on the M4 goals (80.1 s against 61.8 s); the robot does not
+  leave the planned path by itself.
+- **To verify later:** values for the real TS100 (tracked chassis, no encoders).
+
 ---
 
 ## Open items
@@ -111,7 +155,7 @@ specification v1.0 PDF, **this log takes precedence**.
 |---|---|---|---|
 | O-001 | Arduino Uno R3 pins: touchscreen shield vs. L298N | M7 | Shield model unknown. Common Uno TFT shields leave ~4–5 free pins; L298N normally needs 6. Possible fixes: different wiring scheme, different motor driver, or separate board for the display. Shield model needed by M7. |
 | O-002 | Pi 5 power-bank 5 A negotiation and runtime | Pi setup / M7 | See D-002. |
-| O-003 | Package compatibility with Humble (RPLIDAR C1 driver, frontier exploration, SO-101 software) | M3–M8 | Gazebo/TurtleBot3 part resolved by D-004; SLAM resolved by D-005. Remaining items: verify each before installing, at the milestone that needs it. |
+| O-003 | Package compatibility with Humble (RPLIDAR C1 driver, SO-101 software) | M7–M8 | Gazebo/TurtleBot3 part resolved by D-004; SLAM resolved by D-005; frontier exploration resolved by D-008. Remaining items: verify each before installing, at the milestone that needs it. |
 | O-004 | Odometry source on the real TS100 (no wheel encoders, no IMU) | Before M7 | Only the LiDAR is available, so odometry must come from scan matching (laser odometry, e.g. a scan-to-scan matcher feeding `odom → base_footprint`). Select and verify a Humble-compatible package; consider testing SLAM in simulation with laser odometry instead of wheel odometry before hardware. Adding an IMU or encoders would be a hardware change requiring user approval. Note (M3): simulated `/odom` is ground truth (diff-drive `odometry_source` default = world), so simulation SLAM results are optimistic; test with LiDAR-only odometry in simulation before hardware. |
 | O-005 | Occasional SLAM scan-match jumps with the 3.5 m simulated LiDAR | M5 | Seen when the robot left the house (up to 2.5 m, corrected by loop closure) and once early in an aborted run (22 cm). The indoor house run passed (max 5.4 cm over 20 m). Watch during exploration in the house; tune SLAM if it recurs. |
 | O-006 | Robot can drive onto low objects the 2D LiDAR cannot see | M5 | M4 Run 2 (house): robot ended at (-6.55, 4.67) with pitch 16.7° on a low object below the scan plane (≈ 0.17 m); Nav2 reported failure correctly but neither recoveries nor teleop freed it. Relevant for exploration in the house and for the real robot (RPLIDAR C1 is also 2D). Options to evaluate: keep-out areas, tilt/no-progress detection in the mission logic, test layouts without low objects. No new sensor without user approval. |

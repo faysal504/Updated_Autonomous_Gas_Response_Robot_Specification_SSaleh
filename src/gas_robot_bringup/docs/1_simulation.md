@@ -41,7 +41,7 @@ Nodes running inside Gazebo (from the robot model):
 
 | Argument | Default | Meaning |
 |---|---|---|
-| `world:=<path>` | `turtlebot3_world.world` | Map layout |
+| `world:=<name or path>` | `turtlebot3_world` | Map layout. A name is looked up in this package's `worlds/` folder, then in `turtlebot3_gazebo` (e.g. `turtlebot3_world_closed_bay`, `turtlebot3_house`); a full path also works. A wrong name stops the launch with `World '...' not found` |
 | `x_pose:=<m>` | `-2.0` | Robot start X |
 | `y_pose:=<m>` | `-0.5` | Robot start Y |
 | `gui:=false` | `true` | Run without the Gazebo 3D window. The simulation still runs; watch it in RViz. Lighter on the PC (use it if the laptop overheats or shuts down) |
@@ -53,8 +53,10 @@ Examples:
 ros2 launch gas_robot_bringup 1_simulation.launch.py x_pose:=0.5 y_pose:=0.5
 
 # Another built-in layout (a house; tested at M3)
-ros2 launch gas_robot_bringup 1_simulation.launch.py \
-  world:=/opt/ros/humble/share/turtlebot3_gazebo/worlds/turtlebot3_house.world
+ros2 launch gas_robot_bringup 1_simulation.launch.py world:=turtlebot3_house
+
+# The arena with a closed-off bay (M5 test of an unreachable area)
+ros2 launch gas_robot_bringup 1_simulation.launch.py world:=turtlebot3_world_closed_bay
 
 # No 3D window (lighter)
 ros2 launch gas_robot_bringup 1_simulation.launch.py gui:=false
