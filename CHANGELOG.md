@@ -91,3 +91,9 @@
 - `scripts/nav_goal_test.py`: fixed start-up faults (simulation clock not yet received;
   readiness check without timeout).
 - Runs 9–10 recorded in `test_results/m4/README.md`; run 10 passed 7/7.
+
+## 2026-11-11 — M4 criteria passed
+
+- `inflation_radius` 0.28 m tried and rejected (runs 11–12); 0.35 m kept, confirmed by run 13.
+- `test_results/m4/README.md`: runs 11–13 and the M4 summary of final Nav2 settings.
+- `PROJECT_STATUS.md`: all M4 criteria checked; next step is M5 (frontier exploration).

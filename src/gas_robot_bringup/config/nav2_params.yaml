@@ -9,8 +9,11 @@
 #   - local/global costmap: robot_radius 0.22 -> footprint polygon of the real Waffle body
 #     (model.sdf: 0.265 m box centred 0.064 m behind base_link, wheels to +-0.153 m).
 #     The circle closed a 0.7 m doorway in turtlebot3_house (M4 test, O-007).
-#   - local/global inflation_radius 0.55 -> 0.35 (still > 0.253 m circumscribed radius of the
-#     footprint); the wide margin made narrow passages too costly in the house (O-007).
+#   - local/global inflation_radius 0.55 -> 0.35 (the wide margin made narrow passages too
+#     costly in the house, O-007). 0.28 was tried on 2026-11-11 (world runs 7-8 in the result
+#     files) and rejected: paths hugged the pillars, the controller refused them ("Trajectory
+#     Hits Obstacle") and return-to-start took 24 s and 42 s with recoveries instead of 11-13 s.
+#     Never go below the 0.253 m circumscribed radius of the footprint.
 #   - controller critic BaseObstacle -> ObstacleFootprint: with BaseObstacle the controller
 #     checked only the robot centre, so the body touched a pillar in turtlebot3_world (nearest
 #     LiDAR return 0.12 m; M4 world run 2), the robot spun and the map was corrupted.
@@ -235,7 +238,7 @@ local_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.35   # PROJECT: was 0.55
+        inflation_radius: 0.35   # PROJECT: upstream 0.55; 0.28 was tried and rejected (see top)
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -294,7 +297,7 @@ global_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.35   # PROJECT: was 0.55
+        inflation_radius: 0.35   # PROJECT: upstream 0.55; 0.28 was tried and rejected (see top)
       always_send_full_costmap: True
 
 map_server:

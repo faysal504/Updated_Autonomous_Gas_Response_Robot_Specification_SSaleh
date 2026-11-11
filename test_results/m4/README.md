@@ -121,3 +121,35 @@ run 10 goal 5 may be the shorter 6 s progress timeout triggering during a slow t
 Script faults found and fixed on the way (`scripts/nav_goal_test.py`): pose wait and goal
 timing used the simulation clock before it was received; the Nav2 readiness check could wait
 forever for a lost service answer.
+
+## Runs 11–13 — safety margin (`inflation_radius`) comparison, `turtlebot3_world` (2026-11-11)
+
+User request: a smaller safety margin so narrow passes are used. Same simulation session as
+runs 9–10; Nav2 restarted for each value. Each run's "start" is where the robot stood when
+the script started (the end of the previous run), so the return goal differs slightly.
+
+| Run (file) | `inflation_radius` | Goals 1–5 | Goal in pillar | Return to start | Checks |
+|---|---|---|---|---|---|
+| 10 (run6) | 0.35 | 5/5 ✅ | ✅ failed, 16.5 s | ✅ 11.2 s, 0 recoveries | 7/7 |
+| 11 (run7) | 0.28 | 5/5 ✅, 0 recoveries | ✅ failed, 16.0 s | ✅ 23.7 s, 2 recoveries; stood ~12 s at (-0.73, -1.40) | 7/7 |
+| 12 (run8) | 0.28 | 5/5 ✅, 0 recoveries | ✅ failed, 17.2 s | ✅ 42.0 s, 5 recoveries; stood twice near the same pillar | 7/7 |
+| 13 (run9) | 0.35 | 5/5 ✅, 0 recoveries | ✅ failed, 16.7 s | ✅ 8.7 s, 0 recoveries | 7/7 |
+
+With 0.28 the controller log showed `No valid trajectories` /
+`ObstacleFootprint/Trajectory Hits Obstacle` near the south-west pillar: the planned path ran
+so close to the pillar that the rectangular footprint could not turn along it. No contact
+(nearest LiDAR return 0.21 m); the backup-first recovery freed the robot each time.
+With 0.35 the return was clean in runs 8, 10 and 13.
+
+**Decision: keep `inflation_radius` 0.35 m.** Small sample (two runs with 0.28) and the
+return start point varied, but the direction is consistent and the log explains it.
+
+## M4 summary (2026-11-11)
+
+Final Nav2 settings (`config/nav2_params.yaml`, `behavior_trees/navigate_backup_first.xml`):
+Waffle footprint polygon, `inflation_radius` 0.35 m, DWB critic `ObstacleFootprint`, planner
+`tolerance` 0.10 m, recovery order clear → back up → spin → wait, progress timeout 6 s.
+
+With these settings the scripted test passed 7/7 in runs 10 and 13 (and in run 8 before the
+recovery change). The house results (runs 2–4) were recorded with earlier settings and were
+not repeated (D-007).

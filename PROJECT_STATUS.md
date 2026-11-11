@@ -4,18 +4,18 @@ _Last updated: 2026-11-11_
 
 ## Current milestone
 
-**M4 — Nav2 and recovery** (in progress)
+**M4 — Nav2 and recovery** (all criteria passed 2026-11-11; pull request to be merged by the user)
 
 M4 acceptance criteria (from the specification):
 
 - [x] Goal navigation with obstacle avoidance works — first goal succeeded (2026-10-29):
       (-2.00, -0.50) → (0.42, 0.04) between the pillars in 13.7 s, with SLAM, no errors
-- [ ] Repeated navigation tests pass (several goals, both layouts)
+- [x] Repeated navigation tests pass (several goals, both layouts)
   - [x] `turtlebot3_house`: 7 consecutive goals succeeded across several rooms (Run 2) and
         7 goals across the whole house (Run 3), 2026-10-29
-  - [x] `turtlebot3_world`: scripted test passed 7/7 twice (2026-11-11, runs 8 and 10): five
-        goals around the pillars, goal inside a pillar rejected with `Goal failed`, return to
-        start within 0.23 m
+  - [x] `turtlebot3_world`: scripted test passed 7/7 with the final settings (2026-11-11,
+        runs 10 and 13): five goals around the pillars, goal inside a pillar rejected with
+        `Goal failed`, return to start within 0.23 m
 - [x] Failures are detected rather than silently treated as success (2026-10-29): goals off the
       known map and a goal on the outer wall were aborted with a report; while the robot was
       physically stuck Nav2 reported `Goal failed`, never success (Runs 2–4)
@@ -28,9 +28,12 @@ real Waffle footprint polygon and `inflation_radius` 0.35 m (O-007); controller 
 (Nav2 reported success for a goal inside a pillar with 0.5); recovery tree
 `behavior_trees/navigate_backup_first.xml` (back up before spin) with a 6 s progress timeout.
 
-All M4 criteria have a passing recorded test. M4 stays open for one tuning request from the
-user, to be followed by a re-run of the scripted test: review of the obstacle safety margin
-(`inflation_radius`).
+`inflation_radius` 0.28 m was tried at the user's request and rejected (robot hesitated near
+pillars; runs 11–12); 0.35 m is kept.
+
+Limits of the evidence: the house runs used earlier Nav2 settings and were not repeated
+(D-007); in `turtlebot3_world` the robot never got physically stuck during a reachable goal
+with the final settings.
 
 How to run: `src/gas_robot_bringup/docs/4_navigation.md`.
 
@@ -105,6 +108,6 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M4: review `inflation_radius` (user request: smaller safety margin so narrow passes are
-used), re-run `scripts/nav_goal_test.py` in `turtlebot3_world` and compare with run 10. Then
-close M4 (status, changelog, PR).
+Merge the M4 pull request (user). Then start M5 — frontier exploration: choose a
+Humble-compatible frontier exploration package (O-003) and agree on the second test layout
+that replaces the house (D-007).

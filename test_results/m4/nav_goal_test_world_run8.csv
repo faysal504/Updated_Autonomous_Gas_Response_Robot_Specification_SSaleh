@@ -1,0 +1,8 @@
+goal,x,y,yaw_deg,expect,result,time_s,dist_to_goal_m,recoveries,stuck_events,min_obstacle_m,verdict
+between_pillars_SE,0.55,-0.55,0,succeed,SUCCEEDED,8.7,0.238,0,0,0.321,PASS
+east_side,1.80,0.00,90,succeed,SUCCEEDED,8.3,0.229,0,0,0.308,PASS
+north_side,0.00,1.70,180,succeed,SUCCEEDED,11.9,0.230,0,0,0.299,PASS
+west_side,-1.60,0.55,-90,succeed,SUCCEEDED,11.7,0.225,0,0,0.294,PASS
+south_side,0.00,-1.70,0,succeed,SUCCEEDED,15.2,0.222,0,0,0.196,PASS
+inside_centre_pillar,0.00,0.00,0,fail,FAILED,17.2,1.587,15,2,0.347,PASS
+return_to_start,-1.70,-0.97,42,succeed,SUCCEEDED,42.0,0.231,5,0,0.210,PASS
