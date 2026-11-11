@@ -14,20 +14,21 @@
 #     files) and rejected: paths hugged the pillars, the controller refused them ("Trajectory
 #     Hits Obstacle") and return-to-start took 24 s and 42 s with recoveries instead of 11-13 s.
 #     Never go below the 0.253 m circumscribed radius of the footprint.
-#   - controller critic BaseObstacle -> ObstacleFootprint: with BaseObstacle the controller
-#     checked only the robot centre, so the body touched a pillar in turtlebot3_world (nearest
-#     LiDAR return 0.12 m; M4 world run 2), the robot spun and the map was corrupted.
+#   - (history) DWB critic BaseObstacle -> ObstacleFootprint after the body touched a pillar
+#     (M4 world run 2). Superseded: DWB is no longer used; pure pursuit checks the footprint
+#     through use_collision_detection.
 #   - planner GridBased.tolerance 0.5 -> 0.10: a goal inside the centre pillar was planned to
 #     a nearby free spot, reported "Goal succeeded" (world run 1) and trapped the robot beside
 #     the pillar (world run 3).
 #   - recovery: behaviour tree behavior_trees/navigate_backup_first.xml (back up before spin)
 #     and progress_checker.movement_time_allowance 10 -> 6 s, so a stuck robot backs up after
 #     about 12 s instead of about 90 s (world run 2).
-#   - controller FollowPath: DWB wrapped in nav2_rotation_shim_controller (rotate in place to
-#     the path direction first), against DWB's left-right indecision in front of obstacles.
+#   - controller FollowPath: Regulated Pure Pursuit instead of DWB. DWB repeatedly stood
+#     turning left and right with free space around it; wrapping it in the rotation shim
+#     did not cure that (M5 run 8). The DWB settings are in the Git history.
 #
 # Most useful settings to explain or edit (search for the key):
-#   controller_server.FollowPath.max_vel_x / max_vel_theta    top speed of the controller [m/s, rad/s]
+#   controller_server.FollowPath.desired_linear_vel           top speed of the controller [m/s]
 #   velocity_smoother.max_velocity / max_accel                final speed/acceleration limits
 #   local_costmap / global_costmap .footprint                 robot outline used for collision checks [m]
 #   inflation_layer.inflation_radius                          safety margin around obstacles [m]
@@ -177,60 +178,40 @@ controller_server:
       plugin: "nav2_controller::SimpleGoalChecker"
       xy_goal_tolerance: 0.25
       yaw_goal_tolerance: 0.25
-    # PROJECT: RotationShimController wraps DWB. When the path direction differs from the robot
-    # heading by more than angular_dist_threshold, the shim rotates the robot in place to face
-    # the path and only then hands control to DWB. Without it DWB stood in front of pillars
-    # turning left and right without advancing (M4 world runs 6, 11, 12; first Part 5 run).
+    # PROJECT: Regulated Pure Pursuit instead of DWB (upstream) / RotationShim + DWB.
+    # It rotates in place until the robot faces the path, then follows the path through a
+    # "carrot" point a short distance ahead. It does not weigh many candidate motions, so it
+    # cannot stand turning left and right as DWB did in front of obstacles with free space
+    # around (M4 world runs 6, 11, 12; M5 runs 2 and 8). It does not leave the path to avoid
+    # obstacles by itself: avoidance comes from replanning (1 Hz) on the costmaps, and it
+    # stops when a collision is imminent.
     FollowPath:
-      plugin: "nav2_rotation_shim_controller::RotationShimController"
-      primary_controller: "dwb_core::DWBLocalPlanner"
-      angular_dist_threshold: 0.785        # rad (45 deg): rotate in place first above this
-      forward_sampling_distance: 0.5       # m: path point used to measure the path direction
-      rotate_to_heading_angular_vel: 1.0   # rad/s (same as max_vel_theta)
-      max_angular_accel: 3.2               # rad/s^2 (same as acc_lim_theta)
-      simulate_ahead_time: 1.0             # s: collision check of the in-place rotation
-      # DWB parameters (primary controller)
-      debug_trajectory_details: True
-      min_vel_x: 0.0
-      min_vel_y: 0.0
-      max_vel_x: 0.26
-      max_vel_y: 0.0
-      max_vel_theta: 1.0
-      min_speed_xy: 0.0
-      max_speed_xy: 0.26
-      min_speed_theta: 0.0
-      # Add high threshold velocity for turtlebot 3 issue.
-      # https://github.com/ROBOTIS-GIT/turtlebot3_simulations/issues/75
-      acc_lim_x: 2.5
-      acc_lim_y: 0.0
-      acc_lim_theta: 3.2
-      decel_lim_x: -2.5
-      decel_lim_y: 0.0
-      decel_lim_theta: -3.2
-      vx_samples: 20
-      vy_samples: 5
-      vtheta_samples: 20
-      sim_time: 1.7
-      linear_granularity: 0.05
-      angular_granularity: 0.025
+      plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
+      desired_linear_vel: 0.26                 # m/s, Waffle top speed
+      lookahead_dist: 0.4                      # m: distance of the carrot point on the path
+      min_lookahead_dist: 0.3
+      max_lookahead_dist: 0.6
+      lookahead_time: 1.5
+      use_velocity_scaled_lookahead_dist: false
       transform_tolerance: 0.2
-      xy_goal_tolerance: 0.25
-      trans_stopped_velocity: 0.25
-      short_circuit_trajectory_evaluation: True
-      stateful: True
-      # PROJECT: was "BaseObstacle" (checks only the robot centre cell). "ObstacleFootprint"
-      # checks the whole footprint outline, needed because the footprint is not a circle.
-      critics: ["RotateToGoal", "Oscillation", "ObstacleFootprint", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
-      ObstacleFootprint.scale: 0.02
-      PathAlign.scale: 32.0
-      PathAlign.forward_point_distance: 0.1
-      GoalAlign.scale: 24.0
-      GoalAlign.forward_point_distance: 0.1
-      PathDist.scale: 32.0
-      GoalDist.scale: 24.0
-      RotateToGoal.scale: 32.0
-      RotateToGoal.slowing_factor: 5.0
-      RotateToGoal.lookahead_time: -1.0
+      # Rotate in place first when the path direction differs by more than this angle
+      use_rotate_to_heading: true
+      rotate_to_heading_min_angle: 0.785       # rad (45 deg)
+      rotate_to_heading_angular_vel: 1.0       # rad/s (velocity_smoother limit)
+      max_angular_accel: 3.2                   # rad/s^2
+      allow_reversing: false
+      # Slow down in sharp turns and when approaching the goal
+      use_regulated_linear_velocity_scaling: true
+      regulated_linear_scaling_min_radius: 0.9
+      regulated_linear_scaling_min_speed: 0.10
+      use_cost_regulated_linear_velocity_scaling: false
+      min_approach_linear_velocity: 0.05
+      approach_velocity_scaling_dist: 0.6
+      # Stop if the footprint would hit something within this time along the current arc
+      use_collision_detection: true
+      max_allowed_time_to_collision_up_to_carrot: 1.0
+      max_robot_pose_search_dist: 10.0
+      use_interpolation: true
 
 local_costmap:
   local_costmap:

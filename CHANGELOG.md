@@ -124,3 +124,11 @@
 - `1_simulation.launch.py`: `world:=` accepts a name; the launch stops with an error if the
   world file does not exist (Gazebo otherwise opens an empty world silently).
 - Runs 4–7 recorded in `test_results/m5/README.md`; M5 criteria 2 and 3 checked.
+
+## 2026-11-12 — Pure pursuit controller (D-009); second layout
+
+- `config/nav2_params.yaml`: `FollowPath` = Regulated Pure Pursuit (DWB and the rotation shim
+  removed). Decision D-009. M4 scripted test run 11: 7/7.
+- Added `worlds/square_room_static.world` (second layout, static copy of
+  `turtlebot3_dqn_stage4`).
+- M5 runs 8–9 recorded: stood still with RotationShim + DWB, completed with pure pursuit.

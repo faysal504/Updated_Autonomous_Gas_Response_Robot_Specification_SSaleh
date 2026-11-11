@@ -130,6 +130,23 @@ specification v1.0 PDF, **this log takes precedence**.
 - **To verify in M5:** an unreachable frontier is not reported as exploration complete; a
   second layout (D-007); behaviour with the real LiDAR range later.
 
+## D-009 — Nav2 controller: Regulated Pure Pursuit instead of DWB
+
+- **Date:** 2026-11-12
+- **Status:** Confirmed by user
+- **Context:** D-006 took the official Humble parameters, which use the DWB controller. DWB
+  stood in place turning left and right with free space around it in M4 (world runs 6, 11,
+  12) and M5 (runs 2 and 8). Changing its obstacle critic and wrapping it in
+  `nav2_rotation_shim_controller` did not cure this.
+- **Decision:** `FollowPath` uses `nav2_regulated_pure_pursuit_controller` (part of the
+  installed Nav2 1.1.20): rotate in place to the path direction, follow the path, stop when a
+  collision is imminent. Obstacle avoidance comes from replanning at 1 Hz.
+- **Evidence:** M4 scripted test 7/7 (run 11); exploration of `square_room_static` completed
+  where the previous controller stood still (M5 runs 8–9).
+- **Cost:** about 25 % slower on the M4 goals (80.1 s against 61.8 s); the robot does not
+  leave the planned path by itself.
+- **To verify later:** values for the real TS100 (tracked chassis, no encoders).
+
 ---
 
 ## Open items

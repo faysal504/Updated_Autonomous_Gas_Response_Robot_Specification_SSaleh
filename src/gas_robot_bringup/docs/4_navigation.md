@@ -34,7 +34,7 @@ ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
 | Node | Role |
 |---|---|
 | `planner_server` | Plans a path on the **global costmap** (NavFn) |
-| `controller_server` | Follows the path with the DWB controller, reacting to obstacles in the **local costmap** |
+| `controller_server` | Follows the path with the Regulated Pure Pursuit controller (D-009): turns on the spot to face the path, then follows it; stops if the **local costmap** shows an imminent collision |
 | `smoother_server` | Smooths the planned path |
 | `behavior_server` | Recovery behaviours: spin, back up, drive on heading, wait |
 | `bt_navigator` | Behaviour tree for "navigate to pose": plan → follow → recover → retry |
@@ -62,8 +62,9 @@ The file is the official Humble `nav2_params.yaml` (nav2_bringup 1.1.20), unchan
 
 | Setting (key in the file) | Value | Effect |
 |---|---|---|
-| `controller_server` → `FollowPath.max_vel_x` | 0.26 m/s | Top forward speed of the controller |
-| `controller_server` → `FollowPath.max_vel_theta` | 1.0 rad/s | Top turn rate |
+| `controller_server` → `FollowPath.desired_linear_vel` | 0.26 m/s | Top forward speed of the controller |
+| `controller_server` → `FollowPath.rotate_to_heading_angular_vel` | 1.0 rad/s | Turn rate when rotating on the spot |
+| `controller_server` → `FollowPath.lookahead_dist` | 0.4 m | How far ahead on the path the robot aims |
 | `velocity_smoother` → `max_velocity` | [0.26, 0.0, 1.0] | Final limits [x, y, turn] sent on `/cmd_vel` |
 | `velocity_smoother` → `max_accel` | [2.5, 0.0, 3.2] | Acceleration limits |
 | `local_costmap` / `global_costmap` → `robot_radius` | 0.22 m | Robot size for collision checks |

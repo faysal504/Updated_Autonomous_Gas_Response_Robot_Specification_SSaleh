@@ -81,7 +81,41 @@ Limits: one run; the failure was a complete Nav2 stop. A single frontier that Na
 while Nav2 keeps running was not produced (in runs 5–6 the explorer dropped the unreachable
 frontier before Nav2 failed). Restarting Nav2 afterwards was not tested.
 
+## Runs 8–9 — second layout `square_room_static`; controller changed to pure pursuit (2026-11-12)
+
+World: `worlds/square_room_static.world` = `turtlebot3_dqn_stage4` without its two moving
+obstacles: a 4.85 m square room with seven inner walls (corners, alcoves, dead ends).
+Start (0.0, 0.0).
+
+| Run | Nav2 controller | Exploration | Goals | Return to start | Map |
+|---|---|---|---|---|---|
+| 8 | RotationShim + DWB | ❌ **stood still** from 10 s at (1.63, 1.43); stopped by hand after > 2 min | same goal re-sent about every 5 s (30 sends) | not reached | incomplete |
+| 9 | Regulated Pure Pursuit | ✅ `No more frontiers found` after 75 s | 8 sent: 2 reached, 6 replaced | ✅ 13 s, 0.21 m from start | 357 of 8100 cells inside the room unknown (4.4 %): wall interiors plus a few small pockets (largest about 0.6 × 0.4 m north of the top inner wall, and the far corner behind the bottom-left wall) |
+
+Run 8, measured live: the robot was level and free (nearest wall 0.39 m; the user saw free
+space around it in Gazebo); the plan was steady (first direction -83°); heading stayed
+between -159° and -171°; linear speed 0; the angular command changed sign about once per
+second. Reading: the shim turned the robot towards the path and DWB turned it back. The
+explorer's 5 s re-sending kept restarting Nav2's progress timer, so no recovery ran.
+
+Change made: DWB replaced by `nav2_regulated_pure_pursuit_controller` (rotate in place to the
+path, then follow it). M4 scripted test repeated with it: 7/7
+(`test_results/m4/nav_goal_test_world_run11.csv`), total time of the reachable goals 80.1 s
+(DWB: 61.8 s) — about 25 % slower.
+
+Run 9 passed the place where run 8 stood still. One `Failed to make progress` in the
+controller log, no recovery needed.
+
+An earlier attempt at run 8 showed a tilted, spinning robot: a Gazebo server left over from
+run 7 was still running (the new one could not start), and its robot had kept the last
+velocity command after Nav2 was stopped and driven onto the arena wall. In simulation nothing
+stops the wheels when the commander disappears; on the real robot this is the job of the
+Arduino watchdog (specification 9.2).
+
 ## Not tested yet
+
+- Exploration in `turtlebot3_world` with the pure pursuit controller (runs 1–7 used DWB or
+  RotationShim + DWB).
 
 - A single frontier goal aborted by Nav2 while Nav2 keeps running; restart of Nav2 after a stop.
 - A second layout (D-007).

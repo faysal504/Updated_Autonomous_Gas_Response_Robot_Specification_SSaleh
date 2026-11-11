@@ -59,13 +59,19 @@ Lines changed from the upstream file are marked `PROJECT`.
 
 ## Results
 
-`turtlebot3_world`, 2026-11-11/12, details in `test_results/m5/README.md`: two runs explored
-the whole arena in 50–70 s and returned to the start (within 0.24 m); the only unknown cells
-left were inside the nine pillars. One run got stuck in front of a pillar; after that the Nav2
-controller was changed (rotation shim, see `4_navigation.md` / `nav2_params.yaml`).
+Details in `test_results/m5/README.md` (2026-11-11/12):
 
-Not yet tested: behaviour when a frontier cannot be reached (navigation failure must not be
-reported as "exploration complete"); a second layout. See `PROJECT_STATUS.md`.
+- `turtlebot3_world`: three runs explored the whole arena in 50–70 s and returned to the
+  start (within 0.24 m); one run stood still in front of a pillar.
+- `turtlebot3_world_closed_bay`: everything reachable explored, the closed bay left unknown,
+  returned to the start (2 runs).
+- `square_room_static`: explored in 75 s and returned to the start (0.21 m) with the pure
+  pursuit controller; stood still with the previous controller.
+- Nav2 stopped during exploration: the explorer reported the aborted goal and waited; it did
+  not report "exploration complete".
+
+Layouts: `world:=turtlebot3_world` (default), `world:=turtlebot3_world_closed_bay`,
+`world:=square_room_static x_pose:=0.0 y_pose:=0.0` in the Part 1 command.
 
 ## Troubleshooting
 

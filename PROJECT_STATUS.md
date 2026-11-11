@@ -8,11 +8,14 @@ _Last updated: 2026-11-11_
 
 M5 acceptance criteria (from the specification):
 
-- [ ] Explores multiple static maps
+- [ ] Explores multiple static maps (to close: one run in `turtlebot3_world` with the final controller)
   - `turtlebot3_world`: 3 of 4 runs complete (2026-11-11/12), from two start poses: map
     complete in 50–70 s and return to start within 0.24 m; one run stuck in front of a pillar
     (before the controller change below). Results: `test_results/m5/README.md`
-  - second layout: not chosen yet (D-007)
+  - second layout `square_room_static` (4.85 m square room with seven inner walls, static
+    copy of `turtlebot3_dqn_stage4`): explored in 75 s and returned to start 0.21 m (run 9,
+    pure pursuit controller); stood still in run 8 with the previous controller
+  - `turtlebot3_world_closed_bay`: 2 of 2 runs complete (runs 5–6)
 - [x] Does not confuse navigation failure with frontier exhaustion (2026-11-12): with Nav2
       stopped mid-exploration the explorer reported the aborted goal and waited; no
       "exploration complete" (run 7). With an unreachable bay it explored everything
@@ -24,10 +27,12 @@ Package chosen: `frontier_exploration_ros2` v1.6.1 (D-008). Part 5 added
 (`5_exploration.launch.py`, `config/exploration_params.yaml`).
 How to run: `src/gas_robot_bringup/docs/5_exploration.md`.
 
-Nav2 change during M5: `FollowPath` is `nav2_rotation_shim_controller` wrapping DWB, after
-the robot stood turning left and right in front of a pillar. M4 scripted test repeated: 7/7.
+Nav2 change during M5: the controller `FollowPath` is now Regulated Pure Pursuit. DWB (also
+wrapped in the rotation shim) repeatedly stood turning left and right with free space around
+it. M4 scripted test repeated with pure pursuit: 7/7, about 25 % slower.
 Known weakness: the explorer re-sends the same goal about every 5 s, which restarts Nav2's
 6 s progress timer, so a robot that stops advancing may never start the backup recovery.
+Simulation note: after Nav2 is stopped the simulated robot keeps its last velocity command.
 
 ## Completed milestones
 
@@ -131,6 +136,6 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M5: agree on the second layout (D-007) and run Part 5 in it; this is the open part of
-criterion 1. Candidate tuning: put the backup before "clear costmaps" in the recovery tree
-(in run 6 the backup came after four progress failures, about 25 s).
+M5: run Part 5 once more in `turtlebot3_world` with the pure pursuit controller; if it
+completes, close M5 (status, changelog, PR). Candidate tuning, not required: put the backup
+before "clear costmaps" in the recovery tree (run 6: backup after about 25 s).
