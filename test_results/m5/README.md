@@ -112,10 +112,37 @@ velocity command after Nav2 was stopped and driven onto the arena wall. In simul
 stops the wheels when the commander disappears; on the real robot this is the job of the
 Arduino watchdog (specification 9.2).
 
+## Run 10 — `turtlebot3_world` with the pure pursuit controller (2026-11-12)
+
+| Run | Exploration | Goals | Recoveries | Return to start | Map |
+|---|---|---|---|---|---|
+| 10 | ✅ `No more frontiers found` after 70 s | 16 sent: 2 reached, 14 replaced | 0 | ✅ 24 s, 0.24 m from start | complete: 161 unknown cells of 5018, inside the pillars |
+
+The controller logged `RegulatedPurePursuitController detected collision ahead!` 46 times:
+near the pillars it stopped for a moment instead of driving on, and continued with the next
+plan or goal. No stand-still, no recovery behaviour.
+
+A first attempt showed map and robot but no motion: Parts 1, 3, 4 and 5 had been started
+within 16 s of each other, Nav2's lifecycle manager lost an answer while the PC was busy
+(`failed to send response to /controller_server/change_state`) and never reached
+`Managed nodes are active`. Restarting Part 4 and waiting for that line fixed it.
+
+## M5 summary (2026-11-12)
+
+Final configuration: `frontier_exploration_ros2` v1.6.1 (D-008) with
+`config/exploration_params.yaml`; Nav2 with the Regulated Pure Pursuit controller (D-009).
+
+| Criterion | Evidence with the final configuration | Earlier evidence |
+|---|---|---|
+| Explores multiple static maps | `turtlebot3_world` run 10; `square_room_static` run 9 | `turtlebot3_world` runs 1, 3, 4; `turtlebot3_world_closed_bay` runs 5–6 |
+| Does not confuse navigation failure with frontier exhaustion | — (not repeated with the final controller; the behaviour is the explorer's, not the controller's) | Nav2 stopped: run 7; unreachable bay: runs 5–6 |
+| Returns home when frontiers are exhausted | runs 9 and 10 (0.21 m and 0.24 m) | runs 1, 3, 4, 5, 6 |
+
+Runs that did not complete: 2 and 8 (robot stood turning in place with DWB), both before the
+controller change.
+
 ## Not tested yet
 
-- Exploration in `turtlebot3_world` with the pure pursuit controller (runs 1–7 used DWB or
-  RotationShim + DWB).
 
 - A single frontier goal aborted by Nav2 while Nav2 keeps running; restart of Nav2 after a stop.
 - A second layout (D-007).

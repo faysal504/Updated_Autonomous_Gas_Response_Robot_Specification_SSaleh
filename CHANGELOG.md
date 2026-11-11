@@ -132,3 +132,9 @@
 - Added `worlds/square_room_static.world` (second layout, static copy of
   `turtlebot3_dqn_stage4`).
 - M5 runs 8–9 recorded: stood still with RotationShim + DWB, completed with pure pursuit.
+
+## 2026-11-12 — M5 criteria passed
+
+- Exploration run 10 (`turtlebot3_world`, pure pursuit controller) recorded; M5 summary added
+  to `test_results/m5/README.md`.
+- `PROJECT_STATUS.md`: all M5 criteria checked; next step is M6 (mission mock integration).

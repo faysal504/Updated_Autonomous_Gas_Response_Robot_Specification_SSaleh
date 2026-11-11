@@ -4,11 +4,11 @@ _Last updated: 2026-11-11_
 
 ## Current milestone
 
-**M5 — Frontier exploration** (starting)
+**M5 — Frontier exploration** (all criteria passed 2026-11-12; pull request to be merged by the user)
 
 M5 acceptance criteria (from the specification):
 
-- [ ] Explores multiple static maps (to close: one run in `turtlebot3_world` with the final controller)
+- [x] Explores multiple static maps (final controller: `turtlebot3_world` run 10, `square_room_static` run 9)
   - `turtlebot3_world`: 3 of 4 runs complete (2026-11-11/12), from two start poses: map
     complete in 50–70 s and return to start within 0.24 m; one run stuck in front of a pillar
     (before the controller change below). Results: `test_results/m5/README.md`
@@ -136,6 +136,12 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M5: run Part 5 once more in `turtlebot3_world` with the pure pursuit controller; if it
-completes, close M5 (status, changelog, PR). Candidate tuning, not required: put the backup
-before "clear costmaps" in the recovery tree (run 6: backup after about 25 s).
+Merge the M5 pull request (user). Then start M6 — mission mock integration: mission state
+machine with mock target and arm interfaces (start gating, state transitions, return home,
+error states, touchscreen messages).
+
+Carried forward from M5: small pockets can stay unexplored (frontiers under 5 cells are
+ignored) — relevant when the camera must find the button; the explorer re-sends goals about
+every 5 s, which can keep Nav2's recovery from starting; the simulated robot keeps its last
+velocity command when Nav2 stops. Candidate tuning: backup before "clear costmaps" in the
+recovery tree.
