@@ -55,3 +55,22 @@
 - `1_simulation.launch.py`: `gui:=false` option (no Gazebo window, lighter on the PC).
 - `2_rviz.launch.py`: `layout:=simulation|slam|navigation`.
 - Guides `3_slam.md`, `4_navigation.md`; decisions D-006, open item O-005; M3 marked complete.
+
+## 2026-10-29 — M4 house tests, Nav2 footprint/inflation tuning
+
+- Added `scripts/nav_goal_test.py` (repeated goals, failure check, return home).
+- House click-goal runs recorded in `test_results/m4/README.md`: 7 consecutive goals succeeded;
+  failures (off-map goals, goal on a wall, stuck robot) reported correctly by Nav2.
+- Robot got stuck on a low object the 2D LiDAR cannot see (open item O-006).
+- `config/nav2_params.yaml`: `robot_radius` 0.22 → real Waffle footprint polygon;
+  `inflation_radius` 0.55 → 0.35 m, after the global costmap closed a 0.7 m doorway (O-007).
+- Return to the saved start pose through the doorway succeeded (0.23 m from start; Run 4).
+
+## 2026-11-11 — Status records brought up to date
+
+- `PROJECT_STATUS.md`: M4 criteria updated from the recorded runs; remaining item is repeated
+  goals in `turtlebot3_world`.
+- `DECISIONS.md`: added open items O-006 and O-007.
+- Recorded D-007: `turtlebot3_house` is no longer used; remaining tests use `turtlebot3_world`.
+- `docs/development_environment.md`: VM RAM is now 8 GB (changed by the user); SLAM Toolbox
+  2.6.10 listed as installed.

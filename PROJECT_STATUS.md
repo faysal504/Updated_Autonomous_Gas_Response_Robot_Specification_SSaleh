@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-10-29_
+_Last updated: 2026-11-11_
 
 ## Current milestone
 
@@ -11,8 +11,17 @@ M4 acceptance criteria (from the specification):
 - [x] Goal navigation with obstacle avoidance works — first goal succeeded (2026-10-29):
       (-2.00, -0.50) → (0.42, 0.04) between the pillars in 13.7 s, with SLAM, no errors
 - [ ] Repeated navigation tests pass (several goals, both layouts)
-- [ ] Failures are detected rather than silently treated as success (e.g. unreachable goal)
-- [ ] Return to a saved start pose
+  - [x] `turtlebot3_house`: 7 consecutive goals succeeded across several rooms (Run 2) and
+        7 goals across the whole house (Run 3), 2026-10-29
+  - [ ] `turtlebot3_world`: repeated goals not yet run (only the single first goal)
+- [x] Failures are detected rather than silently treated as success (2026-10-29): goals off the
+      known map and a goal on the outer wall were aborted with a report; while the robot was
+      physically stuck Nav2 reported `Goal failed`, never success (Runs 2–4)
+- [x] Return to a saved start pose (2026-10-29, Run 4): returned through the 0.7 m doorway in
+      29 s, 0.23 m from the saved start (goal tolerance 0.25 m)
+
+Results: `test_results/m4/README.md`. Nav2 tuning during M4 (O-007): real Waffle footprint
+polygon and `inflation_radius` 0.35 m in `config/nav2_params.yaml`.
 
 How to run: `src/gas_robot_bringup/docs/4_navigation.md`.
 
@@ -66,7 +75,7 @@ First-launch spawn timeout (`spawn_entity.py` 30 s while Gazebo loaded) did not 
 
 | Item | Status |
 |---|---|
-| Development PC (VMware, Ubuntu 22.04.5) | Verified (see `docs/development_environment.md`) |
+| Development PC (VMware, Ubuntu 22.04.5) | Verified (see `docs/development_environment.md`); VM RAM reduced to 8 GB by the user (2026-11-11) |
 | ROS 2 Humble on PC | Installed (`ros-humble-desktop`) |
 | Gazebo Classic 11 + TurtleBot3 + Nav2 + SLAM Toolbox on PC | Installed; used in M2–M4 |
 | Workspace | `~/gas_response_robot` (package `gas_robot_bringup`, Parts 1–4) |
@@ -78,12 +87,16 @@ First-launch spawn timeout (`spawn_entity.py` 30 s while Gazebo loaded) did not 
 
 - The laptop powered off twice during heavy simulation (house world with Gazebo, SLAM, RViz).
   Mitigation: keep the charger connected; use `gui:=false` in Part 1.
+- The VM now has 8 GB RAM (was ~13 GB during M1–M4 tests). Heavy simulation has not been
+  re-run with 8 GB yet; watch memory use in the next test.
 
 ## Open items (not blocking now)
 
-See `DECISIONS.md` → Open items (O-001 to O-005).
+See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M4: run repeated Nav2 goals in `turtlebot3_world` (e.g. five goals around the pillars) and record
-success/time; then test an unreachable goal to confirm Nav2 reports failure.
+M4: run repeated Nav2 goals in `turtlebot3_world` with `scripts/nav_goal_test.py` (several
+goals around the pillars, one unreachable goal, return to start) and record the results in
+`test_results/m4/README.md`. This is the last open M4 criterion; then close M4 (status,
+changelog, PR).
