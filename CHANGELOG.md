@@ -74,3 +74,11 @@
 - Recorded D-007: `turtlebot3_house` is no longer used; remaining tests use `turtlebot3_world`.
 - `docs/development_environment.md`: VM RAM is now 8 GB (changed by the user); SLAM Toolbox
   2.6.10 listed as installed.
+
+## 2026-11-11 — M4 scripted test in `turtlebot3_world`; controller and planner fixes
+
+- `scripts/nav_goal_test.py`: status line every 3 s, STUCK detection, pose trail CSV, results
+  saved after every goal, Ctrl+C cancels the goal, Nav2 "success" verified by distance.
+- `config/nav2_params.yaml`: DWB critic `BaseObstacle` → `ObstacleFootprint`; planner
+  `tolerance` 0.5 → 0.10.
+- Four runs recorded in `test_results/m4/` (README runs 5–8); the last passed 7/7.

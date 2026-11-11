@@ -72,3 +72,29 @@ Return-home accuracy: final pose on the map (-1.788, -0.588) — 0.23 m from the
 (goal tolerance 0.25 m); true pose (odom) (-1.732, -0.589) — 0.28 m from the true start;
 heading 13° (tolerance 14°). SLAM error over 12.1 m: max 17.3 cm (early, in the large start
 room), 5.6 cm at the end, heading max 0.6°.
+
+## Runs 5–8 — scripted acceptance test, `turtlebot3_world` (2026-11-11)
+
+Setup: Parts 1 (`gui:=false`), 3, 4 and RViz; VM with 8 GB RAM; fresh start for every run.
+Script: `scripts/nav_goal_test.py` — five reachable goals around the pillars, one goal inside
+the centre pillar (must fail), return to the saved start pose (-2.00, -0.50).
+Files: `nav_goal_test_world_run<N>.csv` (results) and `..._trail.csv` (pose every 3 s, from
+run 2 on). File numbers 1–4 correspond to runs 5–8 here.
+
+| Run (file) | Nav2 settings changed before the run | Goals 1–5 | Goal in pillar | Return to start | Checks |
+|---|---|---|---|---|---|
+| 5 (run1, terminal output only) | — (footprint polygon, inflation 0.35) | 5/5 ✅, goal 5 took 109 s (3× `Failed to make progress`) | ❌ Nav2 logged **`Goal succeeded`** with the robot 0.36 m from the pillar centre | not run (script interrupted) | — |
+| 6 (run2) | none; script now prints status, detects stuck, verifies distance | 5/5 ✅ in 9–14 s | timeout 120 s; robot stood 90 s before the first backup, then drove to the pillar: nearest LiDAR return **0.12 m** (body contact) | ❌ failed: robot spun against the pillar, map corrupted, `failed to create plan` | 6/7 |
+| 7 (run3) | DWB critic `BaseObstacle` → `ObstacleFootprint` | 5/5 ✅, 0 recoveries | no contact (nearest 0.21 m) but robot trapped beside the pillar: `Trajectory Hits Obstacle`, spin/backup `Collision Ahead` | not run (Nav2 closed during goal 6) | 5/5 finished |
+| 8 (run4) | planner `tolerance` 0.5 → 0.10 | 5/5 ✅ in 8–14 s, 0 recoveries, 0 stuck | ✅ **`Goal failed`** after 21 s (`failed to create plan`); robot stayed 1.94 m away | ✅ 12.6 s, 0.23 m from the start | **7/7** |
+
+Findings:
+
+- With `BaseObstacle` the controller checked only the robot centre; with the non-circular
+  footprint the body could touch obstacles. `ObstacleFootprint` checks the whole outline.
+- Planner `tolerance: 0.5` let Nav2 plan to a free spot near an unreachable goal and report
+  success. With 0.10 the goal is rejected.
+- Default recovery order (clear costmaps, spin, wait, back up) with a 10 s progress timeout
+  meant the first backup came after ~90 s (run 6). Not changed yet.
+
+Goals 1–5 succeeded in all four runs (20/20). The complete sequence passed once (run 8).

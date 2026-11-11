@@ -11,6 +11,12 @@
 #     The circle closed a 0.7 m doorway in turtlebot3_house (M4 test, O-007).
 #   - local/global inflation_radius 0.55 -> 0.35 (still > 0.253 m circumscribed radius of the
 #     footprint); the wide margin made narrow passages too costly in the house (O-007).
+#   - controller critic BaseObstacle -> ObstacleFootprint: with BaseObstacle the controller
+#     checked only the robot centre, so the body touched a pillar in turtlebot3_world (nearest
+#     LiDAR return 0.12 m; M4 world run 2), the robot spun and the map was corrupted.
+#   - planner GridBased.tolerance 0.5 -> 0.10: a goal inside the centre pillar was planned to
+#     a nearby free spot, reported "Goal succeeded" (world run 1) and trapped the robot beside
+#     the pillar (world run 3).
 #
 # Most useful settings to explain or edit (search for the key):
 #   controller_server.FollowPath.max_vel_x / max_vel_theta    top speed of the controller [m/s, rad/s]
@@ -191,8 +197,10 @@ controller_server:
       trans_stopped_velocity: 0.25
       short_circuit_trajectory_evaluation: True
       stateful: True
-      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
-      BaseObstacle.scale: 0.02
+      # PROJECT: was "BaseObstacle" (checks only the robot centre cell). "ObstacleFootprint"
+      # checks the whole footprint outline, needed because the footprint is not a circle.
+      critics: ["RotateToGoal", "Oscillation", "ObstacleFootprint", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
+      ObstacleFootprint.scale: 0.02
       PathAlign.scale: 32.0
       PathAlign.forward_point_distance: 0.1
       GoalAlign.scale: 24.0
@@ -305,7 +313,9 @@ planner_server:
     planner_plugins: ["GridBased"]
     GridBased:
       plugin: "nav2_navfn_planner/NavfnPlanner"
-      tolerance: 0.5
+      # PROJECT: was 0.5. With 0.5 a goal inside an obstacle was planned to the nearest free
+      # spot and could be reported as "succeeded"; 0.10 makes Nav2 reject such goals.
+      tolerance: 0.10
       use_astar: false
       allow_unknown: true
 
