@@ -117,3 +117,10 @@
 - M4 scripted test repeated with it (run 10): 7/7.
 - `test_results/m5/README.md`: exploration runs 1–3 (two complete, one stuck before the
   controller change).
+
+## 2026-11-12 — M5 tests: unreachable area and Nav2 failure
+
+- Added `worlds/turtlebot3_world_closed_bay.world` (arena with a closed-off bay).
+- `1_simulation.launch.py`: `world:=` accepts a name; the launch stops with an error if the
+  world file does not exist (Gazebo otherwise opens an empty world silently).
+- Runs 4–7 recorded in `test_results/m5/README.md`; M5 criteria 2 and 3 checked.

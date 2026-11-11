@@ -9,12 +9,16 @@ _Last updated: 2026-11-11_
 M5 acceptance criteria (from the specification):
 
 - [ ] Explores multiple static maps
-  - `turtlebot3_world`: 2 of 3 runs complete (2026-11-11/12): map complete in 50–70 s and
-    return to start within 0.24 m; one run stuck in front of a pillar (before the controller
-    change below). Results: `test_results/m5/README.md`
+  - `turtlebot3_world`: 3 of 4 runs complete (2026-11-11/12), from two start poses: map
+    complete in 50–70 s and return to start within 0.24 m; one run stuck in front of a pillar
+    (before the controller change below). Results: `test_results/m5/README.md`
   - second layout: not chosen yet (D-007)
-- [ ] Does not confuse navigation failure with frontier exhaustion
-- [ ] Returns home when the frontiers are exhausted
+- [x] Does not confuse navigation failure with frontier exhaustion (2026-11-12): with Nav2
+      stopped mid-exploration the explorer reported the aborted goal and waited; no
+      "exploration complete" (run 7). With an unreachable bay it explored everything
+      reachable, left the bay and finished correctly (runs 5–6)
+- [x] Returns home when the frontiers are exhausted: 5 of 5 completed runs returned to within
+      0.24 m of the start (runs 1, 3, 4, 5, 6)
 
 Package chosen: `frontier_exploration_ros2` v1.6.1 (D-008). Part 5 added
 (`5_exploration.launch.py`, `config/exploration_params.yaml`).
@@ -127,7 +131,6 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M5: repeat Part 5 in `turtlebot3_world` from other start poses to see whether the robot still
-gets stuck; if it does, deal with the explorer re-sending goals. Then test an unreachable
-frontier (navigation failure must not be reported as exploration complete) and agree on the
-second layout.
+M5: agree on the second layout (D-007) and run Part 5 in it; this is the open part of
+criterion 1. Candidate tuning: put the backup before "clear costmaps" in the recovery tree
+(in run 6 the backup came after four progress failures, about 25 s).

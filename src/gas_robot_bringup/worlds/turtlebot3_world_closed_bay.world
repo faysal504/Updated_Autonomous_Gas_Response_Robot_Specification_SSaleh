@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<!--
+  turtlebot3_world with one closed-off area (M5 test: unreachable frontier).
+
+  Copied from turtlebot3_gazebo 2.3.8 worlds/turtlebot3_world.world; the only change is the
+  model "closed_bay_wall" (search "PROJECT"). Same start pose as the normal world: (-2.0, -0.5).
+-->
+<sdf version="1.6">
+  <world name="default">
+
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <scene>
+      <shadows>false</shadows>
+    </scene>
+
+    <gui fullscreen='0'>
+      <camera name='user_camera'>
+        <pose frame=''>0.319654 -0.235002 9.29441 0 1.5138 0.009599</pose>
+        <view_controller>orbit</view_controller>
+        <projection_type>perspective</projection_type>
+      </camera>
+    </gui>
+
+    <physics type="ode">
+      <real_time_update_rate>1000.0</real_time_update_rate>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <ode>
+        <solver>
+          <type>quick</type>
+          <iters>150</iters>
+          <precon_iters>0</precon_iters>
+          <sor>1.400000</sor>
+          <use_dynamic_moi_rescaling>1</use_dynamic_moi_rescaling>
+        </solver>
+        <constraints>
+          <cfm>0.00001</cfm>
+          <erp>0.2</erp>
+          <contact_max_correcting_vel>2000.000000</contact_max_correcting_vel>
+          <contact_surface_layer>0.01000</contact_surface_layer>
+        </constraints>
+      </ode>
+    </physics>
+
+    <model name="turtlebot3_world">
+      <static>1</static>
+      <include>
+        <uri>model://turtlebot3_world</uri>
+      </include>
+    </model>
+
+
+    <!-- PROJECT: wall that closes the top bay of the arena (y > 2.0) except for a 0.25 m gap
+         at x = 0 (from -0.125 to 0.125). The robot (0.31 m wide) cannot pass; the LiDAR sees
+         a wide part of the bay through the gap, so the bay shows up as an unreachable
+         frontier (M5 test). A 0.10 m slit was tried first: the frontier behind it was one
+         cell wide and the explorer filtered it out as noise. -->
+    <model name="closed_bay_wall">
+      <static>1</static>
+      <link name="wall">
+        <collision name="wall_left">
+          <pose>-0.8125 2.05 0.25 0 0 0</pose>
+          <geometry><box><size>1.375 0.10 0.50</size></box></geometry>
+        </collision>
+        <visual name="wall_left">
+          <pose>-0.8125 2.05 0.25 0 0 0</pose>
+          <geometry><box><size>1.375 0.10 0.50</size></box></geometry>
+          <material>
+            <script>
+              <uri>file://media/materials/scripts/gazebo.material</uri>
+              <name>Gazebo/Red</name>
+            </script>
+          </material>
+        </visual>
+        <collision name="wall_right">
+          <pose>0.8625 2.05 0.25 0 0 0</pose>
+          <geometry><box><size>1.475 0.10 0.50</size></box></geometry>
+        </collision>
+        <visual name="wall_right">
+          <pose>0.8625 2.05 0.25 0 0 0</pose>
+          <geometry><box><size>1.475 0.10 0.50</size></box></geometry>
+          <material>
+            <script>
+              <uri>file://media/materials/scripts/gazebo.material</uri>
+              <name>Gazebo/Red</name>
+            </script>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>
