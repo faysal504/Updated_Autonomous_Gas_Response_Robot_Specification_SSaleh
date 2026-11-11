@@ -98,3 +98,26 @@ Findings:
   meant the first backup came after ~90 s (run 6). Not changed yet.
 
 Goals 1–5 succeeded in all four runs (20/20). The complete sequence passed once (run 8).
+
+## Runs 9–10 — backup-first recovery, `turtlebot3_world` (2026-11-11)
+
+Change before these runs: behaviour tree `behavior_trees/navigate_backup_first.xml` (recovery
+order clear costmaps → back up 0.20 m at 0.10 m/s → spin → wait 3 s) and
+`movement_time_allowance` 10 → 6 s. Same simulation session for both runs (map already built).
+
+| Run (file) | Goals 1–5 | Goal in pillar | Return to start | Checks |
+|---|---|---|---|---|
+| 9 (`run5_invalid`) | **invalid run — script fault**: the script read the simulation clock before it had arrived, so goal 1 was cancelled at once (`TIMEOUT 321.8 s`); goal 2 (1.80, 0.00) was then outside the known map and Nav2 correctly reported `Goal failed`; goals 3–5 ✅ | ✅ `Goal failed`, 20.5 s | ✅ 18.1 s | not counted |
+| 10 (run6) | 5/5 ✅ in 8–20 s; goal 5 had one `Failed to make progress` (19.9 s instead of ~14 s) | ✅ `Goal failed`, 16.5 s; robot stayed 1.97 m away | ✅ 11.2 s, 0.22 m from the start | **7/7** |
+
+Recovery order confirmed in the `behavior_server` log: `Running backup` first (about 3 s
+after the planner failed), then spin, then wait; each backup took 2–3 s. In run 6, with the
+upstream order, the first backup came after about 90 s.
+
+Not shown by these runs: a robot that is really stuck during a reachable goal and is freed by
+the earlier backup (it did not get stuck). To watch: the single `Failed to make progress` in
+run 10 goal 5 may be the shorter 6 s progress timeout triggering during a slow turn.
+
+Script faults found and fixed on the way (`scripts/nav_goal_test.py`): pose wait and goal
+timing used the simulation clock before it was received; the Nav2 readiness check could wait
+forever for a lost service answer.

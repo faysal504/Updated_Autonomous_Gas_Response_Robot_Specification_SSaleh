@@ -82,3 +82,12 @@
 - `config/nav2_params.yaml`: DWB critic `BaseObstacle` → `ObstacleFootprint`; planner
   `tolerance` 0.5 → 0.10.
 - Four runs recorded in `test_results/m4/` (README runs 5–8); the last passed 7/7.
+
+## 2026-11-11 — Backup-first recovery
+
+- Added `behavior_trees/navigate_backup_first.xml` (recovery order: clear costmaps, back up,
+  spin, wait); `4_navigation.launch.py` loads it (option `bt_xml:=...`); installed by CMake.
+- `config/nav2_params.yaml`: `movement_time_allowance` 10 → 6 s.
+- `scripts/nav_goal_test.py`: fixed start-up faults (simulation clock not yet received;
+  readiness check without timeout).
+- Runs 9–10 recorded in `test_results/m4/README.md`; run 10 passed 7/7.

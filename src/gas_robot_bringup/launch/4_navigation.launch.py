@@ -19,6 +19,8 @@ Run:
 
 Options (all optional):
   params_file:=/path/to/file.yaml   Nav2 parameters (default: config/nav2_params.yaml)
+  bt_xml:=/path/to/tree.xml         behaviour tree for navigate-to-pose
+                                    (default: behavior_trees/navigate_backup_first.xml)
 """
 
 import os
@@ -28,24 +30,35 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
+from nav2_common.launch import RewrittenYaml
 
 
 def generate_launch_description():
     bringup_dir = get_package_share_directory('gas_robot_bringup')
     nav2_bringup_dir = get_package_share_directory('nav2_bringup')
 
+    # Put the behaviour-tree path into the parameter file (Nav2 needs a full path there).
+    params = RewrittenYaml(
+        source_file=LaunchConfiguration('params_file'),
+        param_rewrites={'default_nav_to_pose_bt_xml': LaunchConfiguration('bt_xml')},
+        convert_types=True)
+
     return LaunchDescription([
         DeclareLaunchArgument(
             'params_file',
             default_value=os.path.join(bringup_dir, 'config', 'nav2_params.yaml'),
             description='Nav2 parameter file'),
+        DeclareLaunchArgument(
+            'bt_xml',
+            default_value=os.path.join(bringup_dir, 'behavior_trees', 'navigate_backup_first.xml'),
+            description='Behaviour tree for navigate-to-pose'),
 
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
                 os.path.join(nav2_bringup_dir, 'launch', 'navigation_launch.py')),
             launch_arguments={
                 'use_sim_time': 'true',
-                'params_file': LaunchConfiguration('params_file'),
+                'params_file': params,
                 'autostart': 'true',
             }.items()),
     ])

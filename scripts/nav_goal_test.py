@@ -28,11 +28,12 @@ because simulated odometry starts at the true pose and SLAM starts map = odom.
 import csv
 import math
 import sys
+import time
 
 import rclpy
 from geometry_msgs.msg import PoseStamped
+from lifecycle_msgs.srv import GetState
 from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
-from rclpy.duration import Duration
 from rclpy.parameter import Parameter
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
@@ -100,13 +101,41 @@ def pose_now(tf_buffer):
 
 def robot_pose(nav, tf_buffer, timeout_s=10.0):
     """Robot (x, y, yaw_deg) on the map, or None if TF is not available."""
-    end = nav.get_clock().now() + Duration(seconds=timeout_s)
-    while rclpy.ok() and nav.get_clock().now() < end:
+    # Wall-clock timeout: the node's simulation clock may still read 0 right after start-up,
+    # and a deadline computed from it would already be in the past once /clock arrives.
+    end = time.monotonic() + timeout_s
+    while rclpy.ok() and time.monotonic() < end:
         rclpy.spin_once(nav, timeout_sec=0.1)
         pose = pose_now(tf_buffer)
         if pose:
             return pose
     return None
+
+
+def wait_for_nav2(nav):
+    """Wait until bt_navigator is active.
+
+    BasicNavigator._waitForNodeToActivate waits for the answer without a timeout; if the first
+    answer is lost (it can be, right after the service is discovered) the script hangs
+    silently. Here every request has a timeout and is repeated.
+    """
+    client = nav.create_client(GetState, 'bt_navigator/get_state')
+    print('Waiting for Nav2 (bt_navigator) ...', flush=True)
+    while not client.wait_for_service(timeout_sec=2.0):
+        print('  bt_navigator not found yet: is Part 4 running?', flush=True)
+    while rclpy.ok():
+        future = client.call_async(GetState.Request())
+        rclpy.spin_until_future_complete(nav, future, timeout_sec=2.0)
+        if future.done() and future.result() is not None:
+            state = future.result().current_state.label
+            if state == 'active':
+                print('Nav2 is active.', flush=True)
+                return
+            print(f'  bt_navigator state: {state}, waiting ...', flush=True)
+        else:
+            future.cancel()
+            print('  no answer from bt_navigator yet, asking again ...', flush=True)
+        time.sleep(0.5)
 
 
 def run_goal(nav, tf_buffer, trail, name, x, y, yaw_deg, expect):
@@ -207,7 +236,11 @@ def main():
     nav.create_subscription(LaserScan, 'scan', on_scan, qos_profile_sensor_data)
 
     # SLAM Toolbox is not a lifecycle node in Humble, so wait for bt_navigator only.
-    nav._waitForNodeToActivate('bt_navigator')
+    wait_for_nav2(nav)
+    # Goal times are measured on the simulation clock: wait until this node has received it
+    # (it reads 0 until the first /clock message arrives).
+    while rclpy.ok() and nav.get_clock().now().nanoseconds == 0:
+        rclpy.spin_once(nav, timeout_sec=0.1)
 
     start_pose = robot_pose(nav, tf_buffer, timeout_s=30.0)
     if start_pose is None:
