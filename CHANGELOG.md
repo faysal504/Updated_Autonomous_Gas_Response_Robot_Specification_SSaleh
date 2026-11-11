@@ -97,3 +97,8 @@
 - `inflation_radius` 0.28 m tried and rejected (runs 11–12); 0.35 m kept, confirmed by run 13.
 - `test_results/m4/README.md`: runs 11–13 and the M4 summary of final Nav2 settings.
 - `PROJECT_STATUS.md`: all M4 criteria checked; next step is M5 (frontier exploration).
+
+## 2026-11-11 — M4 complete; M5 started
+
+- M4 merged into `main` (faysal504/Updated_Autonomous_Gas_Response_Robot_Specification_SSaleh#5).
+- `PROJECT_STATUS.md` moved to M5 (frontier exploration); branch `m5-frontier-exploration`.

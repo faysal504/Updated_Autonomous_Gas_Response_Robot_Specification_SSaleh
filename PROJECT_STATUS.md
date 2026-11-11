@@ -4,9 +4,20 @@ _Last updated: 2026-11-11_
 
 ## Current milestone
 
-**M4 — Nav2 and recovery** (all criteria passed 2026-11-11; pull request to be merged by the user)
+**M5 — Frontier exploration** (starting)
 
-M4 acceptance criteria (from the specification):
+M5 acceptance criteria (from the specification):
+
+- [ ] Explores multiple static maps
+- [ ] Does not confuse navigation failure with frontier exhaustion
+- [ ] Returns home when the frontiers are exhausted
+
+Not started. Open before any installation: choice of a Humble-compatible frontier exploration
+package (O-003), and the second test layout that replaces the house (D-007).
+
+## Completed milestones
+
+### M4 — Nav2 and recovery ✅ (2026-11-11, merged in pull request #5)
 
 - [x] Goal navigation with obstacle avoidance works — first goal succeeded (2026-10-29):
       (-2.00, -0.50) → (0.42, 0.04) between the pillars in 13.7 s, with SLAM, no errors
@@ -35,9 +46,7 @@ Limits of the evidence: the house runs used earlier Nav2 settings and were not r
 (D-007); in `turtlebot3_world` the robot never got physically stuck during a reachable goal
 with the final settings.
 
-How to run: `src/gas_robot_bringup/docs/4_navigation.md`.
-
-## Completed milestones
+How to run: `src/gas_robot_bringup/docs/4_navigation.md`. Test: `scripts/nav_goal_test.py`.
 
 ### M3 — SLAM and localization ✅ (2026-10-29)
 
@@ -108,6 +117,5 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-Merge the M4 pull request (user). Then start M5 — frontier exploration: choose a
-Humble-compatible frontier exploration package (O-003) and agree on the second test layout
-that replaces the house (D-007).
+M5: compare Humble-compatible frontier exploration options (existing package vs. a minimal own
+node) with evidence, and let the user choose (O-003). No installation before that decision.
