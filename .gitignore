@@ -44,3 +44,6 @@ secrets/
 .idea/
 *.swp
 .DS_Store
+
+# Third-party source packages fetched by scripts/get_dependencies.sh (see dependencies.repos)
+src/third_party/

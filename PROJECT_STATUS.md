@@ -9,11 +9,21 @@ _Last updated: 2026-11-11_
 M5 acceptance criteria (from the specification):
 
 - [ ] Explores multiple static maps
+  - `turtlebot3_world`: 2 of 3 runs complete (2026-11-11/12): map complete in 50–70 s and
+    return to start within 0.24 m; one run stuck in front of a pillar (before the controller
+    change below). Results: `test_results/m5/README.md`
+  - second layout: not chosen yet (D-007)
 - [ ] Does not confuse navigation failure with frontier exhaustion
 - [ ] Returns home when the frontiers are exhausted
 
-Not started. Open before any installation: choice of a Humble-compatible frontier exploration
-package (O-003), and the second test layout that replaces the house (D-007).
+Package chosen: `frontier_exploration_ros2` v1.6.1 (D-008). Part 5 added
+(`5_exploration.launch.py`, `config/exploration_params.yaml`).
+How to run: `src/gas_robot_bringup/docs/5_exploration.md`.
+
+Nav2 change during M5: `FollowPath` is `nav2_rotation_shim_controller` wrapping DWB, after
+the robot stood turning left and right in front of a pillar. M4 scripted test repeated: 7/7.
+Known weakness: the explorer re-sends the same goal about every 5 s, which restarts Nav2's
+6 s progress timer, so a robot that stops advancing may never start the backup recovery.
 
 ## Completed milestones
 
@@ -100,7 +110,7 @@ First-launch spawn timeout (`spawn_entity.py` 30 s while Gazebo loaded) did not 
 | ROS 2 Humble on PC | Installed (`ros-humble-desktop`) |
 | Gazebo Classic 11 + TurtleBot3 + Nav2 + SLAM Toolbox on PC | Installed; used in M2–M4 |
 | Workspace | `~/gas_response_robot` (package `gas_robot_bringup`, Parts 1–4) |
-| Frontier exploration package | Not chosen (M5, O-003) |
+| Frontier exploration package | `frontier_exploration_ros2` v1.6.1 from source in `src/third_party/` (D-008); fetch with `scripts/get_dependencies.sh` |
 | Raspberry Pi 5 host OS + Humble Docker | Not started |
 | Hardware | Not yet inventoried |
 
@@ -117,5 +127,7 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M5: compare Humble-compatible frontier exploration options (existing package vs. a minimal own
-node) with evidence, and let the user choose (O-003). No installation before that decision.
+M5: repeat Part 5 in `turtlebot3_world` from other start poses to see whether the robot still
+gets stuck; if it does, deal with the explorer re-sending goals. Then test an unreachable
+frontier (navigation failure must not be reported as exploration complete) and agree on the
+second layout.

@@ -23,6 +23,8 @@
 #   - recovery: behaviour tree behavior_trees/navigate_backup_first.xml (back up before spin)
 #     and progress_checker.movement_time_allowance 10 -> 6 s, so a stuck robot backs up after
 #     about 12 s instead of about 90 s (world run 2).
+#   - controller FollowPath: DWB wrapped in nav2_rotation_shim_controller (rotate in place to
+#     the path direction first), against DWB's left-right indecision in front of obstacles.
 #
 # Most useful settings to explain or edit (search for the key):
 #   controller_server.FollowPath.max_vel_x / max_vel_theta    top speed of the controller [m/s, rad/s]
@@ -175,9 +177,19 @@ controller_server:
       plugin: "nav2_controller::SimpleGoalChecker"
       xy_goal_tolerance: 0.25
       yaw_goal_tolerance: 0.25
-    # DWB parameters
+    # PROJECT: RotationShimController wraps DWB. When the path direction differs from the robot
+    # heading by more than angular_dist_threshold, the shim rotates the robot in place to face
+    # the path and only then hands control to DWB. Without it DWB stood in front of pillars
+    # turning left and right without advancing (M4 world runs 6, 11, 12; first Part 5 run).
     FollowPath:
-      plugin: "dwb_core::DWBLocalPlanner"
+      plugin: "nav2_rotation_shim_controller::RotationShimController"
+      primary_controller: "dwb_core::DWBLocalPlanner"
+      angular_dist_threshold: 0.785        # rad (45 deg): rotate in place first above this
+      forward_sampling_distance: 0.5       # m: path point used to measure the path direction
+      rotate_to_heading_angular_vel: 1.0   # rad/s (same as max_vel_theta)
+      max_angular_accel: 3.2               # rad/s^2 (same as acc_lim_theta)
+      simulate_ahead_time: 1.0             # s: collision check of the in-place rotation
+      # DWB parameters (primary controller)
       debug_trajectory_details: True
       min_vel_x: 0.0
       min_vel_y: 0.0

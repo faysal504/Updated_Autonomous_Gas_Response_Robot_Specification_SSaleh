@@ -102,3 +102,18 @@
 
 - M4 merged into `main` (faysal504/Updated_Autonomous_Gas_Response_Robot_Specification_SSaleh#5).
 - `PROJECT_STATUS.md` moved to M5 (frontier exploration); branch `m5-frontier-exploration`.
+
+## 2026-11-11 — Part 5 (frontier exploration) added
+
+- Decision D-008: `frontier_exploration_ros2` v1.6.1, pinned in `dependencies.repos`, fetched
+  into `src/third_party/` (git-ignored) by `scripts/get_dependencies.sh`.
+- `gas_robot_bringup`: `5_exploration.launch.py`, `config/exploration_params.yaml`, guide
+  `docs/5_exploration.md`; `package.xml` depends on the exploration package.
+- `docs/recovery.md`: fetch step before the build. O-003 narrowed.
+
+## 2026-11-12 — Rotation shim controller; first exploration results
+
+- `config/nav2_params.yaml`: `FollowPath` = `nav2_rotation_shim_controller` wrapping DWB.
+- M4 scripted test repeated with it (run 10): 7/7.
+- `test_results/m5/README.md`: exploration runs 1–3 (two complete, one stuck before the
+  controller change).

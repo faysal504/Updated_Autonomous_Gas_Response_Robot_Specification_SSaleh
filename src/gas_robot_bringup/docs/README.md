@@ -10,8 +10,8 @@ testing or for a presentation) and each has its own guide in this folder.
 | 2 | Visualisation (RViz) | `ros2 launch gas_robot_bringup 2_rviz.launch.py` | [2_rviz.md](2_rviz.md) | ✅ M2 |
 | — | Manual driving (keyboard) | `ros2 run turtlebot3_teleop teleop_keyboard` | [teleop.md](teleop.md) | ✅ M2 |
 | 3 | SLAM (mapping + localization) | `ros2 launch gas_robot_bringup 3_slam.launch.py` | [3_slam.md](3_slam.md) | ✅ M3 |
-| 4 | Navigation (Nav2, click a goal) | `ros2 launch gas_robot_bringup 4_navigation.launch.py` | [4_navigation.md](4_navigation.md) | 🔶 M4 in progress |
-| 5 | Frontier exploration | `5_exploration.launch.py` | — | M5 |
+| 4 | Navigation (Nav2, click a goal) | `ros2 launch gas_robot_bringup 4_navigation.launch.py` | [4_navigation.md](4_navigation.md) | ✅ M4 |
+| 5 | Exploration (frontiers, return to start) | `ros2 launch gas_robot_bringup 5_exploration.launch.py` | [5_exploration.md](5_exploration.md) | 🔶 M5 in progress |
 
 ## Before running anything
 
