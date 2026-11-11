@@ -1,18 +1,39 @@
 # Project Status
 
-_Last updated: 2026-10-29_
+_Last updated: 2026-11-11_
 
 ## Current milestone
 
-**M4 — Nav2 and recovery** (in progress)
+**M4 — Nav2 and recovery** (all criteria passed 2026-11-11; pull request to be merged by the user)
 
 M4 acceptance criteria (from the specification):
 
 - [x] Goal navigation with obstacle avoidance works — first goal succeeded (2026-10-29):
       (-2.00, -0.50) → (0.42, 0.04) between the pillars in 13.7 s, with SLAM, no errors
-- [ ] Repeated navigation tests pass (several goals, both layouts)
-- [ ] Failures are detected rather than silently treated as success (e.g. unreachable goal)
-- [ ] Return to a saved start pose
+- [x] Repeated navigation tests pass (several goals, both layouts)
+  - [x] `turtlebot3_house`: 7 consecutive goals succeeded across several rooms (Run 2) and
+        7 goals across the whole house (Run 3), 2026-10-29
+  - [x] `turtlebot3_world`: scripted test passed 7/7 with the final settings (2026-11-11,
+        runs 10 and 13): five goals around the pillars, goal inside a pillar rejected with
+        `Goal failed`, return to start within 0.23 m
+- [x] Failures are detected rather than silently treated as success (2026-10-29): goals off the
+      known map and a goal on the outer wall were aborted with a report; while the robot was
+      physically stuck Nav2 reported `Goal failed`, never success (Runs 2–4)
+- [x] Return to a saved start pose (2026-10-29, Run 4): returned through the 0.7 m doorway in
+      29 s, 0.23 m from the saved start (goal tolerance 0.25 m)
+
+Results: `test_results/m4/README.md`. Nav2 tuning during M4 in `config/nav2_params.yaml`:
+real Waffle footprint polygon and `inflation_radius` 0.35 m (O-007); controller critic
+`ObstacleFootprint` (body touched a pillar with `BaseObstacle`); planner `tolerance` 0.10
+(Nav2 reported success for a goal inside a pillar with 0.5); recovery tree
+`behavior_trees/navigate_backup_first.xml` (back up before spin) with a 6 s progress timeout.
+
+`inflation_radius` 0.28 m was tried at the user's request and rejected (robot hesitated near
+pillars; runs 11–12); 0.35 m is kept.
+
+Limits of the evidence: the house runs used earlier Nav2 settings and were not repeated
+(D-007); in `turtlebot3_world` the robot never got physically stuck during a reachable goal
+with the final settings.
 
 How to run: `src/gas_robot_bringup/docs/4_navigation.md`.
 
@@ -66,7 +87,7 @@ First-launch spawn timeout (`spawn_entity.py` 30 s while Gazebo loaded) did not 
 
 | Item | Status |
 |---|---|
-| Development PC (VMware, Ubuntu 22.04.5) | Verified (see `docs/development_environment.md`) |
+| Development PC (VMware, Ubuntu 22.04.5) | Verified (see `docs/development_environment.md`); VM RAM reduced to 8 GB by the user (2026-11-11) |
 | ROS 2 Humble on PC | Installed (`ros-humble-desktop`) |
 | Gazebo Classic 11 + TurtleBot3 + Nav2 + SLAM Toolbox on PC | Installed; used in M2–M4 |
 | Workspace | `~/gas_response_robot` (package `gas_robot_bringup`, Parts 1–4) |
@@ -78,12 +99,15 @@ First-launch spawn timeout (`spawn_entity.py` 30 s while Gazebo loaded) did not 
 
 - The laptop powered off twice during heavy simulation (house world with Gazebo, SLAM, RViz).
   Mitigation: keep the charger connected; use `gui:=false` in Part 1.
+- The VM now has 8 GB RAM (was ~13 GB before 2026-11-11). `turtlebot3_world` with Parts 1,
+  3, 4 and RViz ran four times with 8 GB without a shutdown (about 3.4 GB used).
 
 ## Open items (not blocking now)
 
-See `DECISIONS.md` → Open items (O-001 to O-005).
+See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M4: run repeated Nav2 goals in `turtlebot3_world` (e.g. five goals around the pillars) and record
-success/time; then test an unreachable goal to confirm Nav2 reports failure.
+Merge the M4 pull request (user). Then start M5 — frontier exploration: choose a
+Humble-compatible frontier exploration package (O-003) and agree on the second test layout
+that replaces the house (D-007).

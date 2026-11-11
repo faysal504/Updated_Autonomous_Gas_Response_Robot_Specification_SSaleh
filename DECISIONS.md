@@ -90,6 +90,19 @@ specification v1.0 PDF, **this log takes precedence**.
   (no `map_server`/`amcl`), matching the mission (unknown environment, no saved map).
 - **Result:** first goal succeeded (see `src/gas_robot_bringup/docs/4_navigation.md`).
 
+## D-007 — Stop using the `turtlebot3_house` world; continue with `turtlebot3_world` only
+
+- **Date:** 2026-11-11
+- **Status:** Confirmed by user
+- **Decision:** No further tests in `turtlebot3_house`. Remaining simulation work uses
+  `turtlebot3_world`.
+- **Kept:** the house results already recorded for M3 and M4 remain valid evidence
+  (`test_results/m3/`, `test_results/m4/`); the house reference map stays in `maps/reference/`.
+- **Consequence to resolve:** the specification asks for tests across multiple static layouts
+  (sections 5 and 10.1; M5 "explores multiple static maps"). For M4 the house runs already
+  cover the second layout. For M5 a second layout other than the house must be agreed with the
+  user before M5 can be marked complete.
+
 ---
 
 ## Open items
@@ -101,5 +114,7 @@ specification v1.0 PDF, **this log takes precedence**.
 | O-003 | Package compatibility with Humble (RPLIDAR C1 driver, frontier exploration, SO-101 software) | M3–M8 | Gazebo/TurtleBot3 part resolved by D-004; SLAM resolved by D-005. Remaining items: verify each before installing, at the milestone that needs it. |
 | O-004 | Odometry source on the real TS100 (no wheel encoders, no IMU) | Before M7 | Only the LiDAR is available, so odometry must come from scan matching (laser odometry, e.g. a scan-to-scan matcher feeding `odom → base_footprint`). Select and verify a Humble-compatible package; consider testing SLAM in simulation with laser odometry instead of wheel odometry before hardware. Adding an IMU or encoders would be a hardware change requiring user approval. Note (M3): simulated `/odom` is ground truth (diff-drive `odometry_source` default = world), so simulation SLAM results are optimistic; test with LiDAR-only odometry in simulation before hardware. |
 | O-005 | Occasional SLAM scan-match jumps with the 3.5 m simulated LiDAR | M5 | Seen when the robot left the house (up to 2.5 m, corrected by loop closure) and once early in an aborted run (22 cm). The indoor house run passed (max 5.4 cm over 20 m). Watch during exploration in the house; tune SLAM if it recurs. |
+| O-006 | Robot can drive onto low objects the 2D LiDAR cannot see | M5 | M4 Run 2 (house): robot ended at (-6.55, 4.67) with pitch 16.7° on a low object below the scan plane (≈ 0.17 m); Nav2 reported failure correctly but neither recoveries nor teleop freed it. Relevant for exploration in the house and for the real robot (RPLIDAR C1 is also 2D). Options to evaluate: keep-out areas, tilt/no-progress detection in the mission logic, test layouts without low objects. No new sensor without user approval. |
+| O-007 | Global costmap closed the 0.7 m doorway in the house | Resolved in M4; watch in M5 | Cause: circular `robot_radius` 0.22 m inflated one noise cell so the whole gap became "inscribed". Fix in `config/nav2_params.yaml`: real Waffle footprint polygon and `inflation_radius` 0.55 → 0.35 m. Verified by M4 Run 4 (through the doorway and back). The real TS100 needs its own footprint and inflation values. |
 
 All other open engineering questions from specification section 14 remain open.

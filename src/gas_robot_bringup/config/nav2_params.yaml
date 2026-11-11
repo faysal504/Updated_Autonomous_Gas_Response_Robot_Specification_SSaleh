@@ -1,14 +1,33 @@
 # Nav2 parameters for Part 4 (goal navigation with obstacle avoidance).
 #
-# Copied unchanged from nav2_bringup 1.1.20 params/nav2_params.yaml (the official Humble
+# Copied from nav2_bringup 1.1.20 params/nav2_params.yaml (the official Humble
 # configuration, tuned for TurtleBot3 Waffle in Gazebo). Edit values here, never under /opt.
 # TurtleBot3's own param/waffle.yaml was not used: it targets newer Nav2 releases
 # (docking_server, "::" plugin names) and does not match Humble.
 #
+# Changed from upstream (search "PROJECT"):
+#   - local/global costmap: robot_radius 0.22 -> footprint polygon of the real Waffle body
+#     (model.sdf: 0.265 m box centred 0.064 m behind base_link, wheels to +-0.153 m).
+#     The circle closed a 0.7 m doorway in turtlebot3_house (M4 test, O-007).
+#   - local/global inflation_radius 0.55 -> 0.35 (the wide margin made narrow passages too
+#     costly in the house, O-007). 0.28 was tried on 2026-11-11 (world runs 7-8 in the result
+#     files) and rejected: paths hugged the pillars, the controller refused them ("Trajectory
+#     Hits Obstacle") and return-to-start took 24 s and 42 s with recoveries instead of 11-13 s.
+#     Never go below the 0.253 m circumscribed radius of the footprint.
+#   - controller critic BaseObstacle -> ObstacleFootprint: with BaseObstacle the controller
+#     checked only the robot centre, so the body touched a pillar in turtlebot3_world (nearest
+#     LiDAR return 0.12 m; M4 world run 2), the robot spun and the map was corrupted.
+#   - planner GridBased.tolerance 0.5 -> 0.10: a goal inside the centre pillar was planned to
+#     a nearby free spot, reported "Goal succeeded" (world run 1) and trapped the robot beside
+#     the pillar (world run 3).
+#   - recovery: behaviour tree behavior_trees/navigate_backup_first.xml (back up before spin)
+#     and progress_checker.movement_time_allowance 10 -> 6 s, so a stuck robot backs up after
+#     about 12 s instead of about 90 s (world run 2).
+#
 # Most useful settings to explain or edit (search for the key):
 #   controller_server.FollowPath.max_vel_x / max_vel_theta    top speed of the controller [m/s, rad/s]
 #   velocity_smoother.max_velocity / max_accel                final speed/acceleration limits
-#   local_costmap / global_costmap .robot_radius              robot size used for collision checks [m]
+#   local_costmap / global_costmap .footprint                 robot outline used for collision checks [m]
 #   inflation_layer.inflation_radius                          safety margin around obstacles [m]
 #   obstacle_max_range / raytrace_max_range                   how far LiDAR marks/clears obstacles [m]
 #   general_goal_checker.xy_goal_tolerance / yaw_goal_tolerance   when the goal counts as reached
@@ -64,8 +83,11 @@ bt_navigator:
     bt_loop_duration: 10
     default_server_timeout: 20
     wait_for_service_timeout: 1000
-    # 'default_nav_through_poses_bt_xml' and 'default_nav_to_pose_bt_xml' are use defaults:
-    # nav2_bt_navigator/navigate_to_pose_w_replanning_and_recovery.xml
+    # PROJECT: behaviour tree for "navigate to pose". The value below is a placeholder that
+    # 4_navigation.launch.py replaces with the full path of
+    # behavior_trees/navigate_backup_first.xml (launch option bt_xml:=...).
+    default_nav_to_pose_bt_xml: "set_by_4_navigation_launch"
+    # 'default_nav_through_poses_bt_xml' uses the default:
     # nav2_bt_navigator/navigate_through_poses_w_replanning_and_recovery.xml
     # They can be set here or via a RewrittenYaml remap from a parent launch file to Nav2.
     plugin_lib_names:
@@ -141,7 +163,7 @@ controller_server:
     progress_checker:
       plugin: "nav2_controller::SimpleProgressChecker"
       required_movement_radius: 0.5
-      movement_time_allowance: 10.0
+      movement_time_allowance: 6.0   # PROJECT: was 10.0; notice a stuck robot sooner
     # Goal checker parameters
     #precise_goal_checker:
     #  plugin: "nav2_controller::SimpleGoalChecker"
@@ -184,8 +206,10 @@ controller_server:
       trans_stopped_velocity: 0.25
       short_circuit_trajectory_evaluation: True
       stateful: True
-      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
-      BaseObstacle.scale: 0.02
+      # PROJECT: was "BaseObstacle" (checks only the robot centre cell). "ObstacleFootprint"
+      # checks the whole footprint outline, needed because the footprint is not a circle.
+      critics: ["RotateToGoal", "Oscillation", "ObstacleFootprint", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
+      ObstacleFootprint.scale: 0.02
       PathAlign.scale: 32.0
       PathAlign.forward_point_distance: 0.1
       GoalAlign.scale: 24.0
@@ -208,12 +232,13 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      robot_radius: 0.22
+      # PROJECT: real Waffle outline in base_link (x forward, y left) [m], was robot_radius: 0.22
+      footprint: "[[0.07, 0.155], [0.07, -0.155], [-0.20, -0.155], [-0.20, 0.155]]"
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.55
+        inflation_radius: 0.35   # PROJECT: upstream 0.55; 0.28 was tried and rejected (see top)
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -247,7 +272,8 @@ global_costmap:
       global_frame: map
       robot_base_frame: base_link
       use_sim_time: True
-      robot_radius: 0.22
+      # PROJECT: real Waffle outline in base_link (x forward, y left) [m], was robot_radius: 0.22
+      footprint: "[[0.07, 0.155], [0.07, -0.155], [-0.20, -0.155], [-0.20, 0.155]]"
       resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
@@ -271,7 +297,7 @@ global_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.55
+        inflation_radius: 0.35   # PROJECT: upstream 0.55; 0.28 was tried and rejected (see top)
       always_send_full_costmap: True
 
 map_server:
@@ -296,7 +322,9 @@ planner_server:
     planner_plugins: ["GridBased"]
     GridBased:
       plugin: "nav2_navfn_planner/NavfnPlanner"
-      tolerance: 0.5
+      # PROJECT: was 0.5. With 0.5 a goal inside an obstacle was planned to the nearest free
+      # spot and could be reported as "succeeded"; 0.10 makes Nav2 reject such goals.
+      tolerance: 0.10
       use_astar: false
       allow_unknown: true
 

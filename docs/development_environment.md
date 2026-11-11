@@ -8,7 +8,7 @@ Reproducible setup for the development PC. Recorded 2026-10-28.
 |---|---|
 | Hypervisor | VMware (full virtualization) |
 | CPU | Intel i7-12700H, 4 cores allocated to the VM |
-| RAM | ~13.3 GiB visible to the VM (12 GB planned), 2 GiB swap file |
+| RAM | 8 GB allocated to the VM since 2026-11-11 (7.7 GiB visible; changed by the user). M1–M4 tests up to 2026-10-29 ran with ~13.3 GiB visible. 2 GiB swap file |
 | Disk | 39 GB root partition |
 | Graphics | VMware SVGA3D, OpenGL 4.3 (Mesa 23.2.1), 3D acceleration enabled |
 | Session | Wayland |
@@ -31,7 +31,8 @@ Also present but **not used** by this project: Gazebo Fortress (Ignition Gazebo 
 `ros_gz` 0.244.26 from an earlier install. It coexists with Gazebo Classic (the dry-run install
 of Gazebo Classic removed no packages). See D-004.
 
-Not yet installed: SLAM Toolbox (decide at M3), frontier exploration package (O-003).
+SLAM Toolbox 2.6.10 (`ros-humble-slam-toolbox`) is installed (pulled in by `nav2_bringup`; D-005).
+Not yet installed: frontier exploration package (O-003).
 
 ## Compatibility evidence
 

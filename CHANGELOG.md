@@ -55,3 +55,45 @@
 - `1_simulation.launch.py`: `gui:=false` option (no Gazebo window, lighter on the PC).
 - `2_rviz.launch.py`: `layout:=simulation|slam|navigation`.
 - Guides `3_slam.md`, `4_navigation.md`; decisions D-006, open item O-005; M3 marked complete.
+
+## 2026-10-29 — M4 house tests, Nav2 footprint/inflation tuning
+
+- Added `scripts/nav_goal_test.py` (repeated goals, failure check, return home).
+- House click-goal runs recorded in `test_results/m4/README.md`: 7 consecutive goals succeeded;
+  failures (off-map goals, goal on a wall, stuck robot) reported correctly by Nav2.
+- Robot got stuck on a low object the 2D LiDAR cannot see (open item O-006).
+- `config/nav2_params.yaml`: `robot_radius` 0.22 → real Waffle footprint polygon;
+  `inflation_radius` 0.55 → 0.35 m, after the global costmap closed a 0.7 m doorway (O-007).
+- Return to the saved start pose through the doorway succeeded (0.23 m from start; Run 4).
+
+## 2026-11-11 — Status records brought up to date
+
+- `PROJECT_STATUS.md`: M4 criteria updated from the recorded runs; remaining item is repeated
+  goals in `turtlebot3_world`.
+- `DECISIONS.md`: added open items O-006 and O-007.
+- Recorded D-007: `turtlebot3_house` is no longer used; remaining tests use `turtlebot3_world`.
+- `docs/development_environment.md`: VM RAM is now 8 GB (changed by the user); SLAM Toolbox
+  2.6.10 listed as installed.
+
+## 2026-11-11 — M4 scripted test in `turtlebot3_world`; controller and planner fixes
+
+- `scripts/nav_goal_test.py`: status line every 3 s, STUCK detection, pose trail CSV, results
+  saved after every goal, Ctrl+C cancels the goal, Nav2 "success" verified by distance.
+- `config/nav2_params.yaml`: DWB critic `BaseObstacle` → `ObstacleFootprint`; planner
+  `tolerance` 0.5 → 0.10.
+- Four runs recorded in `test_results/m4/` (README runs 5–8); the last passed 7/7.
+
+## 2026-11-11 — Backup-first recovery
+
+- Added `behavior_trees/navigate_backup_first.xml` (recovery order: clear costmaps, back up,
+  spin, wait); `4_navigation.launch.py` loads it (option `bt_xml:=...`); installed by CMake.
+- `config/nav2_params.yaml`: `movement_time_allowance` 10 → 6 s.
+- `scripts/nav_goal_test.py`: fixed start-up faults (simulation clock not yet received;
+  readiness check without timeout).
+- Runs 9–10 recorded in `test_results/m4/README.md`; run 10 passed 7/7.
+
+## 2026-11-11 — M4 criteria passed
+
+- `inflation_radius` 0.28 m tried and rejected (runs 11–12); 0.35 m kept, confirmed by run 13.
+- `test_results/m4/README.md`: runs 11–13 and the M4 summary of final Nav2 settings.
+- `PROJECT_STATUS.md`: all M4 criteria checked; next step is M5 (frontier exploration).

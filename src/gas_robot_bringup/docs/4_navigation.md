@@ -54,6 +54,7 @@ reacting).
 | Argument | Default | Meaning |
 |---|---|---|
 | `params_file:=<path>` | `config/nav2_params.yaml` | Use another Nav2 parameter file |
+| `bt_xml:=<path>` | `behavior_trees/navigate_backup_first.xml` | Behaviour tree for navigate-to-pose. Ours backs up first when the robot is stuck (clear costmaps → back up → spin → wait) |
 
 ## What can be edited (`config/nav2_params.yaml`)
 

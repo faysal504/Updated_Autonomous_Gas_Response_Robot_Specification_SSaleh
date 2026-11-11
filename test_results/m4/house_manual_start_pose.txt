@@ -1,0 +1,1 @@
+start_pose_map x=-1.995 y=-0.500 yaw_deg=0.198 recorded_wall_epoch=1793235420 world=turtlebot3_house
