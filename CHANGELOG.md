@@ -138,3 +138,17 @@
 - Exploration run 10 (`turtlebot3_world`, pure pursuit controller) recorded; M5 summary added
   to `test_results/m5/README.md`.
 - `PROJECT_STATUS.md`: all M5 criteria checked; next step is M6 (mission mock integration).
+
+## 2026-11-12 — M5 complete; M5.5 started
+
+- M5 merged into `main` (faysal504/Updated_Autonomous_Gas_Response_Robot_Specification_SSaleh#6).
+- New milestone M5.5 (decision D-010): navigation to a selected goal in an unknown map.
+- `config/nav2_params.yaml`: global costmap is a rolling window (20 m × 20 m).
+
+## 2026-11-12 — M5.5 tests
+
+- Added `scripts/goal_in_unknown_test.py` (records what the robot knew about the goal cell,
+  result, time, distance driven).
+- `test_results/m5.5/README.md`: goals in unknown space reached in two layouts; unreachable
+  goal reported as failed; M4 scripted test (run 12) and exploration still pass.
+- Open: a blocked way discovered en route with another way around (criterion 2).

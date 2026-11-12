@@ -147,6 +147,29 @@ specification v1.0 PDF, **this log takes precedence**.
   leave the planned path by itself.
 - **To verify later:** values for the real TS100 (tracked chassis, no encoders).
 
+## D-010 — Extra milestone M5.5: navigation to a selected goal in an unknown map
+
+- **Date:** 2026-11-12
+- **Status:** Requested and confirmed by user
+- **Context:** Specification v1.0 goes from M5 (frontier exploration) to M6 (mission mock
+  integration). The user wants a milestone in between: the robot knows nothing about the
+  place, the user selects a goal, the robot navigates to it, avoids obstacles and changes
+  its path where needed. Up to M5 a goal outside the mapped area was rejected by Nav2 (M4:
+  `worldToMap failed`, `goal is off the global costmap`), because the global costmap is
+  sized to the SLAM map.
+- **Options looked at (before writing any code, at the user's request):**
+  - Nav2 configuration only: global costmap as a rolling window. The Humble static layer
+    handles a rolling costmap explicitly (`static_layer.cpp`); the planner already has
+    `allow_unknown: true` and the costmap `track_unknown_space: true`.
+  - A relay node that pads the SLAM map with unknown borders (forum suggestion, unverified).
+  - An own node that drives towards the goal in stages. Kept as fallback.
+- **Decision:** add M5.5 with the acceptance criteria in `PROJECT_STATUS.md`; first approach
+  is the rolling global costmap (20 m × 20 m, goal within 10 m of the robot).
+- **Relation to the specification:** not a change of mission; the capability is also needed
+  for approaching the target once it has been detected (specification 6.2).
+- **To verify:** behaviour at dead ends; time to report an unreachable goal; that M4 and M5
+  tests still pass.
+
 ---
 
 ## Open items

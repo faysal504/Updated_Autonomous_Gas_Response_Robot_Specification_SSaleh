@@ -1,12 +1,39 @@
 # Project Status
 
-_Last updated: 2026-11-11_
+_Last updated: 2026-11-12_
 
 ## Current milestone
 
-**M5 — Frontier exploration** (all criteria passed 2026-11-12; pull request to be merged by the user)
+**M5.5 — Navigation to a selected goal in an unknown map** (in progress: 3 of 4 criteria have a recorded test)
 
-M5 acceptance criteria (from the specification):
+Added by the user on 2026-11-12 (not in specification v1.0; decision D-010). The robot knows
+nothing about the place. The user selects one goal, possibly in space the robot has not seen.
+The robot must drive there while mapping, avoid the obstacles it discovers and change its
+path when needed.
+
+M5.5 acceptance criteria (proposed, D-010):
+
+- [x] A goal in unknown space is reached (two layouts): `square_room_static`, goal cell
+      unknown, 26 s; `turtlebot3_world`, goal outside the map, 19 s (2026-11-12, one run each)
+- [ ] When the direct way is blocked by a wall discovered on the way, the robot replans
+      around it and reaches the goal — **not exercised yet**: no test so far had a wall that
+      was unknown at the start *and* another way around it
+- [x] A goal that cannot be reached is reported as failed: goal inside the closed bay,
+      `Goal failed` after 38 s, robot stopped 0.31 m from the wall, no contact (one run)
+- [x] M4 scripted test and Part 5 exploration still pass with the changed settings: M4 run
+      12 7/7; exploration of `square_room_static` complete (100 s)
+
+Approach: Nav2 configuration only — global costmap as a rolling window (20 m × 20 m) in
+`config/nav2_params.yaml`. Test script: `scripts/goal_in_unknown_test.py`. Results:
+`test_results/m5.5/README.md`. The user also sent manual goals in RViz and judged the
+behaviour correct.
+
+Observation: for the unreachable goal the planner never reported failure (it kept offering a
+path towards the 0.25 m gap); the robot was stopped by the controller's collision check.
+
+## Completed milestones
+
+### M5 — Frontier exploration ✅ (2026-11-12, merged in pull request #6)
 
 - [x] Explores multiple static maps (final controller: `turtlebot3_world` run 10, `square_room_static` run 9)
   - `turtlebot3_world`: 3 of 4 runs complete (2026-11-11/12), from two start poses: map
@@ -33,8 +60,6 @@ it. M4 scripted test repeated with pure pursuit: 7/7, about 25 % slower.
 Known weakness: the explorer re-sends the same goal about every 5 s, which restarts Nav2's
 6 s progress timer, so a robot that stops advancing may never start the backup recovery.
 Simulation note: after Nav2 is stopped the simulated robot keeps its last velocity command.
-
-## Completed milestones
 
 ### M4 — Nav2 and recovery ✅ (2026-11-11, merged in pull request #5)
 
@@ -136,12 +161,13 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-Merge the M5 pull request (user). Then start M6 — mission mock integration: mission state
-machine with mock target and arm interfaces (start gating, state transitions, return home,
-error states, touchscreen messages).
+M5.5: test the open criterion — a goal whose direct way is closed by a wall the robot cannot
+see from the start, with another way around (e.g. `square_room_static` from a start pose
+where an inner wall hides the route, using `scripts/goal_in_unknown_test.py`). If it passes,
+close M5.5 (status, changelog, PR).
 
 Carried forward from M5: small pockets can stay unexplored (frontiers under 5 cells are
 ignored) — relevant when the camera must find the button; the explorer re-sends goals about
 every 5 s, which can keep Nav2's recovery from starting; the simulated robot keeps its last
 velocity command when Nav2 stops. Candidate tuning: backup before "clear costmaps" in the
-recovery tree.
+recovery tree. After M5.5: M6 — mission mock integration.

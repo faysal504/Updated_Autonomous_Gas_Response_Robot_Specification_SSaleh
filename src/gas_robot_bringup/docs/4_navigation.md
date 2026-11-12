@@ -49,6 +49,20 @@ are marked, then *inflated* by a safety margin so the planned path keeps away fr
 Global costmap (whole map, for planning) and local costmap (3 × 3 m around the robot, for
 reacting).
 
+## Goals in places the robot has not seen yet (M5.5)
+
+The global costmap is a 20 m × 20 m window that moves with the robot (the large transparent
+square in RViz). It is the area Nav2 may plan in, not what the robot knows: parts the LiDAR
+has not seen are "unknown", and the planner may draw a provisional path through them. The
+path is replanned every second as walls appear. A goal can therefore be clicked in the grey
+area, up to 10 m from the robot. If no way exists, Nav2 reports `Goal failed`.
+
+Test with a recorded result (reports what the robot knew about the goal before driving):
+
+```bash
+python3 scripts/goal_in_unknown_test.py <x> <y> succeed test_results/m5.5/<name>.csv
+```
+
 ## Options
 
 | Argument | Default | Meaning |
