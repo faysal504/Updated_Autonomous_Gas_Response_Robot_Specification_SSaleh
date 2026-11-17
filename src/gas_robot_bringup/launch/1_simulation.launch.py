@@ -16,6 +16,13 @@ Options (all optional):
                                world:=turtlebot3_house. A full path to a .world file also works.
   x_pose:=-2.0 y_pose:=-0.5    robot start position in metres
   gui:=false                   no Gazebo 3D window (simulation still runs; lighter on the PC)
+  lidar:=c1                    LiDAR of the simulated robot (default c1):
+                                 c1  = RPLIDAR C1 specification, the project's real LiDAR:
+                                       10 Hz, 500 samples (0.72 deg), range 0.07-3.5 m
+                                       (real C1: 0.05-12 m; the reasons are in the model file)
+                                       (models/turtlebot3_waffle_c1 in this package)
+                                 lds = original TurtleBot3 LDS: 5 Hz, 360 samples, 0.12-3.5 m
+                                       (used for the M2-M5.5 test results)
 """
 
 import os
@@ -66,12 +73,35 @@ def start_gzserver(context):
         launch_arguments={'world': world}.items())]
 
 
+def spawn_robot(context):
+    """Place the Waffle in the world with the LiDAR chosen by the 'lidar' option."""
+    lidar = LaunchConfiguration('lidar').perform(context)
+    if lidar == 'c1':
+        model = os.path.join(get_package_share_directory('gas_robot_bringup'),
+                             'models', 'turtlebot3_' + ROBOT_MODEL + '_c1', 'model.sdf')
+    elif lidar == 'lds':
+        model = os.path.join(get_package_share_directory('turtlebot3_gazebo'),
+                             'models', 'turtlebot3_' + ROBOT_MODEL, 'model.sdf')
+    else:
+        raise RuntimeError(f"lidar:={lidar} is not known. Use lidar:=c1 or lidar:=lds.")
+
+    return [Node(
+        package='gazebo_ros',
+        executable='spawn_entity.py',
+        arguments=[
+            '-entity', ROBOT_MODEL,
+            '-file', model,
+            '-x', LaunchConfiguration('x_pose').perform(context),
+            '-y', LaunchConfiguration('y_pose').perform(context),
+            '-z', '0.01',
+            '-timeout', SPAWN_TIMEOUT,
+        ],
+        output='screen')]
+
+
 def generate_launch_description():
     tb3_gazebo_dir = get_package_share_directory('turtlebot3_gazebo')
     gazebo_ros_dir = get_package_share_directory('gazebo_ros')
-
-    x_pose = LaunchConfiguration('x_pose')
-    y_pose = LaunchConfiguration('y_pose')
 
     return LaunchDescription([
         SetEnvironmentVariable('TURTLEBOT3_MODEL', ROBOT_MODEL),
@@ -90,6 +120,9 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'gui', default_value='true',
             description='Open the Gazebo 3D window (false = lighter on the PC)'),
+        DeclareLaunchArgument(
+            'lidar', default_value='c1',
+            description='Simulated LiDAR: c1 (RPLIDAR C1 specification) or lds (TurtleBot3 LDS)'),
 
         OpaqueFunction(function=start_gzserver),
 
@@ -103,17 +136,5 @@ def generate_launch_description():
                 os.path.join(tb3_gazebo_dir, 'launch', 'robot_state_publisher.launch.py')),
             launch_arguments={'use_sim_time': 'true'}.items()),
 
-        Node(
-            package='gazebo_ros',
-            executable='spawn_entity.py',
-            arguments=[
-                '-entity', ROBOT_MODEL,
-                '-file', os.path.join(
-                    tb3_gazebo_dir, 'models', 'turtlebot3_' + ROBOT_MODEL, 'model.sdf'),
-                '-x', x_pose,
-                '-y', y_pose,
-                '-z', '0.01',
-                '-timeout', SPAWN_TIMEOUT,
-            ],
-            output='screen'),
+        OpaqueFunction(function=spawn_robot),
     ])

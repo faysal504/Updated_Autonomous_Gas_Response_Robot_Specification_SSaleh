@@ -1,0 +1,55 @@
+# Hector SLAM parameters (Part 3, launch/3_slam_hector.launch.py).
+#
+# Hector matches every scan against the map it has built so far. It does not use odometry
+# (use_tf_pose_start_estimate: false), so the pose comes from the LiDAR alone - the case of the
+# real TS100 (no wheel encoders, no IMU). It has no loop closure.
+#
+# Based on hector_mapping/launch/mapping_default.launch.py of the unofficial Humble port
+# (src/third_party/hector_slam, see dependencies.repos). Changed from that file (search "PROJECT"):
+#   - base_frame: base_link -> base_footprint (same robot frame as SLAM Toolbox and Nav2)
+#   - map_size: 2048 -> 1024              (51.2 m x 51.2 m at 0.05 m is enough here)
+#   - laser_min_dist: 0.4 -> 0.15         (keep walls that are close to the robot)
+#   - laser_max_dist: 30.0 -> 12.0        (RPLIDAR C1 range, also in the simulation with lidar:=c1)
+#   - pub_map_scanmatch_transform: false  (no extra "scanmatcher_frame" in the TF tree)
+# Edit values here, never in src/third_party.
+
+hector_mapping:
+  ros__parameters:
+
+    # --- Frames and topics ---
+    map_frame: map                # frame Hector creates
+    base_frame: base_footprint    # PROJECT: robot frame on the ground
+    odom_frame: odom              # Hector publishes map -> odom so that the TF tree stays
+                                  # map -> odom -> base_footprint
+    scan_topic: scan
+    scan_subscriber_queue_size: 5
+
+    # --- What Hector publishes ---
+    pub_map_odom_transform: true
+    pub_map_scanmatch_transform: false   # PROJECT
+    pub_odometry: false
+    advertise_map_service: true
+    map_pub_period: 2.0           # [s] how often /map is republished
+
+    # --- Use of TF ---
+    use_tf_scan_transformation: true     # place each scan where the LiDAR sits on the robot
+    use_tf_pose_start_estimate: false    # do NOT use odometry: pose from the LiDAR only
+
+    # --- Map size and start point ---
+    map_resolution: 0.05          # [m] size of one map cell (same as SLAM Toolbox and Nav2)
+    map_size: 1024                # PROJECT: cells per side (1024 x 0.05 m = 51.2 m)
+    map_start_x: 0.5              # robot starts in the middle of the map
+    map_start_y: 0.5
+    map_multi_res_levels: 2       # coarse-to-fine matching
+
+    # --- Map update ---
+    update_factor_free: 0.4
+    update_factor_occupied: 0.9
+    map_update_distance_thresh: 0.4   # [m] add a scan to the map after this much travel ...
+    map_update_angle_thresh: 0.06     # [rad] ... or this much turning
+
+    # --- Which LiDAR points are used ---
+    laser_min_dist: 0.15          # [m] PROJECT (upstream 0.4)
+    laser_max_dist: 12.0          # [m] PROJECT: RPLIDAR C1 max range (upstream 30.0)
+    laser_z_min_value: -1.0
+    laser_z_max_value: 1.0
