@@ -1,0 +1,26 @@
+# Dynamic-obstacle patrol in worlds/turtlebot3_house_closed.world (M5.7).
+# Positions are world coordinates. The robot drives the legs in order; the actions listed under
+# `before` happen in Gazebo before the leg starts. Chairs: models/test_chair (four 3 cm legs).
+# Every chair stands on the way the robot has driven, with a way round it (none in the 0.95 m
+# corridor, which a chair would close completely).
+world: turtlebot3_house_closed
+start: [-4.0, 4.0]          # large room, north of the table
+legs:
+  - to: [6.0, 0.8]          # 1: learn the way (no chairs)
+  - to: start               # 2: chair 1 at the corridor exit side, hidden from B
+    before:
+      - {spawn: chair1, at: [-1.2, 1.6]}
+  - to: [6.0, 0.8]          # 3: chair 2 behind the door to the right part, hidden from the start
+    before:
+      - {spawn: chair2, at: [3.5, 0.5]}
+  - to: start               # 4: chair 1 taken away (its place must clear), chair 3 new
+    before:
+      - {delete: chair1}
+      - {spawn: chair3, at: [-0.8, 0.6]}
+  - to: [6.0, 0.8]          # 5: chair 2 moved to a new place on the way
+    before:
+      - {delete: chair2}
+      - {spawn: chair2, at: [4.8, 0.7]}
+  - to: start               # 6: chair 3 taken away
+    before:
+      - {delete: chair3}

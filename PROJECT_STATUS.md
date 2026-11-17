@@ -4,6 +4,27 @@ _Last updated: 2026-11-17_
 
 ## Current milestone
 
+**M5.8 — House with moving chairs; blocked-way behaviour** (added by the user on 2026-11-17,
+decision D-014; branch `m5.8-house-dynamic-obstacles`; in progress)
+
+Blocked-way acceptance criteria (agreed with the user): never touch; detect a blocked way
+quickly; take another way if there is one; otherwise stop, report and wait; stop when the
+localization is lost.
+
+- [x] House world with the courtyard opening closed; test chair; scenarios and test scripts
+- [x] Exploration of the house: map complete, error 2–4 cm — but once a 138 m pose jump of
+      Hector on the way back (unexplained)
+- [x] Chairs in one room, two laps (user's scenario): 8/8 legs, map 5/5 correct (removed
+      chairs forgotten, present ones mapped), no contact, error ≤ 5.6 cm
+- [x] Never touch: no climbing in the last four runs (max tilt ≤ 1.2°) after Smac Lattice,
+      footprint_padding 0.05 and turning 0.5 rad/s
+- [ ] Gap narrower than the robot plus margin: still wedged next to it; try footprint_padding 0.10
+- [ ] Detect a blocked way quickly (now 55–89 s)
+- [ ] Localization guard: stop on impossible pose jumps
+- [ ] Big building with the M5.8 settings: 10/10 legs but max error 10.8 cm (criterion 10 cm)
+
+Results: `test_results/house/README.md`.
+
 **M5.7 — Big building and the full RPLIDAR C1 specification** (added by the user on 2026-11-17,
 decision D-013; branch `m5.7-big-building-hybrid-slam`; all tests passed, waiting for the
 user's review)
@@ -18,7 +39,7 @@ user's review)
       back to start; big-building tour 10/10 (max 7.3 cm, map 100 % complete, walls within
       0.10 m); M5.5 blocked way passed — `test_results/c1_spec/README.md`
 
-**M6 — Mission mock integration** (next, not started)
+**M6 — Mission mock integration** (after M5.8, not started)
 
 Next per specification v1.0. Simulation uses Hector SLAM with no odometry (Part 1
 `odom:=none`, Part 3 `3_slam_hector.launch.py odom:=hector`) and the simulated RPLIDAR C1.

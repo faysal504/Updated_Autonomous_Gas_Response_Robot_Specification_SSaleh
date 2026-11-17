@@ -27,7 +27,12 @@
 #     turning left and right with free space around it; wrapping it in the rotation shim
 #     did not cure that (M5 run 8). The DWB settings are in the Git history.
 #   - global costmap: rolling window 20 m x 20 m centred on the robot (M5.5, D-010), so a goal
-#     in unknown space can be planned to.
+#     in unknown space can be planned to. Replaced in M5.8: the global costmap covers the whole
+#     Hector map (51.2 m), so goals more than 10 m away are accepted too.
+#   - planner GridBased: Smac Lattice (differential drive) instead of NavFn (M5.8): plans with
+#     the real footprint, so it no longer plans through gaps narrower than the robot.
+#   - footprint_padding 0.05 in both costmaps; turning limited to 0.5 rad/s in the controller,
+#     spin recovery and velocity smoother (M5.8: chair legs climbed; Hector lost while spinning).
 #
 # Most useful settings to explain or edit (search for the key):
 #   controller_server.FollowPath.desired_linear_vel           top speed of the controller [m/s]
@@ -199,8 +204,10 @@ controller_server:
       # Rotate in place first when the path direction differs by more than this angle
       use_rotate_to_heading: true
       rotate_to_heading_min_angle: 0.785       # rad (45 deg)
-      rotate_to_heading_angular_vel: 1.0       # rad/s (velocity_smoother limit)
-      max_angular_accel: 3.2                   # rad/s^2
+      # PROJECT (M5.8): 1.0 -> 0.5 rad/s and 3.2 -> 1.6 rad/s^2. Hector (no odometry) lost the pose at
+      # 1.25 rad/s and once while spinning at 1.0 rad/s in a tight place; 0.5 rad/s kept ~3 cm.
+      rotate_to_heading_angular_vel: 0.5       # rad/s (velocity_smoother limit)
+      max_angular_accel: 1.6                   # rad/s^2
       allow_reversing: false
       # Slow down in sharp turns and when approaching the goal
       use_regulated_linear_velocity_scaling: true
@@ -229,6 +236,10 @@ local_costmap:
       resolution: 0.05
       # PROJECT: real Waffle outline in base_link (x forward, y left) [m], was robot_radius: 0.22
       footprint: "[[0.07, 0.155], [0.07, -0.155], [-0.20, -0.155], [-0.20, 0.155]]"
+      # PROJECT (M5.8): 5 cm safety margin round the body. scan_body_filter hides everything
+      # within 0.25 m of the LiDAR, so obstacles must not come that close: with 0.05 the
+      # robot no longer climbed chair legs in the house (max tilt 1.2 deg, was 26-35 deg).
+      footprint_padding: 0.05
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
@@ -269,16 +280,20 @@ global_costmap:
       use_sim_time: True
       # PROJECT: real Waffle outline in base_link (x forward, y left) [m], was robot_radius: 0.22
       footprint: "[[0.07, 0.155], [0.07, -0.155], [-0.20, -0.155], [-0.20, 0.155]]"
+      # PROJECT (M5.8): 5 cm safety margin round the body. scan_body_filter hides everything
+      # within 0.25 m of the LiDAR, so obstacles must not come that close: with 0.05 the
+      # robot no longer climbed chair legs in the house (max tilt 1.2 deg, was 26-35 deg).
+      footprint_padding: 0.05
       resolution: 0.05
       track_unknown_space: true
-      # PROJECT (M5.5, D-010): rolling window. Upstream sizes the global costmap to the SLAM
-      # map, so a goal in a place the robot has not seen yet is "off the costmap" and is
-      # rejected. A fixed-size window that moves with the robot keeps such a goal inside the
-      # costmap as unknown space, which the planner may cross (allow_unknown: true). The path
-      # is replanned at 1 Hz as the LiDAR reveals walls. Goals must be within 10 m of the robot.
-      rolling_window: true
-      width: 20
-      height: 20
+      # PROJECT (M5.8): no rolling window. The global costmap takes the size of the SLAM map
+      # (static layer). Hector's map is 51.2 m x 51.2 m from the first scan on, mostly unknown,
+      # so a goal anywhere in it - also in unseen space (allow_unknown) - is inside the costmap,
+      # and the planner remembers everything scanned so far (the way back). The 20 m rolling
+      # window of M5.5 (D-010) rejected goals more than 10 m from the robot (house, 10.5 m).
+      # With SLAM Toolbox (3_slam.launch.py) the map grows; goals off the known map are then
+      # rejected again - use the rolling window (Git history) if SLAM Toolbox is used.
+      rolling_window: false
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
@@ -324,12 +339,35 @@ planner_server:
     use_sim_time: True
     planner_plugins: ["GridBased"]
     GridBased:
-      plugin: "nav2_navfn_planner/NavfnPlanner"
-      # PROJECT: was 0.5. With 0.5 a goal inside an obstacle was planned to the nearest free
-      # spot and could be reported as "succeeded"; 0.10 makes Nav2 reject such goals.
+      # PROJECT (M5.8): Smac Lattice instead of NavFn. NavFn plans for a point and keeps it only
+      # the inscribed radius (0.07 m: base_link is near the front of the footprint) away from
+      # obstacles, so it planned through gaps far narrower than the 0.31 m wide robot; the
+      # controller then refused, recoveries ran and the same plan came back for 80 s until
+      # the robot climbed a chair leg (house, chair scenario). Smac Lattice checks the whole
+      # footprint polygon at every pose (72 headings) and uses the differential-drive motion
+      # primitives (straight, arcs of 0.5 m radius, rotation in place).
+      plugin: "nav2_smac_planner/SmacPlannerLattice"
+      lattice_filepath: "/opt/ros/humble/share/nav2_smac_planner/sample_primitives/5cm_resolution/0.5m_turning_radius/diff/output.json"
+      # PROJECT: was 0.5 with NavFn. With 0.5 a goal inside an obstacle was planned to the
+      # nearest free spot and could be reported as "succeeded"; 0.10 makes Nav2 reject it.
       tolerance: 0.10
-      use_astar: false
       allow_unknown: true
+      # Humble defaults below (nav2_smac_planner/src/smac_planner_lattice.cpp)
+      max_iterations: 1000000
+      max_on_approach_iterations: 1000
+      max_planning_time: 5.0
+      analytic_expansion_ratio: 3.5
+      analytic_expansion_max_length: 3.0
+      reverse_penalty: 2.0
+      change_penalty: 0.05
+      non_straight_penalty: 1.05
+      cost_penalty: 2.0
+      rotation_penalty: 5.0
+      retrospective_penalty: 0.015
+      lookup_table_size: 20.0
+      cache_obstacle_heuristic: false
+      allow_reverse_expansion: false
+      smooth_path: true
 
 smoother_server:
   ros__parameters:
@@ -362,9 +400,10 @@ behavior_server:
     transform_tolerance: 0.1
     use_sim_time: true
     simulate_ahead_time: 2.0
-    max_rotational_vel: 1.0
-    min_rotational_vel: 0.4
-    rotational_acc_lim: 3.2
+    # PROJECT (M5.8): spin recovery slower for Hector: 1.0 -> 0.5, 0.4 -> 0.3 rad/s, 3.2 -> 1.6 rad/s^2
+    max_rotational_vel: 0.5
+    min_rotational_vel: 0.3
+    rotational_acc_lim: 1.6
 
 robot_state_publisher:
   ros__parameters:
@@ -387,10 +426,11 @@ velocity_smoother:
     smoothing_frequency: 20.0
     scale_velocities: False
     feedback: "OPEN_LOOP"
-    max_velocity: [0.26, 0.0, 1.0]
-    min_velocity: [-0.26, 0.0, -1.0]
-    max_accel: [2.5, 0.0, 3.2]
-    max_decel: [-2.5, 0.0, -3.2]
+    # PROJECT (M5.8): turning limited to 0.5 rad/s (was 1.0) and 1.6 rad/s^2 (was 3.2) for Hector
+    max_velocity: [0.26, 0.0, 0.5]
+    min_velocity: [-0.26, 0.0, -0.5]
+    max_accel: [2.5, 0.0, 1.6]
+    max_decel: [-2.5, 0.0, -1.6]
     odom_topic: "odom"
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
