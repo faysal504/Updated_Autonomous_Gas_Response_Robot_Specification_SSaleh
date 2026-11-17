@@ -168,4 +168,6 @@
   `/odom_ground_truth`); `3_slam_hector.launch.py odom:=hector` with the new node
   `nodes/hector_odometry.py` (TF `odom → base_footprint` and `/odom` from Hector);
   `scripts/hector_error_monitor.py`. Exploration with Nav2 and no odometry: complete, returned
-  to start, max error 2.8 cm / 0.92°.
+  to start, max error 2.8 cm / 0.92°.- Two more explorations without odometry (`turtlebot3_world` from (0.5, 1.6),
+  `square_room_static`): both complete and returned to start; max error 3.8 cm / 1.62°.
+  `hector_error_monitor.py` now stops cleanly on Ctrl+C.

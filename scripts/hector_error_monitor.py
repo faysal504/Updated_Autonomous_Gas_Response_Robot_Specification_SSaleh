@@ -107,13 +107,16 @@ def main():
         sys.exit('usage: hector_error_monitor.py <output.csv>')
     rclpy.init()
     node = HectorErrorMonitor(sys.argv[1])
-    signal.signal(signal.SIGINT, lambda *_: rclpy.try_shutdown())
-    try:
-        rclpy.spin(node)
-    except Exception:
-        pass
-    node.file.close()
-    print(node.summary(), flush=True)
+
+    def stop(*_):
+        print(node.summary(), flush=True)
+        node.file.close()
+        rclpy.shutdown()
+        sys.exit(0)
+
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
+    rclpy.spin(node)
 
 
 if __name__ == '__main__':

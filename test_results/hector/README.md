@@ -67,9 +67,18 @@ their start). Start (-2.0, -0.5) in `turtlebot3_world`.
 
 | File | Exploration | Return to start | Distance | Max position error | Max heading error | Recoveries | Result |
 |---|---|---|---|---|---|---|---|
-| `pose_error_world_c1_explore_no_odom.csv` | `No more frontiers found` after 39 s, 11 frontier goals | `Returned to start pose` 13 s later; true end pose 0.25 m from the true start | 9.85 m | 2.8 cm | 0.92° | 0 | ✅ |
+| `pose_error_world_c1_explore_no_odom.csv` — start (-2.0, -0.5) | `No more frontiers found` after 39 s, 11 frontier goals | `Returned to start pose` 13 s later; true end pose 0.25 m from the true start | 9.85 m | 2.8 cm | 0.92° | 0 | ✅ |
+| `pose_error_world_c1_explore_no_odom_start2.csv` — start (0.5, 1.6) | `No more frontiers found` after about 37 s, 8 frontier goals | `Returned to start pose` about 22 s later; 0.22 m from the true start | 11.4 m | 3.1 cm | 0.97° | 0 | ✅ |
+| `pose_error_square_room_c1_explore_no_odom.csv` — `square_room_static`, start (0, 0) | `No more frontiers found` after about 54 s, 14 frontier goals | `Returned to start pose` about 14 s later; 0.23 m from the true start | 12.1 m | 3.8 cm | 1.62° | 0 | ✅ |
 
-Map: `map_world_c1_explore_no_odom.png` — complete hexagon, nine pillars, single walls.
+Maps: `map_world_c1_explore_no_odom.png`, `map_world_c1_explore_no_odom_start2.png` — complete
+hexagon, nine pillars, single walls; `map_square_room_c1_explore_no_odom.png` — the room and its
+seven inner walls, single walls, a few small gaps along the outer wall. Times of runs 2 and 3
+are wall-clock times from the log (real-time factor close to 1). At shutdown (Ctrl+C after the run) the explorer process ended
+with exit code -11 once; it had already finished its work.
 Nav2 logged `Failed to get result for follow_path in node halt!` when the explorer replaced
-a goal (seen in M5 as well). One run only.
+a goal (seen in M5 as well).
 
+**Result of series 3:** 3 of 3 explorations complete and returned to start (0.22–0.25 m,
+goal tolerance 0.25 m), two layouts, two start poses in `turtlebot3_world`; Hector's error at
+most 3.8 cm / 1.62°, no recoveries — with no odometry of any kind.
