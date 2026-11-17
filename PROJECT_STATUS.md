@@ -4,8 +4,17 @@ _Last updated: 2026-11-17_
 
 ## Current milestone
 
-**M5.6 — LiDAR-only SLAM with Hector and the RPLIDAR C1 in simulation** (in progress; added by
-the user on 2026-11-17, decisions D-011 and D-012; branch `m5.6-hector-slam-c1-lidar`)
+**M6 — Mission mock integration** (not started)
+
+Next per specification v1.0. Simulation uses Hector SLAM with no odometry (Part 1
+`odom:=none`, Part 3 `3_slam_hector.launch.py odom:=hector`) and the simulated RPLIDAR C1.
+Acceptance criteria to be defined at the start of M6 (master prompt rule 11).
+
+## Completed milestones
+
+### M5.6 — LiDAR-only SLAM with Hector and the RPLIDAR C1 in simulation ✅ (2026-11-17, accepted by the user)
+
+Added by the user on 2026-11-17 (decisions D-011 and D-012; branch `m5.6-hector-slam-c1-lidar`).
 
 The real TS100 has no wheel encoders and no IMU, so the user switched SLAM to Hector SLAM
 (unofficial Humble port, scan matching only) and asked for the simulated LiDAR to follow the
@@ -28,7 +37,9 @@ RPLIDAR C1 specification.
       another way around: passed twice** — Nav2's plans crossed the hidden wall for 10 s, then
       went round it (`scripts/plan_crossing_logger.py`)
 
-**M5.5 — Navigation to a selected goal in an unknown map** (4 of 4 criteria passed: 1, 3, 4 with SLAM Toolbox; all four repeated with Hector)
+### M5.5 — Navigation to a selected goal in an unknown map ✅ (2026-11-17, accepted by the user)
+
+4 of 4 criteria passed: 1, 3, 4 with SLAM Toolbox; all four repeated with Hector and no odometry.
 
 Added by the user on 2026-11-12 (not in specification v1.0; decision D-010). The robot knows
 nothing about the place. The user selects one goal, possibly in space the robot has not seen.
@@ -55,8 +66,6 @@ behaviour correct.
 
 Observation: for the unreachable goal the planner never reported failure (it kept offering a
 path towards the 0.25 m gap); the robot was stopped by the controller's collision check.
-
-## Completed milestones
 
 ### M5 — Frontier exploration ✅ (2026-11-12, merged in pull request #6)
 
@@ -186,16 +195,11 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M5.5 and M5.6: user review of the results (`test_results/hector/README.md`, RViz demo); if
-accepted, mark both complete and open the pull request (the branch contains the M5.5 commit
-too). After that: M6 — mission mock integration.
-Watch: the turn-speed limit (1.0 rad/s passed, 1.25 failed) has no margin, and the real C1 may
-scan at 8 Hz.
+User merges the M5.5 + M5.6 pull request. Then M6 — mission mock integration: define its
+acceptance criteria first (master prompt rule 11).
 
-Earlier plan, still open — M5.5: test the open criterion — a goal whose direct way is closed by a wall the robot cannot
-see from the start, with another way around (e.g. `square_room_static` from a start pose
-where an inner wall hides the route, using `scripts/goal_in_unknown_test.py`). If it passes,
-close M5.5 (status, changelog, PR).
+Watch: the Hector turn-speed limit (1.0 rad/s passed, 1.25 failed) has no margin, and the real
+C1 may scan at 8 Hz; Nav2 start-up hung once (`Configuring controller_server`).
 
 Carried forward from M5: small pockets can stay unexplored (frontiers under 5 cells are
 ignored) — relevant when the camera must find the button; the explorer re-sends goals about

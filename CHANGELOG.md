@@ -176,3 +176,8 @@
   `scripts/plan_crossing_logger.py`. `goal_in_unknown_test.py --map-starts-at`. The
   `hector_odometry` node exits quietly on shutdown.
 
+## 2026-11-17 — M5.5 and M5.6 complete
+
+- Accepted by the user. `PROJECT_STATUS.md`: M5.5 and M5.6 moved to completed milestones; the
+  current milestone is M6 (mission mock integration).
+
