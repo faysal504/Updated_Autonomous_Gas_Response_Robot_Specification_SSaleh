@@ -147,6 +147,79 @@ specification v1.0 PDF, **this log takes precedence**.
   leave the planned path by itself.
 - **To verify later:** values for the real TS100 (tracked chassis, no encoders).
 
+## D-010 — Extra milestone M5.5: navigation to a selected goal in an unknown map
+
+- **Date:** 2026-11-12
+- **Status:** Requested and confirmed by user
+- **Context:** Specification v1.0 goes from M5 (frontier exploration) to M6 (mission mock
+  integration). The user wants a milestone in between: the robot knows nothing about the
+  place, the user selects a goal, the robot navigates to it, avoids obstacles and changes
+  its path where needed. Up to M5 a goal outside the mapped area was rejected by Nav2 (M4:
+  `worldToMap failed`, `goal is off the global costmap`), because the global costmap is
+  sized to the SLAM map.
+- **Options looked at (before writing any code, at the user's request):**
+  - Nav2 configuration only: global costmap as a rolling window. The Humble static layer
+    handles a rolling costmap explicitly (`static_layer.cpp`); the planner already has
+    `allow_unknown: true` and the costmap `track_unknown_space: true`.
+  - A relay node that pads the SLAM map with unknown borders (forum suggestion, unverified).
+  - An own node that drives towards the goal in stages. Kept as fallback.
+- **Decision:** add M5.5 with the acceptance criteria in `PROJECT_STATUS.md`; first approach
+  is the rolling global costmap (20 m × 20 m, goal within 10 m of the robot).
+- **Relation to the specification:** not a change of mission; the capability is also needed
+  for approaching the target once it has been detected (specification 6.2).
+- **To verify:** behaviour at dead ends; time to report an unreachable goal; that M4 and M5
+  tests still pass.
+
+---
+
+## D-011 — Hector SLAM (unofficial ROS 2 Humble port) for LiDAR-only SLAM
+
+- **Date:** 2026-11-17
+- **Status:** Decided by user (replaces D-005 as the SLAM to develop; SLAM Toolbox stays as
+  `3_slam.launch.py` for comparison and fallback)
+- **Context:** the real robot has no wheel encoders and no IMU (O-004). SLAM Toolbox needs a
+  motion estimate in `odom → base_footprint`; Hector SLAM matches every scan against its map
+  and needs no odometry.
+- **Evidence checked before installing:** the official repository
+  (tu-darmstadt-ros-pkg/hector_slam) is ROS 1 only (default branch `noetic-devel`, no ROS 2
+  branch) and there is no `ros-humble-hector*` apt package. The user chose an unofficial port.
+  Candidates looked at: KiiiLin/hector_slam_humble (fork of the official repository, one
+  migration commit, Dec 2025), qken09/hector_slam_ros2 (ROS 1 launch files left),
+  tiiuae/hector_slam2 (Galactic, last change 2022), RobotX-Workshops/hector_slam_ros2 (Jazzy).
+  Alternative offered and not chosen: SLAM Toolbox + RF2O laser odometry
+  (MAPIRlab/rf2o_laser_odometry has a `ros2` branch).
+- **Decision:** TurtleBot-programming/hector_slam_humble, commit `2ede869` (2026-10-14) — the
+  KiiiLin port plus two fixes described in KiiiLin/hector_slam_humble issue #1: scan
+  subscription with sensor-data QoS (a reliable subscription never received best-effort
+  scans) and the `base → laser` transform actually applied to each scan. Pinned in
+  `dependencies.repos`; only `hector_mapping` and the three packages it needs are built
+  (`scripts/get_dependencies.sh` ignores the rest). All build dependencies were already
+  installed; no apt install.
+- **Consequences:** no loop closure; the pose fails if the robot turns too far between two
+  scans (2026-11-17: lost after 1.4 m when turning at 1.0 rad/s with the 5 Hz LDS, 3.5 cm /
+  0.65° over 41 m at 0.5 rad/s); the `map` frame starts at the robot's start pose. M3–M5.5
+  results were obtained with SLAM Toolbox and must be repeated with Hector.
+- **To verify:** Nav2 on top of Hector without Gazebo odometry; the real RPLIDAR C1.
+
+---
+
+## D-012 — Simulated LiDAR follows the RPLIDAR C1 specification
+
+- **Date:** 2026-11-17
+- **Status:** Requested by user
+- **Context:** the TurtleBot3 LDS (5 Hz, 360 samples, 0.12–3.5 m) differs from the project's
+  RPLIDAR C1, and the scan rate limits how fast Hector can turn.
+- **C1 specification (Slamtec spec page / datasheet):** 10 Hz typical scan rate (8–12 Hz),
+  5 kHz sample rate (500 samples per turn, 0.72°), range 0.05–12 m on white (70 %
+  reflectivity) and 0.05–6 m on black (10 %), accuracy ±30 mm, ranging resolution 15 mm.
+- **Decision:** a copy of the Waffle model in `models/turtlebot3_waffle_c1/` with only the LiDAR
+  changed: 10 Hz, 500 samples, noise σ 0.015 m (±30 mm read as 2σ), range **0.07–3.5 m**.
+  `1_simulation.launch.py lidar:=c1` (default) uses it; `lidar:=lds` keeps the original.
+- **Deviations from the specification (measured 2026-11-17):** minimum 0.05 m made about half
+  of the rays hit the LiDAR's own collision cylinder; maximum 12 m (and 6 m) made Gazebo's ray
+  sensor return false readings of about 0.13 m on up to 40 % of the rays of a scan, none with
+  3.5 m; the GPU ray sensor returns no data in the VM.
+
 ---
 
 ## Open items

@@ -16,9 +16,24 @@ Options (all optional):
                                world:=turtlebot3_house. A full path to a .world file also works.
   x_pose:=-2.0 y_pose:=-0.5    robot start position in metres
   gui:=false                   no Gazebo 3D window (simulation still runs; lighter on the PC)
+  lidar:=c1                    LiDAR of the simulated robot (default c1):
+                                 c1  = RPLIDAR C1 specification, the project's real LiDAR:
+                                       10 Hz, 500 samples (0.72 deg), range 0.07-3.5 m
+                                       (real C1: 0.05-12 m; the reasons are in the model file)
+                                       (models/turtlebot3_waffle_c1 in this package)
+                                 lds = original TurtleBot3 LDS: 5 Hz, 360 samples, 0.12-3.5 m
+                                       (used for the M2-M5.5 test results)
+  odom:=gazebo                 who knows how the robot moved (default gazebo):
+                                 gazebo = Gazebo publishes /odom and TF odom -> base_footprint
+                                          (perfect: the true pose)
+                                 none   = like the real TS100 (no encoders, no IMU): no odom
+                                          TF; the true pose is only published on
+                                          /odom_ground_truth, for measuring errors. Use with
+                                          3_slam_hector.launch.py odom:=hector
 """
 
 import os
+import tempfile
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -66,12 +81,57 @@ def start_gzserver(context):
         launch_arguments={'world': world}.items())]
 
 
+def spawn_robot(context):
+    """Place the Waffle in the world with the LiDAR chosen by the 'lidar' option."""
+    lidar = LaunchConfiguration('lidar').perform(context)
+    if lidar == 'c1':
+        model = os.path.join(get_package_share_directory('gas_robot_bringup'),
+                             'models', 'turtlebot3_' + ROBOT_MODEL + '_c1', 'model.sdf')
+    elif lidar == 'lds':
+        model = os.path.join(get_package_share_directory('turtlebot3_gazebo'),
+                             'models', 'turtlebot3_' + ROBOT_MODEL, 'model.sdf')
+    else:
+        raise RuntimeError(f"lidar:={lidar} is not known. Use lidar:=c1 or lidar:=lds.")
+
+    odom = LaunchConfiguration('odom').perform(context)
+    if odom == 'none':
+        # Same model, but the diff-drive plugin publishes no TF and sends the true pose on
+        # /odom_ground_truth instead of /odom. Written to a temporary file for spawning.
+        with open(model) as f:
+            sdf = f.read()
+        tf_on = '<publish_odom_tf>true</publish_odom_tf>'
+        plugin = '<plugin name="turtlebot3_diff_drive" filename="libgazebo_ros_diff_drive.so">'
+        if sdf.count(tf_on) != 1 or sdf.count(plugin) != 1:
+            raise RuntimeError(f'odom:=none: diff-drive plugin not recognised in {model}')
+        sdf = sdf.replace(tf_on, '<publish_odom_tf>false</publish_odom_tf>')
+        # the ROS 2 plugin always publishes "odom"; rename it with a remapping in its <ros>
+        ros_end = sdf.index('</ros>', sdf.index(plugin))
+        sdf = (sdf[:ros_end] + '  <remapping>odom:=odom_ground_truth</remapping>\n      '
+               + sdf[ros_end:])
+        tmp = tempfile.NamedTemporaryFile('w', suffix='_no_odom.sdf', delete=False)
+        tmp.write(sdf)
+        tmp.close()
+        model = tmp.name
+    elif odom != 'gazebo':
+        raise RuntimeError(f"odom:={odom} is not known. Use odom:=gazebo or odom:=none.")
+
+    return [Node(
+        package='gazebo_ros',
+        executable='spawn_entity.py',
+        arguments=[
+            '-entity', ROBOT_MODEL,
+            '-file', model,
+            '-x', LaunchConfiguration('x_pose').perform(context),
+            '-y', LaunchConfiguration('y_pose').perform(context),
+            '-z', '0.01',
+            '-timeout', SPAWN_TIMEOUT,
+        ],
+        output='screen')]
+
+
 def generate_launch_description():
     tb3_gazebo_dir = get_package_share_directory('turtlebot3_gazebo')
     gazebo_ros_dir = get_package_share_directory('gazebo_ros')
-
-    x_pose = LaunchConfiguration('x_pose')
-    y_pose = LaunchConfiguration('y_pose')
 
     return LaunchDescription([
         SetEnvironmentVariable('TURTLEBOT3_MODEL', ROBOT_MODEL),
@@ -90,6 +150,13 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'gui', default_value='true',
             description='Open the Gazebo 3D window (false = lighter on the PC)'),
+        DeclareLaunchArgument(
+            'odom', default_value='gazebo',
+            description='gazebo: perfect odometry from Gazebo; none: no odometry (true pose '
+                        'only on /odom_ground_truth)'),
+        DeclareLaunchArgument(
+            'lidar', default_value='c1',
+            description='Simulated LiDAR: c1 (RPLIDAR C1 specification) or lds (TurtleBot3 LDS)'),
 
         OpaqueFunction(function=start_gzserver),
 
@@ -103,17 +170,5 @@ def generate_launch_description():
                 os.path.join(tb3_gazebo_dir, 'launch', 'robot_state_publisher.launch.py')),
             launch_arguments={'use_sim_time': 'true'}.items()),
 
-        Node(
-            package='gazebo_ros',
-            executable='spawn_entity.py',
-            arguments=[
-                '-entity', ROBOT_MODEL,
-                '-file', os.path.join(
-                    tb3_gazebo_dir, 'models', 'turtlebot3_' + ROBOT_MODEL, 'model.sdf'),
-                '-x', x_pose,
-                '-y', y_pose,
-                '-z', '0.01',
-                '-timeout', SPAWN_TIMEOUT,
-            ],
-            output='screen'),
+        OpaqueFunction(function=spawn_robot),
     ])

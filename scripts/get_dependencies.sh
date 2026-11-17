@@ -12,4 +12,14 @@ vcs import src < dependencies.repos
 # needed (and needs Qt development files), so colcon is told to skip it.
 touch src/third_party/frontier_exploration_ros2/plugin/COLCON_IGNORE
 
+# From hector_slam only the mapping node and the three packages it needs are built. The others
+# (GeoTIFF export, IMU tools, map server, trajectory server, launch examples) are not used and
+# need extra system packages (Qt image plugins, topic_tools).
+for pkg in src/third_party/hector_slam/*/; do
+  case "$(basename "$pkg")" in
+    hector_mapping|hector_nav_msgs|hector_marker_drawing|hector_map_tools) ;;
+    *) touch "$pkg/COLCON_IGNORE" ;;
+  esac
+done
+
 echo "Done. Now run: colcon build --symlink-install"

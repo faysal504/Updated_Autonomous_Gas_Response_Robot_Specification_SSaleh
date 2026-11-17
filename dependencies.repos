@@ -7,3 +7,10 @@ repositories:
     url: https://github.com/mertgulerx/frontier_exploration_ros2.git
     # v1.6.1 (first release with Humble support), commit of 2026-10-22; decision D-008
     version: 11864e4ac6789dc81fd71bad51e43339c01deca2
+  third_party/hector_slam:
+    type: git
+    url: https://github.com/TurtleBot-programming/hector_slam_humble.git
+    # Unofficial ROS 2 Humble port of hector_slam (fork of KiiiLin/hector_slam_humble, itself a
+    # fork of tu-darmstadt-ros-pkg/hector_slam) with the scan QoS and laser transform fixes,
+    # commit of 2026-10-14
+    version: 2ede8691e01da30fc0d345f480800fa8059752c8

@@ -138,3 +138,46 @@
 - Exploration run 10 (`turtlebot3_world`, pure pursuit controller) recorded; M5 summary added
   to `test_results/m5/README.md`.
 - `PROJECT_STATUS.md`: all M5 criteria checked; next step is M6 (mission mock integration).
+
+## 2026-11-12 — M5 complete; M5.5 started
+
+- M5 merged into `main` (faysal504/Updated_Autonomous_Gas_Response_Robot_Specification_SSaleh#6).
+- New milestone M5.5 (decision D-010): navigation to a selected goal in an unknown map.
+- `config/nav2_params.yaml`: global costmap is a rolling window (20 m × 20 m).
+
+## 2026-11-12 — M5.5 tests
+
+- Added `scripts/goal_in_unknown_test.py` (records what the robot knew about the goal cell,
+  result, time, distance driven).
+- `test_results/m5.5/README.md`: goals in unknown space reached in two layouts; unreachable
+  goal reported as failed; M4 scripted test (run 12) and exploration still pass.
+- Open: a blocked way discovered en route with another way around (criterion 2).
+
+## 2026-11-17 — M5.6: Hector SLAM and simulated RPLIDAR C1
+
+- Decision D-011 (user): Hector SLAM, unofficial Humble port pinned in `dependencies.repos`
+  (TurtleBot-programming/hector_slam_humble `2ede869`); `scripts/get_dependencies.sh` builds
+  only `hector_mapping` and its three dependencies. New Part 3 alternative
+  `3_slam_hector.launch.py`, `config/hector_mapping.yaml`, guide `docs/3_slam_hector.md`.
+- Decision D-012: `models/turtlebot3_waffle_c1` (Waffle with an RPLIDAR C1-like LiDAR), option
+  `lidar:=c1|lds` in `1_simulation.launch.py` (default `c1`).
+- Added `scripts/wander_drive.py` (self-driving robot for SLAM tests, set turn speed, seed).
+- `test_results/hector/README.md`: LDS runs A/B; C1 turn-speed sweep — passes up to 1.0 rad/s,
+  fails at 1.25 and 1.5 rad/s.
+- Stage B: `1_simulation.launch.py odom:=none` (no odometry TF from Gazebo, true pose on
+  `/odom_ground_truth`); `3_slam_hector.launch.py odom:=hector` with the new node
+  `nodes/hector_odometry.py` (TF `odom → base_footprint` and `/odom` from Hector);
+  `scripts/hector_error_monitor.py`. Exploration with Nav2 and no odometry: complete, returned
+  to start, max error 2.8 cm / 0.92°.- Two more explorations without odometry (`turtlebot3_world` from (0.5, 1.6),
+  `square_room_static`): both complete and returned to start; max error 3.8 cm / 1.62°.
+  `hector_error_monitor.py` now stops cleanly on Ctrl+C.- `scripts/nav_goal_test.py --map-starts-at <x> <y>` shifts the world-coordinate goals into
+  Hector's map. M4 scripted test with Hector and no odometry: 7/7.- M5.5 tests repeated with Hector and no odometry: all passed, including criterion 2 (blocked
+  way discovered en route, another way around), with Nav2's replanning recorded by the new
+  `scripts/plan_crossing_logger.py`. `goal_in_unknown_test.py --map-starts-at`. The
+  `hector_odometry` node exits quietly on shutdown.
+
+## 2026-11-17 — M5.5 and M5.6 complete
+
+- Accepted by the user. `PROJECT_STATUS.md`: M5.5 and M5.6 moved to completed milestones; the
+  current milestone is M6 (mission mock integration).
+

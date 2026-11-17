@@ -1,12 +1,73 @@
 # Project Status
 
-_Last updated: 2026-11-11_
+_Last updated: 2026-11-17_
 
 ## Current milestone
 
-**M5 — Frontier exploration** (all criteria passed 2026-11-12; pull request to be merged by the user)
+**M6 — Mission mock integration** (not started)
 
-M5 acceptance criteria (from the specification):
+Next per specification v1.0. Simulation uses Hector SLAM with no odometry (Part 1
+`odom:=none`, Part 3 `3_slam_hector.launch.py odom:=hector`) and the simulated RPLIDAR C1.
+Acceptance criteria to be defined at the start of M6 (master prompt rule 11).
+
+## Completed milestones
+
+### M5.6 — LiDAR-only SLAM with Hector and the RPLIDAR C1 in simulation ✅ (2026-11-17, accepted by the user)
+
+Added by the user on 2026-11-17 (decisions D-011 and D-012; branch `m5.6-hector-slam-c1-lidar`).
+
+The real TS100 has no wheel encoders and no IMU, so the user switched SLAM to Hector SLAM
+(unofficial Humble port, scan matching only) and asked for the simulated LiDAR to follow the
+RPLIDAR C1 specification.
+
+- [x] Hector builds and runs (`3_slam_hector.launch.py`); no system package installed
+- [x] Simulated LiDAR = C1 (`1_simulation.launch.py lidar:=c1`, default): 10 Hz, 500 samples,
+      noise σ 0.015 m; range 0.07–3.5 m instead of 0.05–12 m (Gazebo limits, D-012)
+- [x] Pose accuracy from the LiDAR alone, criterion < 10 cm / < 5° (as M3), `turtlebot3_world`:
+      passes up to **1.0 rad/s** turn speed (two runs: 4.3 cm / 1.08° and 2.0 cm / 1.70° over
+      35 m); pose lost at 1.25 and 1.5 rad/s. Results: `test_results/hector/README.md`
+- [x] Nav2 on top of Hector with no odometry at all (stage B, 2026-11-17): Part 1
+      `odom:=none`, Part 3 `odom:=hector` (new node `hector_odometry`); exploration 3 of 3
+      complete and returned to start (0.22–0.25 m): `turtlebot3_world` from two start poses
+      and `square_room_static`; Hector's error at most 3.8 cm / 1.62°; no recoveries
+- [x] M4 scripted test with Hector and no odometry: 7/7 (2026-11-17, one run;
+      `nav_goal_test.py --map-starts-at -2.0 -0.5` converts the world-coordinate goals)
+- [x] M5.5 tests with Hector and no odometry (2026-11-17): goals in unknown space reached in
+      both layouts; closed-bay goal reported as failed; **blocked way discovered en route with
+      another way around: passed twice** — Nav2's plans crossed the hidden wall for 10 s, then
+      went round it (`scripts/plan_crossing_logger.py`)
+
+### M5.5 — Navigation to a selected goal in an unknown map ✅ (2026-11-17, accepted by the user)
+
+4 of 4 criteria passed: 1, 3, 4 with SLAM Toolbox; all four repeated with Hector and no odometry.
+
+Added by the user on 2026-11-12 (not in specification v1.0; decision D-010). The robot knows
+nothing about the place. The user selects one goal, possibly in space the robot has not seen.
+The robot must drive there while mapping, avoid the obstacles it discovers and change its
+path when needed.
+
+M5.5 acceptance criteria (proposed, D-010):
+
+- [x] A goal in unknown space is reached (two layouts): `square_room_static`, goal cell
+      unknown, 26 s; `turtlebot3_world`, goal outside the map, 19 s (2026-11-12, one run each)
+- [x] When the direct way is blocked by a wall discovered on the way, the robot replans
+      around it and reaches the goal — passed 2026-11-17 with Hector SLAM and no odometry
+      (two runs, `square_room_static`, start (-1.8, 0.1), goal (1.9, 2.0); plans recorded);
+      see `test_results/hector/README.md` series 5
+- [x] A goal that cannot be reached is reported as failed: goal inside the closed bay,
+      `Goal failed` after 38 s, robot stopped 0.31 m from the wall, no contact (one run)
+- [x] M4 scripted test and Part 5 exploration still pass with the changed settings: M4 run
+      12 7/7; exploration of `square_room_static` complete (100 s)
+
+Approach: Nav2 configuration only — global costmap as a rolling window (20 m × 20 m) in
+`config/nav2_params.yaml`. Test script: `scripts/goal_in_unknown_test.py`. Results:
+`test_results/m5.5/README.md`. The user also sent manual goals in RViz and judged the
+behaviour correct.
+
+Observation: for the unreachable goal the planner never reported failure (it kept offering a
+path towards the 0.25 m gap); the robot was stopped by the controller's collision check.
+
+### M5 — Frontier exploration ✅ (2026-11-12, merged in pull request #6)
 
 - [x] Explores multiple static maps (final controller: `turtlebot3_world` run 10, `square_room_static` run 9)
   - `turtlebot3_world`: 3 of 4 runs complete (2026-11-11/12), from two start poses: map
@@ -33,8 +94,6 @@ it. M4 scripted test repeated with pure pursuit: 7/7, about 25 % slower.
 Known weakness: the explorer re-sends the same goal about every 5 s, which restarts Nav2's
 6 s progress timer, so a robot that stops advancing may never start the backup recovery.
 Simulation note: after Nav2 is stopped the simulated robot keeps its last velocity command.
-
-## Completed milestones
 
 ### M4 — Nav2 and recovery ✅ (2026-11-11, merged in pull request #5)
 
@@ -136,12 +195,14 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-Merge the M5 pull request (user). Then start M6 — mission mock integration: mission state
-machine with mock target and arm interfaces (start gating, state transitions, return home,
-error states, touchscreen messages).
+User merges the M5.5 + M5.6 pull request. Then M6 — mission mock integration: define its
+acceptance criteria first (master prompt rule 11).
+
+Watch: the Hector turn-speed limit (1.0 rad/s passed, 1.25 failed) has no margin, and the real
+C1 may scan at 8 Hz; Nav2 start-up hung once (`Configuring controller_server`).
 
 Carried forward from M5: small pockets can stay unexplored (frontiers under 5 cells are
 ignored) — relevant when the camera must find the button; the explorer re-sends goals about
 every 5 s, which can keep Nav2's recovery from starting; the simulated robot keeps its last
 velocity command when Nav2 stops. Candidate tuning: backup before "clear costmaps" in the
-recovery tree.
+recovery tree. After M5.5: M6 — mission mock integration.

@@ -1,0 +1,2 @@
+goal,x,y,yaw_deg,expect,result,time_s,dist_to_goal_m,recoveries,stuck_events,min_obstacle_m,verdict,goal_cell_before,straight_line_m,driven_m
+goal_in_unknown,0.00,2.30,0,fail,FAILED,37.7,0.720,15,1,0.306,PASS,outside the map,3.44,3.70

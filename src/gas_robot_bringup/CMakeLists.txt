@@ -5,8 +5,14 @@ find_package(ament_cmake REQUIRED)
 
 # This package has no compiled code: it only installs launch, RViz and config files.
 # Guides for each part are in docs/ (not installed).
-install(DIRECTORY launch rviz config behavior_trees worlds
+install(DIRECTORY launch rviz config behavior_trees worlds models
   DESTINATION share/${PROJECT_NAME}
+)
+
+# Small Python nodes of this project (run with: ros2 run gas_robot_bringup <name>)
+install(PROGRAMS nodes/hector_odometry.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME hector_odometry
 )
 
 ament_package()

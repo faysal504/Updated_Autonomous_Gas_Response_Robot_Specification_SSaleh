@@ -19,6 +19,10 @@ otherwise the result is FALSE_SUCCESS. Ctrl+C cancels the active goal and saves 
 Usage (development PC; Parts 1, 3 and 4 running in turtlebot3_world, robot not moving):
   cd ~/gas_response_robot && source install/setup.bash
   python3 scripts/nav_goal_test.py test_results/m4/<name>.csv
+With Hector SLAM (its map starts at the robot's start pose, not at the world origin), give the
+world start pose so the world-coordinate goals below are converted (start heading must be 0,
+as spawned by Part 1):
+  python3 scripts/nav_goal_test.py <name>.csv --map-starts-at -2.0 -0.5
 
 Goals are map coordinates for turtlebot3_world: pillars at x, y in {-1.1, 0, 1.1}, inside a
 hexagonal wall about 2.5 m from the centre. The map frame matches the Gazebo world here,
@@ -223,9 +227,15 @@ def save(path, rows):
 
 
 def main():
-    if len(sys.argv) != 2:
-        sys.exit('usage: nav_goal_test.py <output.csv>')
+    if len(sys.argv) not in (2, 5) or (len(sys.argv) == 5 and sys.argv[2] != '--map-starts-at'):
+        sys.exit('usage: nav_goal_test.py <output.csv> [--map-starts-at <world_x> <world_y>]')
     out_path = sys.argv[1]
+    goals = GOALS
+    if len(sys.argv) == 5:
+        ox, oy = float(sys.argv[3]), float(sys.argv[4])
+        goals = [(name, x - ox, y - oy, yaw, expect) for name, x, y, yaw, expect in GOALS]
+        print(f'Map starts at world ({ox:.2f}, {oy:.2f}): goals shifted by ({-ox:.2f}, {-oy:.2f})',
+              flush=True)
     trail_path = out_path[:-4] + '_trail.csv' if out_path.endswith('.csv') else out_path + '_trail'
 
     rclpy.init()
@@ -254,7 +264,7 @@ def main():
         trail = csv.writer(trail_file)
         trail.writerow(TRAIL_HEADER)
         try:
-            for goal in GOALS + [('return_to_start', *start_pose, 'succeed')]:
+            for goal in goals + [('return_to_start', *start_pose, 'succeed')]:
                 rows.append(run_goal(nav, tf_buffer, trail, *goal))
                 save(out_path, rows)
                 trail_file.flush()
@@ -268,7 +278,7 @@ def main():
             save(out_path, rows)
 
     passed = sum(1 for r in rows if r[-1] == 'PASS')
-    total = len(GOALS) + 1
+    total = len(goals) + 1
     print(f'\n{passed}/{total} checks passed'
           f'{" (run interrupted, " + str(len(rows)) + " goals finished)" if interrupted else ""}. '
           f'Results: {out_path}  Trail: {trail_path}', flush=True)

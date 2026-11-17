@@ -1,0 +1,7 @@
+goal,t_s,x,y,yaw_deg,dist_remaining_m,recoveries,nearest_obstacle_m,obstacle_bearing_deg,stuck
+goal_in_unknown,3.0,0.007,-0.025,-105,2.85,0,1.060,73,0
+goal_in_unknown,6.0,-0.383,-0.441,-145,2.30,0,0.749,-42,0
+goal_in_unknown,9.0,-1.041,-0.833,-163,1.62,0,0.407,-89,0
+goal_in_unknown,12.0,-1.509,-0.786,148,1.12,0,0.426,-84,0
+goal_in_unknown,15.0,-1.803,-0.297,108,0.47,0,0.502,-112,0
+goal_in_unknown,18.1,-1.880,-0.104,85,0.25,0,0.400,94,0
