@@ -22,4 +22,13 @@ for pkg in src/third_party/hector_slam/*/; do
   esac
 done
 
+# Project patches on third-party sources (patches/). Applied once: skipped when already applied.
+for patch in patches/hector_slam_*.patch; do
+  if git -C src/third_party/hector_slam apply --reverse --check "../../../$patch" 2>/dev/null; then
+    echo "already applied: $patch"
+  else
+    git -C src/third_party/hector_slam apply "../../../$patch" && echo "applied: $patch"
+  fi
+done
+
 echo "Done. Now run: colcon build --symlink-install"

@@ -92,6 +92,9 @@ specification v1.0 PDF, **this log takes precedence**.
 
 ## D-007 — Stop using the `turtlebot3_house` world; continue with `turtlebot3_world` only
 
+> 2026-11-17: the user asked to test in the house again (M5.8, D-014), as
+> `worlds/turtlebot3_house_closed.world`.
+
 - **Date:** 2026-11-11
 - **Status:** Confirmed by user
 - **Decision:** No further tests in `turtlebot3_house`. Remaining simulation work uses
@@ -248,6 +251,40 @@ specification v1.0 PDF, **this log takes precedence**.
 - **Not simulated:** 6 m range on black surfaces; scan rate 8 or 12 Hz (at 8 Hz, 1.0 rad/s is
   7.2° per scan, which failed with the 5 Hz/10 Hz tests — to check). Hardware facts for the
   real robot: TTL UART at 460 800 bps, IP54, 40 000 lux, 110 g, −10 to +40 °C.
+
+---
+
+## D-014 — House tests with moving chairs; blocked-way behaviour; Nav2 and Hector changes (M5.8)
+
+- **Date:** 2026-11-17
+- **Status:** Decided with the user step by step
+- **Context:** the user asked to test in `turtlebot3_house` (this reverses D-007 for M5.8; the
+  heavy house is run with the Gazebo window, as the user wants) with chairs that appear, move
+  and disappear while the robot drives the same ways again. A robot that kept forcing a
+  0.48 m gap climbed a chair leg (tilt 23–35°) and lost its pose. The user: the real robot will
+  meet practically blocked ways, the system must handle them.
+- **Acceptance criteria for a blocked way (agreed by the user):** (1) never touch anything;
+  (2) detect quickly that the way is blocked, without forcing; (3) take another way if there is
+  one; (4) otherwise stop safely, report "way blocked at X" and wait for the operator or retry
+  later; (5) stop at once if the localization is lost.
+- **Changes (each tested, `test_results/house/README.md`):**
+  - Global planner Smac Lattice (differential-drive primitives) instead of NavFn: plans with
+    the real footprint. NavFn kept the robot centre only 0.07 m (inscribed radius) from
+    obstacles.
+  - Global costmap covers the whole SLAM map instead of the 20 m rolling window of D-010:
+    goals more than 10 m away (10.5 m in the house) were rejected.
+  - `footprint_padding` 0.05 m: obstacles stay out of the 0.25 m zone `scan_body_filter`
+    hides (the user kept the 12 m range and the filter and chose to tune the safety range).
+  - Turning limited to 0.5 rad/s (controller, spin recovery, velocity smoother): Hector lost
+    the pose while spinning at 1.0 rad/s in a tight place.
+  - Recovery rounds 6 → 3 in `navigate_backup_first.xml`.
+  - Hector patched (`patches/hector_slam_logodds_clamp.patch`, applied by
+    `scripts/get_dependencies.sh`): cell log-odds clamped to ±3.5 instead of up to +50 and
+    unbounded below, and `map_update_distance_thresh` 0.4 → 0.2 m, so removed chairs leave the
+    map and new ones enter it.
+- **Result so far:** chairs in one room, two laps: 8/8 legs, map 5/5 correct, no contact,
+  Hector error ≤ 5.6 cm. Criteria 2, 4 and 5 not met yet (blocked way takes 55–89 s and the
+  robot can stay wedged next to the 0.48 m gap; no localization guard).
 
 ---
 

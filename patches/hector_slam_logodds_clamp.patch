@@ -1,0 +1,37 @@
+diff --git a/hector_mapping/include/hector_slam_lib/map/GridMapLogOdds.h b/hector_mapping/include/hector_slam_lib/map/GridMapLogOdds.h
+index cfbbf7a..ac68ed6 100644
+--- a/hector_mapping/include/hector_slam_lib/map/GridMapLogOdds.h
++++ b/hector_mapping/include/hector_slam_lib/map/GridMapLogOdds.h
+@@ -132,10 +132,17 @@ public:
+    * Update cell as occupied
+    * @param cell The cell.
+    */
++  // gas_robot (M5.8): log-odds clamped to +-3.5 (probability 0.03 .. 0.97), as in common
++  // occupancy mapping, instead of up to +50 and unbounded below. Without the clamp a chair that
++  // stood in view for a while needed about 120 free observations to leave the map, and a place
++  // that was free for long needed many hits before a new chair appeared.
++  static constexpr float kLogOddsClamp = 3.5f;
++
+   void updateSetOccupied(LogOddsCell& cell) const
+   {
+-    if (cell.logOddsVal < 50.0f){
+-      cell.logOddsVal += logOddsOccupied;
++    cell.logOddsVal += logOddsOccupied;
++    if (cell.logOddsVal > kLogOddsClamp){
++      cell.logOddsVal = kLogOddsClamp;
+     }
+   }
+ 
+@@ -145,9 +152,10 @@ public:
+    */
+   void updateSetFree(LogOddsCell& cell) const
+   {
+-
+     cell.logOddsVal += logOddsFree;
+-
++    if (cell.logOddsVal < -kLogOddsClamp){
++      cell.logOddsVal = -kLogOddsClamp;
++    }
+   }
+ 
+   void updateUnsetFree(LogOddsCell& cell) const

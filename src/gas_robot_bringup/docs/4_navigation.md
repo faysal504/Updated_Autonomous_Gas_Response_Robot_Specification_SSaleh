@@ -33,7 +33,7 @@ ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
 
 | Node | Role |
 |---|---|
-| `planner_server` | Plans a path on the **global costmap** (NavFn) |
+| `planner_server` | Plans a path on the **global costmap** (Smac Lattice since M5.8: checks the robot's real outline, plans for a differential drive) |
 | `controller_server` | Follows the path with the Regulated Pure Pursuit controller (D-009): turns on the spot to face the path, then follows it; stops if the **local costmap** shows an imminent collision |
 | `smoother_server` | Smooths the planned path |
 | `behavior_server` | Recovery behaviours: spin, back up, drive on heading, wait |
@@ -51,11 +51,12 @@ reacting).
 
 ## Goals in places the robot has not seen yet (M5.5)
 
-The global costmap is a 20 m × 20 m window that moves with the robot (the large transparent
-square in RViz). It is the area Nav2 may plan in, not what the robot knows: parts the LiDAR
-has not seen are "unknown", and the planner may draw a provisional path through them. The
-path is replanned every second as walls appear. A goal can therefore be clicked in the grey
-area, up to 10 m from the robot. If no way exists, Nav2 reports `Goal failed`.
+The global costmap covers the whole SLAM map (since M5.8; with Hector 51.2 m × 51.2 m). It is
+the area Nav2 may plan in, not what the robot knows: parts the LiDAR has not seen are
+"unknown", and the planner may draw a provisional path through them. The path is replanned
+every second as walls appear. A goal can therefore be clicked anywhere in the grey area. If no
+way exists, Nav2 reports `Goal failed`. (In M5.5 it was a 20 m window moving with the robot,
+which rejected goals more than 10 m away.)
 
 Test with a recorded result (reports what the robot knew about the goal before driving):
 
@@ -72,17 +73,21 @@ python3 scripts/goal_in_unknown_test.py <x> <y> succeed test_results/m5.5/<name>
 
 ## What can be edited (`config/nav2_params.yaml`)
 
-The file is the official Humble `nav2_params.yaml` (nav2_bringup 1.1.20), unchanged (D-006).
+The file is the official Humble `nav2_params.yaml` (nav2_bringup 1.1.20) with the project changes
+listed at its top (search "PROJECT"). Values below are the current ones.
 
 | Setting (key in the file) | Value | Effect |
 |---|---|---|
 | `controller_server` → `FollowPath.desired_linear_vel` | 0.26 m/s | Top forward speed of the controller |
-| `controller_server` → `FollowPath.rotate_to_heading_angular_vel` | 1.0 rad/s | Turn rate when rotating on the spot |
+| `controller_server` → `FollowPath.rotate_to_heading_angular_vel` | 0.5 rad/s | Turn rate when rotating on the spot (Hector loses the pose if turning too fast, M5.8) |
 | `controller_server` → `FollowPath.lookahead_dist` | 0.4 m | How far ahead on the path the robot aims |
-| `velocity_smoother` → `max_velocity` | [0.26, 0.0, 1.0] | Final limits [x, y, turn] sent on `/cmd_vel` |
-| `velocity_smoother` → `max_accel` | [2.5, 0.0, 3.2] | Acceleration limits |
-| `local_costmap` / `global_costmap` → `robot_radius` | 0.22 m | Robot size for collision checks |
-| `inflation_layer.inflation_radius` | 0.55 m | Safety margin around obstacles |
+| `velocity_smoother` → `max_velocity` | [0.26, 0.0, 0.5] | Final limits [x, y, turn] sent on `/cmd_vel` |
+| `velocity_smoother` → `max_accel` | [2.5, 0.0, 1.6] | Acceleration limits |
+| `behavior_server` → `max_rotational_vel` | 0.5 rad/s | Turn rate of the spin recovery |
+| `local_costmap` / `global_costmap` → `footprint` | Waffle outline (0.27 m × 0.31 m) | Robot shape for collision checks |
+| `local_costmap` / `global_costmap` → `footprint_padding` | 0.05 m | Safety margin added round the outline (M5.8: keeps obstacles out of the 0.25 m zone the body filter hides) |
+| `inflation_layer.inflation_radius` | 0.35 m | Area of rising cost round obstacles |
+| `planner_server` → `GridBased` | Smac Lattice, diff-drive primitives | Path planner (M5.8, was NavFn) |
 | `obstacle_max_range` / `raytrace_max_range` | 2.5 / 3.0 m | How far the LiDAR marks / clears obstacles |
 | `general_goal_checker.xy_goal_tolerance` | 0.25 m | Distance at which the goal counts as reached |
 | `general_goal_checker.yaw_goal_tolerance` | 0.25 rad | Heading tolerance at the goal |

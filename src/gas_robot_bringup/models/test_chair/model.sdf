@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- Test chair for the "new obstacle on the way back" test (M5.7): four 3 cm legs, seat
+     0.45 m x 0.45 m at 0.45 m, backrest. The LiDAR (scan plane about 0.13 m) sees only the four
+     legs, like a real chair. Static, spawned during a test with spawn_entity.py. -->
+<sdf version="1.6">
+  <model name="test_chair">
+    <static>true</static>
+    <link name="chair">
+      <collision name="leg0_c"><pose>0.2 0.2 0.225 0 0 0</pose><geometry><box><size>0.03 0.03 0.45</size></box></geometry></collision>
+      <visual name="leg0_v"><pose>0.2 0.2 0.225 0 0 0</pose><geometry><box><size>0.03 0.03 0.45</size></box></geometry></visual>
+      <collision name="leg1_c"><pose>0.2 -0.2 0.225 0 0 0</pose><geometry><box><size>0.03 0.03 0.45</size></box></geometry></collision>
+      <visual name="leg1_v"><pose>0.2 -0.2 0.225 0 0 0</pose><geometry><box><size>0.03 0.03 0.45</size></box></geometry></visual>
+      <collision name="leg2_c"><pose>-0.2 0.2 0.225 0 0 0</pose><geometry><box><size>0.03 0.03 0.45</size></box></geometry></collision>
+      <visual name="leg2_v"><pose>-0.2 0.2 0.225 0 0 0</pose><geometry><box><size>0.03 0.03 0.45</size></box></geometry></visual>
+      <collision name="leg3_c"><pose>-0.2 -0.2 0.225 0 0 0</pose><geometry><box><size>0.03 0.03 0.45</size></box></geometry></collision>
+      <visual name="leg3_v"><pose>-0.2 -0.2 0.225 0 0 0</pose><geometry><box><size>0.03 0.03 0.45</size></box></geometry></visual>
+      <collision name="seat_c"><pose>0 0 0.465 0 0 0</pose><geometry><box><size>0.45 0.45 0.03</size></box></geometry></collision>
+      <visual name="seat_v"><pose>0 0 0.465 0 0 0</pose><geometry><box><size>0.45 0.45 0.03</size></box></geometry></visual>
+      <collision name="back_c"><pose>-0.21 0 0.705 0 0 0</pose><geometry><box><size>0.03 0.45 0.45</size></box></geometry></collision>
+      <visual name="back_v"><pose>-0.21 0 0.705 0 0 0</pose><geometry><box><size>0.03 0.45 0.45</size></box></geometry></visual>
+    </link>
+  </model>
+</sdf>

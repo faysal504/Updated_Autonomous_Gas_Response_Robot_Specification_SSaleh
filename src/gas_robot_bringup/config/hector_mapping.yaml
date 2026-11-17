@@ -11,6 +11,8 @@
 #   - laser_min_dist: 0.4 -> 0.15         (keep walls that are close to the robot)
 #   - laser_max_dist: 30.0 -> 12.0        (RPLIDAR C1 range, also in the simulation with lidar:=c1)
 #   - pub_map_scanmatch_transform: false  (no extra "scanmatcher_frame" in the TF tree)
+#   - map_update_distance_thresh: 0.4 -> 0.2 (moved or removed obstacles update sooner, M5.8)
+# Hector itself is patched: cell log-odds clamped to +-3.5 (patches/hector_slam_logodds_clamp.patch).
 # Edit values here, never in src/third_party.
 
 hector_mapping:
@@ -45,7 +47,7 @@ hector_mapping:
     # --- Map update ---
     update_factor_free: 0.4
     update_factor_occupied: 0.9
-    map_update_distance_thresh: 0.4   # [m] add a scan to the map after this much travel ...
+    map_update_distance_thresh: 0.2   # [m] PROJECT (M5.8, was 0.4): add a scan to the map after this much travel ...
     map_update_angle_thresh: 0.06     # [rad] ... or this much turning
 
     # --- Which LiDAR points are used ---

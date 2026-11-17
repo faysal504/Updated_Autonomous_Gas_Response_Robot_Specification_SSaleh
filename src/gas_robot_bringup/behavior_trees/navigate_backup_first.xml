@@ -11,10 +11,12 @@
     - BackUp: 0.20 m at 0.10 m/s (2 s)             (upstream: 0.30 m at 0.05 m/s, 6 s)
     - Wait: 3 s                                    (upstream: 5 s)
   BackUp still checks the costmap behind the robot and aborts with "Collision Ahead".
+    - NavigateRecovery retries: 3                  (upstream: 6). M5.8: a blocked passage was
+      tried for about 64 s before "Goal failed"; fewer rounds report it sooner.
 -->
 <root main_tree_to_execute="MainTree">
   <BehaviorTree ID="MainTree">
-    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
+    <RecoveryNode number_of_retries="3" name="NavigateRecovery">
       <PipelineSequence name="NavigateWithReplanning">
         <RateController hz="1.0">
           <RecoveryNode number_of_retries="1" name="ComputePathToPose">

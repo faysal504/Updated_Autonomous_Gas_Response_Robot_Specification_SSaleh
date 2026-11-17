@@ -1,0 +1,13 @@
+leg,world_x,world_y,result,time_s,chairs
+1,6.0,0.8,SUCCEEDED,82.0,
+2,-4.0,4.0,SUCCEEDED,52.7,"chair1: 0/52 plans through, closest 0.50 m"
+3,6.0,0.8,SUCCEEDED,57.9,"chair1: 0/56 plans through, closest 0.63 m; chair2: 23/56 plans through, closest 0.63 m"
+4,-4.0,4.0,FAILED,89.1,"chair2: 0/57 plans through, closest 0.69 m; chair3: 34/57 plans through, closest 0.62 m"
+5,6.0,0.8,FAILED,17.2,"chair3: 0/3 plans through, closest 0.68 m; chair2: 2/3 plans through, closest 4.90 m"
+6,-4.0,4.0,FAILED,10.6,"chair2: 0/1 plans through, closest 4.90 m"
+
+map_place,x,y,chair,leg_cells,verdict
+chair1,-1.2,1.6,removed,free free free free,OK
+chair2,3.5,0.5,removed,occupied occupied occupied occupied,WRONG
+chair3,-0.8,0.6,removed,free free occupied occupied,WRONG
+chair2,4.8,0.7,present,free free free free,WRONG

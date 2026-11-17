@@ -194,3 +194,15 @@
 - Tests with the full C1 specification and no odometry: M4 7/7, two explorations, big-building
   tour 10/10 (max 7.3 cm), M5.5 blocked way — `test_results/c1_spec/README.md`.
 
+## 2026-11-17 — M5.8: house with moving chairs (in progress)
+
+- `worlds/turtlebot3_house_closed.world` (courtyard opening closed), `models/test_chair`.
+- Tests: `scripts/new_obstacle_return_test.py`, `scripts/dynamic_obstacles_test.py` with
+  `scripts/scenarios/house_chairs.yaml` and `house_room_chairs.yaml`, `scripts/plan_timing.py`.
+- Nav2 (`config/nav2_params.yaml`): Smac Lattice planner; global costmap = whole SLAM map;
+  footprint_padding 0.05; turning 0.5 rad/s; `navigate_backup_first.xml` 3 recovery rounds.
+- Hector: `patches/hector_slam_logodds_clamp.patch` (log-odds ±3.5, applied by
+  `scripts/get_dependencies.sh`); `map_update_distance_thresh` 0.2 m.
+- Decision D-014 (blocked-way criteria). Chairs in one room: 8/8 legs, map 5/5 correct.
+  Open: gap narrower than the robot, blocked-way time, localization guard.
+
