@@ -1,10 +1,27 @@
 # Project Status
 
-_Last updated: 2026-11-12_
+_Last updated: 2026-11-17_
 
 ## Current milestone
 
-**M5.5 — Navigation to a selected goal in an unknown map** (in progress: 3 of 4 criteria have a recorded test)
+**M5.6 — LiDAR-only SLAM with Hector and the RPLIDAR C1 in simulation** (in progress; added by
+the user on 2026-11-17, decisions D-011 and D-012; branch `m5.6-hector-slam-c1-lidar`)
+
+The real TS100 has no wheel encoders and no IMU, so the user switched SLAM to Hector SLAM
+(unofficial Humble port, scan matching only) and asked for the simulated LiDAR to follow the
+RPLIDAR C1 specification.
+
+- [x] Hector builds and runs (`3_slam_hector.launch.py`); no system package installed
+- [x] Simulated LiDAR = C1 (`1_simulation.launch.py lidar:=c1`, default): 10 Hz, 500 samples,
+      noise σ 0.015 m; range 0.07–3.5 m instead of 0.05–12 m (Gazebo limits, D-012)
+- [x] Pose accuracy from the LiDAR alone, criterion < 10 cm / < 5° (as M3), `turtlebot3_world`:
+      passes up to **1.0 rad/s** turn speed (two runs: 4.3 cm / 1.08° and 2.0 cm / 1.70° over
+      35 m); pose lost at 1.25 and 1.5 rad/s. Results: `test_results/hector/README.md`
+- [ ] Nav2 on top of Hector with Gazebo odometry removed from the TF tree (stage B)
+- [ ] Repeat the M4–M5.5 tests with Hector (the `map` frame now starts at the robot's start
+      pose, so world-coordinate goals must be converted)
+
+**M5.5 — Navigation to a selected goal in an unknown map** (paused: 3 of 4 criteria have a recorded test, all with SLAM Toolbox)
 
 Added by the user on 2026-11-12 (not in specification v1.0; decision D-010). The robot knows
 nothing about the place. The user selects one goal, possibly in space the robot has not seen.
@@ -161,7 +178,12 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M5.5: test the open criterion — a goal whose direct way is closed by a wall the robot cannot
+M5.6 stage B: run Nav2 on Hector without Gazebo odometry. Hector must then provide
+`odom → base_footprint` (or `map → base_footprint` with a fixed `map → odom`) and an odometry
+topic for the controller (`pub_odometry`); turning stays at 1.0 rad/s or below. Then repeat
+the M4 scripted test and M5 exploration with Hector.
+
+Earlier plan, still open — M5.5: test the open criterion — a goal whose direct way is closed by a wall the robot cannot
 see from the start, with another way around (e.g. `square_room_static` from a start pose
 where an inner wall hides the route, using `scripts/goal_in_unknown_test.py`). If it passes,
 close M5.5 (status, changelog, PR).

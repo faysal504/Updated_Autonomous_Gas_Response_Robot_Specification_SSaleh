@@ -84,7 +84,19 @@ Criterion (as M3): position error < 10 cm and heading error < 5° for the whole 
 
 ### Turn speed
 
-Results: `test_results/hector/README.md`.
+Tested 2026-11-17 in `turtlebot3_world`, forward 0.26 m/s, 180 s per run:
+
+| LiDAR | Turn speed | Turn between two scans | Result |
+|---|---|---|---|
+| LDS 5 Hz | 0.5 rad/s | 5.7° | ✅ 3.5 cm / 0.65° over 41 m |
+| LDS 5 Hz | 1.0 rad/s | 11.5° | ❌ pose lost after 1.4 m |
+| C1 10 Hz | 0.5 rad/s | 2.9° | ✅ 3.0 cm / 0.70° over 31 m |
+| C1 10 Hz | 1.0 rad/s | 5.7° | ✅ two runs: 4.3 cm / 1.08° and 2.0 cm / 1.70° over 35 m |
+| C1 10 Hz | 1.25 rad/s | 7.2° | ❌ pose lost after 4.2 m |
+| C1 10 Hz | 1.5 rad/s | 8.6° | ❌ pose lost after 7.8 m |
+
+**Highest turn speed that passed with the C1: 1.0 rad/s** (Nav2's current limit). The limit is
+about 6–7° of turn between two scans. Details: `test_results/hector/README.md`.
 
 ## Limitations to explain
 

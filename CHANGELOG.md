@@ -152,3 +152,15 @@
 - `test_results/m5.5/README.md`: goals in unknown space reached in two layouts; unreachable
   goal reported as failed; M4 scripted test (run 12) and exploration still pass.
 - Open: a blocked way discovered en route with another way around (criterion 2).
+
+## 2026-11-17 — M5.6: Hector SLAM and simulated RPLIDAR C1
+
+- Decision D-011 (user): Hector SLAM, unofficial Humble port pinned in `dependencies.repos`
+  (TurtleBot-programming/hector_slam_humble `2ede869`); `scripts/get_dependencies.sh` builds
+  only `hector_mapping` and its three dependencies. New Part 3 alternative
+  `3_slam_hector.launch.py`, `config/hector_mapping.yaml`, guide `docs/3_slam_hector.md`.
+- Decision D-012: `models/turtlebot3_waffle_c1` (Waffle with an RPLIDAR C1-like LiDAR), option
+  `lidar:=c1|lds` in `1_simulation.launch.py` (default `c1`).
+- Added `scripts/wander_drive.py` (self-driving robot for SLAM tests, set turn speed, seed).
+- `test_results/hector/README.md`: LDS runs A/B; C1 turn-speed sweep — passes up to 1.0 rad/s,
+  fails at 1.25 and 1.5 rad/s.

@@ -21,3 +21,37 @@ Forward speed 0.20 m/s, 300 s of simulation time each.
 
 Map of run B: `map_world_runB.png` — hexagon and nine pillars, no doubled walls (the map is
 rotated because Hector's map starts at the robot's heading).
+
+## Series 2 — simulated RPLIDAR C1 (`lidar:=c1`: 10 Hz, 500 samples, 0.07–3.5 m), 2026-11-17
+
+Turn-speed sweep requested by the user: start at 0.5 rad/s and increase to find the highest
+turn speed that keeps the error within the criterion. Forward speed 0.26 m/s (Nav2's
+`desired_linear_vel`), 180 s of simulation time each, fresh Hector start for each run,
+same simulation session (the robot starts each run where the previous one ended).
+Driver: `scripts/wander_drive.py 180 0.26 <turn speed> <seed>`.
+
+| Turn speed | Turn between two scans | Seed | File | Distance | Max position error | Mean position error | Max heading error | Result |
+|---|---|---|---|---|---|---|---|---|
+| 0.5 rad/s | 2.9° | 1 | `slam_error_world_c1_turn0.5_seed1.csv` | 31.4 m | 3.0 cm | 1.5 cm | 0.70° | ✅ |
+| 1.0 rad/s | 5.7° | 1 | `slam_error_world_c1_turn1.0_seed1.csv` | 35.0 m | 4.3 cm | 2.7 cm | 1.08° | ✅ |
+| 1.0 rad/s | 5.7° | 2 | `slam_error_world_c1_turn1.0_seed2.csv` | 34.9 m | 2.0 cm | 1.2 cm | 1.70° | ✅ |
+| 1.25 rad/s | 7.2° | 1 | `slam_error_world_c1_turn1.25_seed1.csv` | 32.9 m | 5.37 m | — | 180° | ❌ pose lost after 4.2 m |
+| 1.5 rad/s | 8.6° | 1 | `slam_error_world_c1_turn1.5_seed1.csv` | 31.3 m | 6.68 m | — | 151° | ❌ pose lost after 7.8 m |
+
+1.82 rad/s (Waffle maximum) was not run: 1.25 and 1.5 had already failed. The 1.5 run was
+stopped after 185 s by the operator (no map saved).
+
+Maps: `map_world_c1_turn0.5.png`, `map_world_c1_turn1.0.png` (seed 1) — hexagon and nine
+pillars, single sharp walls.
+
+**Result:** the highest turn speed that passed is **1.0 rad/s** (two runs, different paths);
+1.25 rad/s failed. The limit lies between 5.7° and 7.2° of turn between two scans. With the
+5 Hz LDS, 1.0 rad/s (11.5° per scan) failed and 0.5 rad/s (5.7° per scan) passed — the same
+limit per scan. Nav2 already limits turning to 1.0 rad/s (`rotate_to_heading_angular_vel`,
+velocity smoother `max_velocity`), which is at the limit found here, without margin between
+1.0 and 1.25 rad/s.
+
+Limits of the evidence: one world (`turtlebot3_world`, features within 3.5 m everywhere);
+three minutes per run; a 3.5 m simulated range instead of 12 m; Gazebo ground-truth `/odom`
+still present (Hector does not use it). The real C1 scans at 8–12 Hz; at 8 Hz, 1.0 rad/s is
+7.2° per scan, which failed here.
