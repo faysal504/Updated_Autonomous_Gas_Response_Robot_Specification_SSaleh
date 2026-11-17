@@ -14,5 +14,9 @@ install(PROGRAMS nodes/hector_odometry.py
   DESTINATION lib/${PROJECT_NAME}
   RENAME hector_odometry
 )
+install(PROGRAMS nodes/scan_body_filter.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME scan_body_filter
+)
 
 ament_package()
