@@ -23,9 +23,12 @@ RPLIDAR C1 specification.
       and `square_room_static`; Hector's error at most 3.8 cm / 1.62°; no recoveries
 - [x] M4 scripted test with Hector and no odometry: 7/7 (2026-11-17, one run;
       `nav_goal_test.py --map-starts-at -2.0 -0.5` converts the world-coordinate goals)
-- [ ] M5.5 tests with Hector (goals in unknown space; blocked way with another way around)
+- [x] M5.5 tests with Hector and no odometry (2026-11-17): goals in unknown space reached in
+      both layouts; closed-bay goal reported as failed; **blocked way discovered en route with
+      another way around: passed twice** — Nav2's plans crossed the hidden wall for 10 s, then
+      went round it (`scripts/plan_crossing_logger.py`)
 
-**M5.5 — Navigation to a selected goal in an unknown map** (paused: 3 of 4 criteria have a recorded test, all with SLAM Toolbox)
+**M5.5 — Navigation to a selected goal in an unknown map** (4 of 4 criteria passed: 1, 3, 4 with SLAM Toolbox; all four repeated with Hector)
 
 Added by the user on 2026-11-12 (not in specification v1.0; decision D-010). The robot knows
 nothing about the place. The user selects one goal, possibly in space the robot has not seen.
@@ -36,9 +39,10 @@ M5.5 acceptance criteria (proposed, D-010):
 
 - [x] A goal in unknown space is reached (two layouts): `square_room_static`, goal cell
       unknown, 26 s; `turtlebot3_world`, goal outside the map, 19 s (2026-11-12, one run each)
-- [ ] When the direct way is blocked by a wall discovered on the way, the robot replans
-      around it and reaches the goal — **not exercised yet**: no test so far had a wall that
-      was unknown at the start *and* another way around it
+- [x] When the direct way is blocked by a wall discovered on the way, the robot replans
+      around it and reaches the goal — passed 2026-11-17 with Hector SLAM and no odometry
+      (two runs, `square_room_static`, start (-1.8, 0.1), goal (1.9, 2.0); plans recorded);
+      see `test_results/hector/README.md` series 5
 - [x] A goal that cannot be reached is reported as failed: goal inside the closed bay,
       `Goal failed` after 38 s, robot stopped 0.31 m from the wall, no contact (one run)
 - [x] M4 scripted test and Part 5 exploration still pass with the changed settings: M4 run
@@ -182,8 +186,9 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M5.6: user review of the results (`test_results/hector/README.md`, RViz demo); decide whether
-M5.6 is complete or the M5.5 tests should be repeated with Hector first; then the pull request.
+M5.5 and M5.6: user review of the results (`test_results/hector/README.md`, RViz demo); if
+accepted, mark both complete and open the pull request (the branch contains the M5.5 commit
+too). After that: M6 — mission mock integration.
 Watch: the turn-speed limit (1.0 rad/s passed, 1.25 failed) has no margin, and the real C1 may
 scan at 8 Hz.
 

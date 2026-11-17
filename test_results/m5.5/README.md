@@ -54,3 +54,10 @@ behaviour correct.
   around** (run 3 had no other way; run 1's wall was already known). This is M5.5
   criterion 2 and is still open.
 - Repeats; goals farther than a few metres.
+
+## Repeated with Hector SLAM and no odometry (2026-11-17)
+
+All four M5.5 cases, including criterion 2 (blocked way found en route, another way around:
+replanning recorded), passed with Hector SLAM and no odometry: `test_results/hector/README.md`
+→ series 5.
+

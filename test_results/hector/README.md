@@ -106,3 +106,44 @@ pose error `pose_error_world_c1_nav_goal_test_no_odom.csv`.
 Hector's error over the 14.6 m: at most 2.7 cm / 1.24°. Distances to the goal are measured
 in Hector's map. One run.
 
+## Series 5 — M5.5 tests on Hector, no odometry, 2026-11-17
+
+Setup as series 4 (Part 1 `odom:=none`, Part 3 `odom:=hector`, Part 4, RViz).
+`scripts/goal_in_unknown_test.py <x> <y> <expect> <csv> --map-starts-at <start>` (new option;
+goals below in world coordinates). Fresh start for every run.
+
+| Run (files `m55_*`) | World, start | Goal | Goal cell before | Result | Time | Straight / driven | Recoveries | Max pose error |
+|---|---|---|---|---|---|---|---|---|
+| `room_unknown` | `square_room_static`, (0, 0) | (-2.0, 0.1), behind inner wall 7 | unknown | ✅ SUCCEEDED, 0.24 m | 19.5 s | 2.00 / 2.67 m | 0 | 4.4 cm / 1.07° |
+| `world_far` | `turtlebot3_world`, (-2.0, -0.5) | (1.8, 0.0), far side | unknown | ✅ SUCCEEDED, 0.24 m | 18.2 s | 3.83 / 3.85 m | 0 | 1.9 cm / 0.61° |
+| `bay_unreachable` | `turtlebot3_world_closed_bay`, (-2.0, -0.5) | (0.0, 2.3), inside the closed bay | unknown | ✅ FAILED as expected (`Goal failed`), stopped 0.30 m from the wall, no contact | 39.5 s | 3.45 / 3.84 m | 15 | 2.9 cm / 0.88° |
+| `blocked_way` | `square_room_static`, (-1.8, 0.1) | (1.9, 2.0), in the top-right pocket | unknown | ✅ SUCCEEDED, 0.22 m | 26.6 s | 4.16 / 4.78 m | 0 | 5.0 cm / 1.21° |
+| `blocked_way_run2` (plans recorded) | same | same | unknown | ✅ SUCCEEDED, 0.22 m | 26.6 s | 4.16 / 4.78 m | 0 | 3.5 cm / 0.98° |
+
+Comparison with SLAM Toolbox and Gazebo odometry (`test_results/m5.5/README.md`): far goal
+18.9 s → 18.2 s; closed bay `Goal failed` after 37.7 s → 39.5 s, same behaviour (controller
+`collision ahead` 105 times, `Controller patience exceeded` 14 times, then recoveries).
+
+A first closed-bay run is not counted: Nav2 stayed at `Configuring controller_server` for six
+minutes (lifecycle service timeout at start-up), so no goal was sent. The run script now
+stops when Nav2 is not active after 90 s.
+
+### Blocked way discovered on the way, with another way around (M5.5 criterion 2)
+
+Layout (`square_room_static`, inner walls from the world files): the robot starts behind inner
+wall 7 (x = -1.2, y -0.41…0.59); the goal is in the pocket closed by wall 4 (x = 1.2, y
+1.4…2.4, from the top wall) and wall 5 (y = 0.4, x 1.4…2.4, from the right wall); the pocket's
+entrance is between the ends of walls 4 and 5. The straight line to the goal crosses wall 4.
+
+- Before the goal was sent, all 41 map cells sampled along wall 4 were **unknown** (wall 7
+  hides it); after the run 16–18 of them were occupied.
+- `scripts/plan_crossing_logger.py` (run 2, `m55_blocked_way_run2_plans.csv`): Nav2's first
+  10 plans (10.2 s) went **through wall 4** (4.70 m); from then on all 16 plans went around it,
+  through the pocket entrance. At the change the robot was at about (-1.0, 1.0), just past
+  the end of wall 7, about 2.2 m from wall 4 — the moment wall 4 came into view.
+- Path driven (trail, world coordinates): round the top of wall 7 → east along y ≈ 0.95 →
+  entrance (1.58, 1.17) → goal.
+
+So the direct way was blocked by a wall unknown at the start; the robot replanned when it saw
+the wall and reached the goal by the other way. ✅ (two runs, same layout)
+

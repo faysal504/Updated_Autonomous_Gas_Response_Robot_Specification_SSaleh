@@ -11,6 +11,9 @@ Usage (development PC; Parts 1, 3 and 4 running, robot not moving, fresh start):
   python3 scripts/goal_in_unknown_test.py <x> <y> <expect> <output.csv>
     <x> <y>     goal on the map [m]
     <expect>    succeed | fail   (fail = the goal is unreachable on purpose)
+  With Hector SLAM add  --map-starts-at <world_x> <world_y>  (the robot's world start pose,
+  heading 0): the goal is given in world coordinates and shifted into Hector's map, which
+  starts at the robot's start pose.
 
 The result row and the pose trail are written like in nav_goal_test.py, with two extra
 columns: what was known about the goal cell before the run, and the distance driven.
@@ -45,9 +48,16 @@ def goal_knowledge(grid, x, y):
 
 
 def main():
-    if len(sys.argv) != 5 or sys.argv[3] not in ('succeed', 'fail'):
-        sys.exit('usage: goal_in_unknown_test.py <x> <y> <succeed|fail> <output.csv>')
+    if (len(sys.argv) not in (5, 8) or sys.argv[3] not in ('succeed', 'fail')
+            or (len(sys.argv) == 8 and sys.argv[5] != '--map-starts-at')):
+        sys.exit('usage: goal_in_unknown_test.py <x> <y> <succeed|fail> <output.csv> '
+                 '[--map-starts-at <world_x> <world_y>]')
     x, y, expect, out_path = float(sys.argv[1]), float(sys.argv[2]), sys.argv[3], sys.argv[4]
+    if len(sys.argv) == 8:
+        ox, oy = float(sys.argv[6]), float(sys.argv[7])
+        print(f'Goal ({x:.2f}, {y:.2f}) in world coordinates -> ({x - ox:.2f}, {y - oy:.2f}) '
+              f'in the map (map starts at world ({ox:.2f}, {oy:.2f}))', flush=True)
+        x, y = x - ox, y - oy
     trail_path = out_path[:-4] + '_trail.csv' if out_path.endswith('.csv') else out_path + '_trail'
 
     rclpy.init()
