@@ -31,7 +31,7 @@ Nodes running inside Gazebo (from the robot model):
 
 | Node | Publishes / subscribes |
 |---|---|
-| `/turtlebot3_laserscan` | publishes `/scan` (LiDAR) |
+| `/turtlebot3_laserscan` | publishes `/scan_raw` with `lidar:=c1` (filtered into `/scan` by `scan_body_filter`), `/scan` with `lidar:=lds` |
 | `/turtlebot3_imu` | publishes `/imu` |
 | `/turtlebot3_diff_drive` | subscribes `/cmd_vel`, publishes `/odom` and TF `odom → base_footprint` |
 | `/turtlebot3_joint_state` | publishes `/joint_states` (wheel angles) |
@@ -45,7 +45,8 @@ Nodes running inside Gazebo (from the robot model):
 | `x_pose:=<m>` | `-2.0` | Robot start X |
 | `y_pose:=<m>` | `-0.5` | Robot start Y |
 | `gui:=false` | `true` | Run without the Gazebo 3D window. The simulation still runs; watch it in RViz. Lighter on the PC (use it if the laptop overheats or shuts down) |
-| `lidar:=lds` | `c1` | LiDAR of the simulated robot. `c1` = the project's RPLIDAR C1 (10 Hz, 500 samples), model in `models/turtlebot3_waffle_c1/` of this package. `lds` = the original TurtleBot3 LDS (5 Hz, 360 samples), used for all M2–M5.5 test results |
+| `lidar:=lds` | `c1` | LiDAR of the simulated robot. `c1` = the project's RPLIDAR C1 (10 Hz, 500 samples, 0.05–12 m), model in `models/turtlebot3_waffle_c1/` of this package. `lds` = the original TurtleBot3 LDS (5 Hz, 360 samples, 0.12–3.5 m), used for the M2–M5.5 test results |
+| `lidar_max_range:=<m>` | (12) | `lidar:=c1` only: another maximum range, e.g. `3.5` to repeat results recorded with 3.5 m |
 | `odom:=none` | `gazebo` | `none` = like the real TS100 (no encoders, no IMU): Gazebo publishes no TF `odom → base_footprint`, and the true pose only on `/odom_ground_truth` (for error measurements). Use with `3_slam_hector.launch.py odom:=hector` |
 
 Examples:
@@ -59,6 +60,9 @@ ros2 launch gas_robot_bringup 1_simulation.launch.py world:=turtlebot3_house
 
 # The arena with a closed-off bay (M5 test of an unreachable area)
 ros2 launch gas_robot_bringup 1_simulation.launch.py world:=turtlebot3_world_closed_bay
+
+# A big building: 24 m x 16 m, ring corridor about 64 m round (M5.7)
+ros2 launch gas_robot_bringup 1_simulation.launch.py world:=big_building x_pose:=-10.0 y_pose:=0.0
 
 # No 3D window (lighter)
 ros2 launch gas_robot_bringup 1_simulation.launch.py gui:=false
@@ -88,22 +92,24 @@ LiDAR (decision D-012). Never edit files under `/opt`.
 
 | Item | Value |
 |---|---|
-| LiDAR, `lidar:=c1` (default) | RPLIDAR C1 specification: 500 samples over 360° (0.72°), 10 Hz, noise σ 0.015 m, frame `base_scan`. Range 0.07–3.5 m (real C1: 0.05–12 m; see below) |
+| LiDAR, `lidar:=c1` (default) | RPLIDAR C1 specification: 500 samples over 360° (0.72°), 10 Hz, range 0.05–12 m, noise σ 0.015 m, resolution 15 mm, frame `base_scan`; raw `/scan_raw`, filtered `/scan` (see below) |
 | LiDAR, `lidar:=lds` | TurtleBot3 LDS: 360 samples over 360°, 5 Hz, range 0.12–3.5 m, noise σ 0.01 m |
 | IMU | 200 Hz, frame `imu_link` |
 | Camera | 1920×1080, 30 Hz, horizontal FOV 59°, frame `camera_rgb_frame` |
 | Drive | Differential drive, wheel separation 0.287 m, wheel diameter 0.066 m, max wheel acceleration 1.0, odometry at 30 Hz |
 | Speed limit | Not enforced by the simulator; the teleop node limits it (see [teleop.md](teleop.md)) |
 
-Why the simulated C1 range is 0.07–3.5 m and not 0.05–12 m (checked 2026-11-17 with the robot
-standing still at the start pose of `turtlebot3_world`):
+The simulated C1 follows the full specification (decision D-013): range 0.05–12 m (the model's
+LiDAR housing has the C1's 55.6 mm diameter so the rays do not hit it), 10 Hz, 500 samples.
+Gazebo cannot simulate the shorter range on black surfaces (6 m).
 
-- 0.05 m: the rays start inside the LiDAR's own collision cylinder; about half of them hit it
-  (readings 0.04–0.09 m). 0.07 m starts every ray outside it.
-- 12 m (and 6 m): Gazebo's ray sensor returned false readings of about 0.13 m on up to 40 % of
-  the rays of a scan. With 3.5 m: none in 81 scans. The GPU ray sensor returns no data in the
-  VM. So the simulation sees less far than the real LiDAR (fewer features for SLAM: the
-  conservative side).
+**Body filter.** With a 6 or 12 m range Gazebo's ray sensor returns false readings of
+0.07–0.24 m in front of the robot in the small worlds (`turtlebot3_world`, `square_room_static`;
+not in `big_building`; cause not found, robot tilt ruled out). So the C1 model publishes the raw
+scan on `/scan_raw`, and the node `scan_body_filter` (started by this launch file) removes every
+reading within 0.25 m — the robot's own body — and publishes `/scan`, which everything else
+uses. Checked 2026-11-17: 5 000–6 000 false readings in `/scan_raw`, none in `/scan`. The real
+robot needs the same filter (chassis, SO-101 arm).
 
 ## Checks
 

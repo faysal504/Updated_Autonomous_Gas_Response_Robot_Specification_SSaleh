@@ -18,11 +18,14 @@ Options (all optional):
   gui:=false                   no Gazebo 3D window (simulation still runs; lighter on the PC)
   lidar:=c1                    LiDAR of the simulated robot (default c1):
                                  c1  = RPLIDAR C1 specification, the project's real LiDAR:
-                                       10 Hz, 500 samples (0.72 deg), range 0.07-3.5 m
-                                       (real C1: 0.05-12 m; the reasons are in the model file)
+                                       10 Hz, 500 samples (0.72 deg), range 0.05-12 m; raw
+                                       scan on /scan_raw, /scan from scan_body_filter (drops
+                                       readings within 0.25 m: robot body)
                                        (models/turtlebot3_waffle_c1 in this package)
                                  lds = original TurtleBot3 LDS: 5 Hz, 360 samples, 0.12-3.5 m
                                        (used for the M2-M5.5 test results)
+  lidar_max_range:=3.5         lidar:=c1 only: maximum range [m] instead of 12 (the C1 value),
+                               e.g. to repeat results recorded with 3.5 m
   odom:=gazebo                 who knows how the robot moved (default gazebo):
                                  gazebo = Gazebo publishes /odom and TF odom -> base_footprint
                                           (perfect: the true pose)
@@ -93,6 +96,21 @@ def spawn_robot(context):
     else:
         raise RuntimeError(f"lidar:={lidar} is not known. Use lidar:=c1 or lidar:=lds.")
 
+    lidar_range = LaunchConfiguration('lidar_max_range').perform(context)
+    if lidar_range:
+        if lidar != 'c1':
+            raise RuntimeError('lidar_max_range:= only works with lidar:=c1')
+        with open(model) as f:
+            sdf = f.read()
+        old = '<max>12.0</max>'
+        if sdf.count(old) != 1:
+            raise RuntimeError(f'lidar_max_range: "{old}" not found once in {model}')
+        sdf = sdf.replace(old, f'<max>{float(lidar_range):.1f}</max>')
+        tmp = tempfile.NamedTemporaryFile('w', suffix='_range.sdf', delete=False)
+        tmp.write(sdf)
+        tmp.close()
+        model = tmp.name
+
     odom = LaunchConfiguration('odom').perform(context)
     if odom == 'none':
         # Same model, but the diff-drive plugin publishes no TF and sends the true pose on
@@ -115,7 +133,18 @@ def spawn_robot(context):
     elif odom != 'gazebo':
         raise RuntimeError(f"odom:={odom} is not known. Use odom:=gazebo or odom:=none.")
 
-    return [Node(
+    actions = []
+    if lidar == 'c1':
+        # The C1 model publishes /scan_raw; this node removes readings within 0.25 m (robot
+        # body; false 0.13 m readings of Gazebo with a 12 m range) and publishes /scan.
+        actions.append(Node(
+            package='gas_robot_bringup',
+            executable='scan_body_filter',
+            name='scan_body_filter',
+            parameters=[{'use_sim_time': True}],
+            output='screen'))
+
+    return actions + [Node(
         package='gazebo_ros',
         executable='spawn_entity.py',
         arguments=[
@@ -154,6 +183,9 @@ def generate_launch_description():
             'odom', default_value='gazebo',
             description='gazebo: perfect odometry from Gazebo; none: no odometry (true pose '
                         'only on /odom_ground_truth)'),
+        DeclareLaunchArgument(
+            'lidar_max_range', default_value='',
+            description='lidar:=c1 only: LiDAR max range [m] instead of 12 (C1)'),
         DeclareLaunchArgument(
             'lidar', default_value='c1',
             description='Simulated LiDAR: c1 (RPLIDAR C1 specification) or lds (TurtleBot3 LDS)'),

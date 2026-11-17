@@ -181,3 +181,16 @@
 - Accepted by the user. `PROJECT_STATUS.md`: M5.5 and M5.6 moved to completed milestones; the
   current milestone is M6 (mission mock integration).
 
+## 2026-11-17 — M5.7: big building and the full RPLIDAR C1 specification
+
+- New world `worlds/big_building.world` (24 m × 16 m, ring corridor). New tools:
+  `scripts/waypoint_tour.py`, `scripts/slam_compare_monitor.py`, `scripts/map_quality.py`.
+- Experiment `3_slam_combined.launch.py` (Hector odometry + SLAM Toolbox): worse than Hector
+  alone in the big building; not used. Decision D-013: Hector alone, `map_size` 1024.
+- Simulated C1 now 0.05–12 m (model housing radius = C1 size); `1_simulation.launch.py`
+  option `lidar_max_range`; the C1 model publishes `/scan_raw` and the new node
+  `nodes/scan_body_filter.py` (0.25 m) publishes `/scan`. Exploration
+  `goal_preemption_lidar_range_m` back to 12.0.
+- Tests with the full C1 specification and no odometry: M4 7/7, two explorations, big-building
+  tour 10/10 (max 7.3 cm), M5.5 blocked way — `test_results/c1_spec/README.md`.
+

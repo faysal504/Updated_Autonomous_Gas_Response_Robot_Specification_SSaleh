@@ -4,7 +4,21 @@ _Last updated: 2026-11-17_
 
 ## Current milestone
 
-**M6 — Mission mock integration** (not started)
+**M5.7 — Big building and the full RPLIDAR C1 specification** (added by the user on 2026-11-17,
+decision D-013; branch `m5.7-big-building-hybrid-slam`; all tests passed, waiting for the
+user's review)
+
+- [x] Big-building test world `big_building` (24 m × 16 m, ring corridor about 64 m)
+- [x] Hector alone vs Hector + SLAM Toolbox on the same tour: the combined way was worse (3.06 m
+      error, 35.5 % of scanned floor left unknown, 3/10 legs failed with 3.5 m range) → Hector
+      alone kept (`map_size` 1024, 51.2 m) — `test_results/big_building/README.md`
+- [x] Simulated LiDAR = full C1 specification (0.05–12 m) with `scan_body_filter` (0.25 m)
+      against Gazebo's false short readings in small worlds
+- [x] All tests repeated with it, no odometry: M4 7/7; exploration of two layouts complete and
+      back to start; big-building tour 10/10 (max 7.3 cm, map 100 % complete, walls within
+      0.10 m); M5.5 blocked way passed — `test_results/c1_spec/README.md`
+
+**M6 — Mission mock integration** (next, not started)
 
 Next per specification v1.0. Simulation uses Hector SLAM with no odometry (Part 1
 `odom:=none`, Part 3 `3_slam_hector.launch.py odom:=hector`) and the simulated RPLIDAR C1.
@@ -195,8 +209,9 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-User merges the M5.5 + M5.6 pull request. Then M6 — mission mock integration: define its
-acceptance criteria first (master prompt rule 11).
+User reviews M5.7 (`test_results/c1_spec/README.md`); then pull request for branch
+`m5.7-big-building-hybrid-slam`. Then M6 — mission mock integration: define its acceptance
+criteria first (master prompt rule 11).
 
 Watch: the Hector turn-speed limit (1.0 rad/s passed, 1.25 failed) has no margin, and the real
 C1 may scan at 8 Hz; Nav2 start-up hung once (`Configuring controller_server`).

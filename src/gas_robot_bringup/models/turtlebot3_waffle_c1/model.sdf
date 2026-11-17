@@ -113,11 +113,13 @@
         <mass>0.114</mass>
       </inertial>
 
+      <!-- PROJECT: housing radius 0.0278 m = RPLIDAR C1 diameter 55.6 mm (LDS: 0.0508). With
+           the LDS radius the rays (starting 0.05 m from the sensor origin) hit the housing. -->
       <collision name="lidar_sensor_collision">
         <pose>-0.052 0 0.111 0 0 0</pose>
         <geometry>
           <cylinder>
-            <radius>0.0508</radius>
+            <radius>0.0278</radius>
             <length>0.055</length>
           </cylinder>
         </geometry>
@@ -141,13 +143,12 @@
            (Slamtec datasheet / spec page): 10 Hz typical scan rate, 5 kHz sample rate
            = 500 samples per turn (0.72 deg), range 0.05-12 m (white, 70 % reflectivity),
            ranging resolution 15 mm, accuracy +-30 mm (taken as 2 sigma: stddev 0.015 m).
-           Maximum range 3.5 m (as the LDS) instead of 12 m: with 12 m and with 6 m this
-           Gazebo/ODE ray sensor returned false readings of about 0.13 m on up to 40 % of the
-           rays of a scan (none with 3.5 m); the GPU ray sensor returns no data in the VM.
-           So the simulation sees less far than the real C1 - the conservative side for SLAM.
-           Minimum range 0.07 m instead of 0.05 m: the rays start at the sensor origin, which
-           lies inside the LiDAR's own collision cylinder (radius 0.0508 m, centre 0.012 m
-           ahead); with 0.05 m about half of the rays hit that cylinder at 0.04-0.063 m.
+           Range 0.05-12 m as specified (decision D-013). Gazebo cannot model reflectivity, so
+           the 6 m limit on black surfaces is not simulated. In small worlds (turtlebot3_world,
+           square_room_static) this ODE ray sensor returns false readings of 0.08-0.2 m in front
+           of the robot when the range is 6 or 12 m (big_building is clean; cause not found).
+           The scan is therefore published on /scan_raw and nodes/scan_body_filter.py removes
+           every reading within 0.25 m (the robot body) before /scan.
            Mounting pose, frame and topic are unchanged. Original values in comments. -->
       <sensor name="hls_lfcd_lds" type="ray">
         <always_on>true</always_on>
@@ -164,8 +165,8 @@
             </horizontal>
           </scan>
           <range>
-            <min>0.070000</min>                   <!-- C1: 0.05, see above; LDS: 0.12 -->
-            <max>3.5</max>                       <!-- C1: 12 (white) / 6 (black), see above; LDS: 3.5 -->
+            <min>0.050000</min>                   <!-- LDS: 0.12 -->
+            <max>12.0</max>                      <!-- white; black: 6 m (not simulated); LDS: 3.5 -->
             <resolution>0.015000</resolution>
           </range>
           <noise>
@@ -177,7 +178,8 @@
         <plugin name="turtlebot3_laserscan" filename="libgazebo_ros_ray_sensor.so">
           <ros>
             <!-- <namespace>/tb3</namespace> -->
-            <remapping>~/out:=scan</remapping>
+            <!-- PROJECT: raw scan; nodes/scan_body_filter.py publishes /scan from it -->
+            <remapping>~/out:=scan_raw</remapping>
           </ros>
           <output_type>sensor_msgs/LaserScan</output_type>
           <frame_name>base_scan</frame_name>

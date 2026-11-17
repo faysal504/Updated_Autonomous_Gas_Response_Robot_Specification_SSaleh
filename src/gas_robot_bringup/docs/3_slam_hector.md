@@ -121,8 +121,14 @@ about 6–7° of turn between two scans. Details: `test_results/hector/README.md
 - No loop closure: drift that builds up is not corrected later (SLAM Toolbox can do this).
 - The scan rate limits the turn speed (see above). The real RPLIDAR C1 scans at about 10 Hz,
   like the simulated one with `lidar:=c1`.
-- The simulated C1 sees only 3.5 m (Gazebo limitation, see [1_simulation.md](1_simulation.md));
-  the real one sees up to 12 m (6 m on black surfaces).
+- Since D-013 the simulated C1 sees 12 m like the real one (6 m on black surfaces is not
+  simulated), and readings within 0.25 m are removed (`scan_body_filter`, see
+  [1_simulation.md](1_simulation.md)). The turn-speed results above were recorded with 3.5 m.
+- Big buildings: the map is 51.2 m × 51.2 m (`map_size` 1024), up to 25.6 m from the start.
+  Tested in `big_building` (24 m × 16 m, 63 m tour): max error 7.3 cm, complete map
+  (`test_results/big_building/`, `test_results/c1_spec/`). Hector has no loop closure; an
+  experiment with SLAM Toolbox on top of Hector (`3_slam_combined.launch.py`) was worse and is
+  not used (D-013).
 
 ## Troubleshooting
 

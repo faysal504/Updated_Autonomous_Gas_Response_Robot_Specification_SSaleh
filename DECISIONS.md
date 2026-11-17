@@ -222,6 +222,35 @@ specification v1.0 PDF, **this log takes precedence**.
 
 ---
 
+## D-013 — Hector alone; full RPLIDAR C1 range in simulation with a robot-body scan filter
+
+- **Date:** 2026-11-17
+- **Status:** Decided by user
+- **Context:** the user asked what happens in a big building. Test world `big_building`
+  (24 m × 16 m, ring corridor about 64 m round). Two ways were compared on the same tour with no
+  odometry: Hector alone, and Hector as odometry under SLAM Toolbox (loop closure, growing
+  map; `3_slam_combined.launch.py`). With the 3.5 m simulated range the combined way was worse:
+  3.06 m / 9.3° error after 70 m against 1.66 m for Hector; 3 of 10 tour legs failed; SLAM
+  Toolbox left 35.5 % of the scanned floor unknown (it ignores rays without a return, `Karto.h`)
+  against 19.2 % for Hector. With the C1's 12 m range Hector alone did the tour 10/10 twice,
+  max error 6.7 cm, map 100 % free floor, walls within 0.10 m everywhere (mean 1.2 cm).
+- **Decision (user):** Hector alone, `map_size` 1024 (51.2 m × 51.2 m, up to 25.6 m from the
+  start). The simulated LiDAR adopts the full C1 specification: range 0.05–12 m (the C1 model
+  housing radius is 0.0278 m, the C1's 55.6 mm, so the rays do not hit it), 10 Hz, 500 samples,
+  0.72°, noise σ 0.015 m, resolution 15 mm. The combined launch file stays as a documented
+  experiment, not used.
+- **Gazebo problem and fix (user chose option 1):** with 6 or 12 m range the ray sensor returns
+  false readings of 0.07–0.24 m in front of the robot in the small worlds (`turtlebot3_world`,
+  `square_room_static`; not in `big_building`; robot tilt ruled out as cause, cause not found).
+  The C1 model publishes `/scan_raw`; the new node `scan_body_filter` removes readings within
+  0.25 m and publishes `/scan` (0 false readings left in both small worlds). The real robot needs
+  the same filter for its chassis and the SO-101 arm.
+- **Not simulated:** 6 m range on black surfaces; scan rate 8 or 12 Hz (at 8 Hz, 1.0 rad/s is
+  7.2° per scan, which failed with the 5 Hz/10 Hz tests — to check). Hardware facts for the
+  real robot: TTL UART at 460 800 bps, IP54, 40 000 lux, 110 g, −10 to +40 °C.
+
+---
+
 ## Open items
 
 | ID | Item | Check at | Notes |
