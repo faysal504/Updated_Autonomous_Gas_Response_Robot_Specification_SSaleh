@@ -170,4 +170,5 @@
   `scripts/hector_error_monitor.py`. Exploration with Nav2 and no odometry: complete, returned
   to start, max error 2.8 cm / 0.92°.- Two more explorations without odometry (`turtlebot3_world` from (0.5, 1.6),
   `square_room_static`): both complete and returned to start; max error 3.8 cm / 1.62°.
-  `hector_error_monitor.py` now stops cleanly on Ctrl+C.
+  `hector_error_monitor.py` now stops cleanly on Ctrl+C.- `scripts/nav_goal_test.py --map-starts-at <x> <y>` shifts the world-coordinate goals into
+  Hector's map. M4 scripted test with Hector and no odometry: 7/7.

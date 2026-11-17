@@ -82,3 +82,27 @@ a goal (seen in M5 as well).
 **Result of series 3:** 3 of 3 explorations complete and returned to start (0.22–0.25 m,
 goal tolerance 0.25 m), two layouts, two start poses in `turtlebot3_world`; Hector's error at
 most 3.8 cm / 1.62°, no recoveries — with no odometry of any kind.
+
+## Series 4 — M4 scripted navigation test on Hector, no odometry, 2026-11-17
+
+Same setup as series 3 (Part 1 `odom:=none`, Part 3 `odom:=hector`, Part 4, RViz), no
+exploration. `scripts/nav_goal_test.py <csv> --map-starts-at -2.0 -0.5` (new option: the M4
+goals are world coordinates; Hector's map starts at the robot's start pose, so they are
+shifted by (+2.0, +0.5)). Files: `nav_goal_test_world_hector_no_odom.csv` (+ `_trail.csv`),
+pose error `pose_error_world_c1_nav_goal_test_no_odom.csv`.
+
+| Goal | Expect | Result | Time | Distance to goal |
+|---|---|---|---|---|
+| between_pillars_SE | succeed | ✅ SUCCEEDED | 10.9 s | 0.24 m |
+| east_side | succeed | ✅ SUCCEEDED | 8.0 s | 0.22 m |
+| north_side | succeed | ✅ SUCCEEDED | 15.3 s | 0.24 m |
+| west_side | succeed | ✅ SUCCEEDED | 14.8 s | 0.24 m |
+| south_side | succeed | ✅ SUCCEEDED | 17.1 s | 0.24 m |
+| inside_centre_pillar | fail | ✅ FAILED (15 recoveries) | 16.7 s | 1.97 m |
+| return_to_start | succeed | ✅ SUCCEEDED | 14.5 s | 0.24 m |
+
+**7/7.** Reachable goals 66.1 s in total (M4 run 12 with SLAM Toolbox and Gazebo odometry:
+81.1 s); the goal inside the pillar was reported as failed after 16.7 s (run 12: 16.0 s).
+Hector's error over the 14.6 m: at most 2.7 cm / 1.24°. Distances to the goal are measured
+in Hector's map. One run.
+

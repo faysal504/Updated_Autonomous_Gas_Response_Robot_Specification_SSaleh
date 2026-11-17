@@ -21,8 +21,9 @@ RPLIDAR C1 specification.
       `odom:=none`, Part 3 `odom:=hector` (new node `hector_odometry`); exploration 3 of 3
       complete and returned to start (0.22–0.25 m): `turtlebot3_world` from two start poses
       and `square_room_static`; Hector's error at most 3.8 cm / 1.62°; no recoveries
-- [ ] Repeat the M4–M5.5 tests with Hector (the `map` frame now starts at the robot's start
-      pose, so world-coordinate goals must be converted)
+- [x] M4 scripted test with Hector and no odometry: 7/7 (2026-11-17, one run;
+      `nav_goal_test.py --map-starts-at -2.0 -0.5` converts the world-coordinate goals)
+- [ ] M5.5 tests with Hector (goals in unknown space; blocked way with another way around)
 
 **M5.5 — Navigation to a selected goal in an unknown map** (paused: 3 of 4 criteria have a recorded test, all with SLAM Toolbox)
 
@@ -181,9 +182,10 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M5.6: repeat the M4 scripted test with `odom:=none` + Hector `odom:=hector` (goals must be
-converted from world coordinates to Hector's map, which starts at the robot's start pose);
-then decide with the user whether M5.6 is complete and open the pull request.
+M5.6: user review of the results (`test_results/hector/README.md`, RViz demo); decide whether
+M5.6 is complete or the M5.5 tests should be repeated with Hector first; then the pull request.
+Watch: the turn-speed limit (1.0 rad/s passed, 1.25 failed) has no margin, and the real C1 may
+scan at 8 Hz.
 
 Earlier plan, still open — M5.5: test the open criterion — a goal whose direct way is closed by a wall the robot cannot
 see from the start, with another way around (e.g. `square_room_static` from a start pose
