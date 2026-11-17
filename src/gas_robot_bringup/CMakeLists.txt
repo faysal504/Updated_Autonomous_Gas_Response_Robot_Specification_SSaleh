@@ -9,4 +9,10 @@ install(DIRECTORY launch rviz config behavior_trees worlds models
   DESTINATION share/${PROJECT_NAME}
 )
 
+# Small Python nodes of this project (run with: ros2 run gas_robot_bringup <name>)
+install(PROGRAMS nodes/hector_odometry.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME hector_odometry
+)
+
 ament_package()

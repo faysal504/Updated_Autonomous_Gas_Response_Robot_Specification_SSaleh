@@ -164,3 +164,8 @@
 - Added `scripts/wander_drive.py` (self-driving robot for SLAM tests, set turn speed, seed).
 - `test_results/hector/README.md`: LDS runs A/B; C1 turn-speed sweep — passes up to 1.0 rad/s,
   fails at 1.25 and 1.5 rad/s.
+- Stage B: `1_simulation.launch.py odom:=none` (no odometry TF from Gazebo, true pose on
+  `/odom_ground_truth`); `3_slam_hector.launch.py odom:=hector` with the new node
+  `nodes/hector_odometry.py` (TF `odom → base_footprint` and `/odom` from Hector);
+  `scripts/hector_error_monitor.py`. Exploration with Nav2 and no odometry: complete, returned
+  to start, max error 2.8 cm / 0.92°.

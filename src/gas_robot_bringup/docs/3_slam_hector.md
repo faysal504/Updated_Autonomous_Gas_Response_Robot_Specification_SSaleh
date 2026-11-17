@@ -30,6 +30,24 @@ cd ~/gas_response_robot && scripts/get_dependencies.sh && colcon build --symlink
 it finds the turn by matching the new scan to the map. If the robot turns too far between two
 scans, the match fails and the map breaks up. See "Turn speed" below.
 
+## Without any odometry (like the real TS100)
+
+```bash
+ros2 launch gas_robot_bringup 1_simulation.launch.py odom:=none        # no odom TF from Gazebo
+ros2 launch gas_robot_bringup 3_slam_hector.launch.py odom:=hector     # Hector provides it
+ros2 launch gas_robot_bringup 2_rviz.launch.py layout:=navigation
+ros2 launch gas_robot_bringup 4_navigation.launch.py                   # Nav2 unchanged
+ros2 launch gas_robot_bringup 5_exploration.launch.py                  # optional
+```
+
+With `odom:=hector` the launch file adds a fixed identity `map → odom` and the node
+`hector_odometry` (`nodes/hector_odometry.py`), which turns Hector's pose (`/slam_out_pose`,
+one per scan) into TF `odom → base_footprint` (re-sent at 30 Hz, moved forward by the last
+velocity for at most 0.2 s) and `/odom` with the velocity estimated from the last two poses.
+The true pose for error measurements is on `/odom_ground_truth`
+(`scripts/hector_error_monitor.py`). Tested 2026-11-17: exploration of `turtlebot3_world`
+complete in 39 s and back to start, max error 2.8 cm / 0.92° (`test_results/hector/README.md`).
+
 ## What it starts
 
 | Node | Reads | Publishes |

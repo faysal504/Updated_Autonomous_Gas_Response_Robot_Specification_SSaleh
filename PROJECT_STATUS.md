@@ -17,7 +17,10 @@ RPLIDAR C1 specification.
 - [x] Pose accuracy from the LiDAR alone, criterion < 10 cm / < 5° (as M3), `turtlebot3_world`:
       passes up to **1.0 rad/s** turn speed (two runs: 4.3 cm / 1.08° and 2.0 cm / 1.70° over
       35 m); pose lost at 1.25 and 1.5 rad/s. Results: `test_results/hector/README.md`
-- [ ] Nav2 on top of Hector with Gazebo odometry removed from the TF tree (stage B)
+- [x] Nav2 on top of Hector with no odometry at all (stage B, 2026-11-17): Part 1
+      `odom:=none`, Part 3 `odom:=hector` (new node `hector_odometry`); exploration of
+      `turtlebot3_world` complete in 39 s, returned to start (0.25 m), max error 2.8 cm / 0.92°,
+      no recoveries (one run)
 - [ ] Repeat the M4–M5.5 tests with Hector (the `map` frame now starts at the robot's start
       pose, so world-coordinate goals must be converted)
 
@@ -178,10 +181,10 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M5.6 stage B: run Nav2 on Hector without Gazebo odometry. Hector must then provide
-`odom → base_footprint` (or `map → base_footprint` with a fixed `map → odom`) and an odometry
-topic for the controller (`pub_odometry`); turning stays at 1.0 rad/s or below. Then repeat
-the M4 scripted test and M5 exploration with Hector.
+M5.6: repeat the M4 scripted test (goals converted from world coordinates to Hector's map,
+which starts at the robot's start pose) and more exploration runs (other start poses,
+`square_room_static`) with `odom:=none` + Hector `odom:=hector`; then decide whether M5.6 is
+complete and open the pull request.
 
 Earlier plan, still open — M5.5: test the open criterion — a goal whose direct way is closed by a wall the robot cannot
 see from the start, with another way around (e.g. `square_room_static` from a start pose

@@ -55,3 +55,21 @@ Limits of the evidence: one world (`turtlebot3_world`, features within 3.5 m eve
 three minutes per run; a 3.5 m simulated range instead of 12 m; Gazebo ground-truth `/odom`
 still present (Hector does not use it). The real C1 scans at 8–12 Hz; at 8 Hz, 1.0 rad/s is
 7.2° per scan, which failed here.
+
+## Series 3 — Nav2 + exploration on Hector, no odometry at all (stage B), 2026-11-17
+
+Setup: Part 1 `gui:=false odom:=none` (Gazebo publishes no `odom → base_footprint`; the true
+pose only on `/odom_ground_truth`), Part 3 `3_slam_hector.launch.py odom:=hector` (fixed
+`map → odom`; `hector_odometry` publishes `odom → base_footprint` and `/odom` from Hector's
+pose), Part 4 Nav2 (unchanged settings, turning limited to 1.0 rad/s), Part 5 exploration,
+RViz. Error: `scripts/hector_error_monitor.py` (Hector pose vs true pose, both relative to
+their start). Start (-2.0, -0.5) in `turtlebot3_world`.
+
+| File | Exploration | Return to start | Distance | Max position error | Max heading error | Recoveries | Result |
+|---|---|---|---|---|---|---|---|
+| `pose_error_world_c1_explore_no_odom.csv` | `No more frontiers found` after 39 s, 11 frontier goals | `Returned to start pose` 13 s later; true end pose 0.25 m from the true start | 9.85 m | 2.8 cm | 0.92° | 0 | ✅ |
+
+Map: `map_world_c1_explore_no_odom.png` — complete hexagon, nine pillars, single walls.
+Nav2 logged `Failed to get result for follow_path in node halt!` when the explorer replaced
+a goal (seen in M5 as well). One run only.
+

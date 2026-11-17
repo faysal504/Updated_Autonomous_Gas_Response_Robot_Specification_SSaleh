@@ -46,6 +46,7 @@ Nodes running inside Gazebo (from the robot model):
 | `y_pose:=<m>` | `-0.5` | Robot start Y |
 | `gui:=false` | `true` | Run without the Gazebo 3D window. The simulation still runs; watch it in RViz. Lighter on the PC (use it if the laptop overheats or shuts down) |
 | `lidar:=lds` | `c1` | LiDAR of the simulated robot. `c1` = the project's RPLIDAR C1 (10 Hz, 500 samples), model in `models/turtlebot3_waffle_c1/` of this package. `lds` = the original TurtleBot3 LDS (5 Hz, 360 samples), used for all M2–M5.5 test results |
+| `odom:=none` | `gazebo` | `none` = like the real TS100 (no encoders, no IMU): Gazebo publishes no TF `odom → base_footprint`, and the true pose only on `/odom_ground_truth` (for error measurements). Use with `3_slam_hector.launch.py odom:=hector` |
 
 Examples:
 
