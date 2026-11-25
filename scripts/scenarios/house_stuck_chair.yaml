@@ -1,0 +1,15 @@
+# One chair at the place where the robot got wedged (M5.8): the corridor exit of the large room
+# in worlds/turtlebot3_house_closed.world. The chair at (-0.8, 0.6) leaves about 0.48 m beside
+# it (wall end at (-0.05, 0.85) and the low wall at y = -0.17): narrower than the robot plus
+# its 0.05 m safety margin on each side is wide (0.41 m) - a "practically blocked" way.
+world: turtlebot3_house_closed
+start: [-4.0, 4.0]
+legs:
+  - to: [6.0, 0.8]          # 1: learn the way, no chair
+  - to: start               # 2: chair appears; robot meets it from the corridor side
+    before:
+      - {spawn: chair1, at: [-0.8, 0.6]}
+  - to: [6.0, 0.8]          # 3: chair still there; robot meets it from the room side
+  - to: start               # 4: chair removed; the way is open again
+    before:
+      - {delete: chair1}
