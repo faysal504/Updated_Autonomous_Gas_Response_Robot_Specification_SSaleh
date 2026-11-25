@@ -288,6 +288,52 @@ specification v1.0 PDF, **this log takes precedence**.
 
 ---
 
+## D-015 — The project's own robot from SolidWorks in the simulation (M5.9)
+
+- **Date:** 2026-11-26
+- **Status:** Decided by the user step by step; model done, Nav2/Hector tests still to do
+- **Context:** the user designed the robot in SolidWorks (`final assembly.STEP`, 497 parts:
+  TS100 tracks, deck with Raspberry Pi 5, ESP32, L298N, boost converter, 12 V battery,
+  RPLIDAR C1 on a holder at the front, SO-101 arm) and asked to use it in the simulation instead
+  of the TurtleBot3 Waffle. This changes specification v1.0 ("use TurtleBot3 Waffle; do not
+  build a custom TS100 simulation initially").
+- **Choices (user):** the robot is **one rigid body**; the SO-101 arm is only a shape in the pose
+  of the CAD file (reaching forward and to the right), no movement. The robot moves about **two
+  track frames** `left_track_link` / `right_track_link` (centre of each belt) like a
+  differential-drive robot about its wheels.
+- **Conversion:** the STEP file stays outside the repository (`~/robot cad/`, 80 MB).
+  `scripts/cad/step_to_stl.py` (OpenCASCADE binding `cadquery-ocp`, installed with pip into
+  `~/.venvs/cad/lib`, not a system package) meshes it, drops parts under 6 mm, moves it to the
+  robot frame and simplifies it to 44 k triangles (2.2 MB): `models/gas_robot/meshes/gas_robot.stl`.
+- **Measured from the CAD file (base_link on the floor between the tracks, midway along them):**
+  tracks 288 mm long, 25 mm wide, 83 mm high, 241 mm apart; overall x −0.169..+0.365,
+  y −0.193..+0.136, z 0..0.38 m; furthest point 0.40 m from the centre (Waffle: 0.25 m).
+  LiDAR centre (0.226, 0.001), scan plane 0.116 m (26 mm above the C1 base, **estimated** from
+  the housing shape; to check on the real C1). Mass 3.0 kg is an **estimate** (to weigh).
+- **Model:** `models/gas_robot/model.sdf` (Gazebo) and `urdf/gas_robot.urdf` (TF, RViz); Part 1
+  `robot:=gas_robot` (default stays `waffle` until Nav2 is tuned for the new shape). Collisions
+  are boxes and cylinders around the real shape. Drive: one hidden wheel per track on the track
+  frame (radius 0.0415 m), plus two frictionless balls 2 mm above the floor (with all four on the
+  floor the left wheel lifted and the robot drove forward instead of turning).
+- **LiDAR body mask (user chose option 1 after a comparison plot):** the arm base stands right
+  behind the C1 at scan height and hides about 40°; `scan_body_filter` gets the parameter
+  `blocked_sector_deg`, `[150, 210]` for `gas_robot`. The moving arm is always above the scan
+  plane (user), so a wider sector (130–300°, option 2) would only remove real walls.
+- **False short readings (D-013) with the new robot:** in `turtlebot3_world` the ODE ray sensor
+  returns 0.05–0.12 m on the robot's right side (215–308°, 7–130 readings per scan). Not caused by
+  the arm collision boxes (removed: unchanged) nor by the LiDAR link (sensor moved onto
+  `base_link`: unchanged); almost gone with a 3.5 m range; almost none in an empty world. The GPU
+  LiDAR (`gpu_ray`) returned −inf for all rays in VMware, also with a window cut in the housing
+  mesh (option kept, off, in `step_to_stl.py`). **User chose option 3:** keep 12 m everywhere and
+  let the 0.25 m filter remove them, accepting less real view on the right in small worlds.
+  Option 2 (3.5 m in small worlds) stays the fallback if Hector's accuracy suffers there.
+- **Tests so far (Gazebo, empty world):** forward 0.2 m/s 5 s → 0.975 m, heading −0.1°; turning
+  in place 0.5 rad/s 4 s → ±110° (115° commanded) with ≤ 8 mm drift; max tilt 0.39°. In
+  `turtlebot3_world` the robot backed into a pillar (tilt 26°): its rear and the arm stick out
+  further than the Waffle's — Nav2 needs the new footprint.
+
+---
+
 ## Open items
 
 | ID | Item | Check at | Notes |

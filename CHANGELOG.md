@@ -206,3 +206,17 @@
 - Decision D-014 (blocked-way criteria). Chairs in one room: 8/8 legs, map 5/5 correct.
   Open: gap narrower than the robot, blocked-way time, localization guard.
 
+## 2026-11-26 — M5.9: the project's own robot from SolidWorks (in progress)
+
+- `models/gas_robot/` (SDF, mesh) and `urdf/gas_robot.urdf`: one rigid body, RPLIDAR C1 at the
+  front, SO-101 arm fixed; frames `base_footprint`, `base_link`, `base_scan`,
+  `left_track_link`, `right_track_link`; drive on the two track frames (0.241 m apart).
+- Part 1: option `robot:=gas_robot` (own `robot_state_publisher`, `GAZEBO_MODEL_PATH`); the
+  `odom:=none` patch now finds any diff-drive plugin.
+- `scan_body_filter`: new parameter `blocked_sector_deg` (`[150, 210]` for `gas_robot`).
+- `scripts/cad/step_to_stl.py`: STEP assembly → light STL in the robot frame.
+- RViz `simulation.rviz`, `slam.rviz`: `/scan` subscribed as Best Effort (was Reliable, so RViz
+  showed no filtered scan).
+- Decision D-015. M5.8 work in progress stays on its branch (`wedge_escape.py`, stuck-chair
+  scenario).
+

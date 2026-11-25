@@ -1,11 +1,34 @@
 # Project Status
 
-_Last updated: 2026-11-17_
+_Last updated: 2026-11-26_
 
 ## Current milestone
 
+**M5.9 — The project's own robot from SolidWorks in the simulation** (added by the user on
+2026-11-26, decision D-015; branch `m5.9-custom-robot-model`; in progress)
+
+The robot is one rigid body (SO-101 arm fixed in the CAD pose) and moves about its two track
+frames. Part 1 `robot:=gas_robot`.
+
+- [x] Stage A — CAD: `final assembly.STEP` (kept outside the repo, `~/robot cad/`) converted by
+      `scripts/cad/step_to_stl.py` to `models/gas_robot/meshes/gas_robot.stl` (44 k triangles)
+- [x] Stage B — model: `models/gas_robot/model.sdf`, `urdf/gas_robot.urdf`; TF tree connected,
+      `base_scan` at the C1 centre, frames `left_track_link` / `right_track_link`
+- [x] Stage C (part) — Gazebo: spawns, scan 10 Hz, drives straight and turns in place on the
+      track frames (empty world, tilt ≤ 0.39°); arm-base sector 150–210° removed from `/scan`
+- [ ] Stage C — Hector with the new robot, `odom:=none` (pose error < 10 cm / < 5°)
+- [ ] Stage D — Nav2 for the new shape: footprint (x −0.169..+0.365, y −0.193..+0.136),
+      safety margins, `scan_body_filter` range (0.25 m hides obstacles up to 0.48 m in front of
+      the centre), speeds; then `robot:=gas_robot` as default
+- [ ] Stage E — repeat the tests: M4 7/7, exploration of two layouts, M5.5, big building
+- [ ] Real robot: weigh it (3.0 kg estimated); check the C1 scan-plane height (0.116 m estimated)
+
+Known: Gazebo's false short readings (D-013) appear on the right side in small worlds; kept
+with the 12 m range by the user's choice (D-015, option 3).
+
 **M5.8 — House with moving chairs; blocked-way behaviour** (added by the user on 2026-11-17,
-decision D-014; branch `m5.8-house-dynamic-obstacles`; in progress)
+decision D-014; branch `m5.8-house-dynamic-obstacles`; paused for M5.9 on 2026-11-26 with
+`nodes/wedge_escape.py` and `scripts/scenarios/house_stuck_chair.yaml` committed, not tested)
 
 Blocked-way acceptance criteria (agreed with the user): never touch; detect a blocked way
 quickly; take another way if there is one; otherwise stop, report and wait; stop when the
@@ -230,9 +253,10 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-User reviews M5.7 (`test_results/c1_spec/README.md`); then pull request for branch
-`m5.7-big-building-hybrid-slam`. Then M6 — mission mock integration: define its acceptance
-criteria first (master prompt rule 11).
+M5.9 stage C: run Hector (`3_slam_hector.launch.py odom:=hector`) with `robot:=gas_robot
+odom:=none` and measure the pose error; then stage D (Nav2 footprint for the new shape).
+After M5.9: finish M5.8 on the new robot (blocked-way criteria 2, 4, 5), then M6 — mission
+mock integration: define its acceptance criteria first (master prompt rule 11).
 
 Watch: the Hector turn-speed limit (1.0 rad/s passed, 1.25 failed) has no margin, and the real
 C1 may scan at 8 Hz; Nav2 start-up hung once (`Configuring controller_server`).

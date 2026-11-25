@@ -1,7 +1,7 @@
-"""Part 1 - Simulation: Gazebo Classic world with a TurtleBot3 Waffle.
+"""Part 1 - Simulation: Gazebo Classic world with the robot.
 
 Starts:
-  - gzserver                 physics and sensors (LiDAR, IMU, camera, diff-drive)
+  - gzserver                 physics and sensors (LiDAR, diff-drive; Waffle: also IMU, camera)
   - gzclient                 Gazebo 3D window
   - robot_state_publisher    publishes the robot's TF tree from its URDF
   - spawn_entity.py          places the robot in the world
@@ -10,6 +10,12 @@ Run:
   ros2 launch gas_robot_bringup 1_simulation.launch.py
 
 Options (all optional):
+  robot:=waffle                which robot (default waffle):
+                                 waffle    = TurtleBot3 Waffle (used for the M2-M5.8 results)
+                                 gas_robot = the project's own robot from SolidWorks
+                                             (models/gas_robot, urdf/gas_robot.urdf; M5.9):
+                                             one body, LiDAR C1 at the front, arm fixed;
+                                             always with the C1 LiDAR
   world:=<name or path>        map layout (default: turtlebot3_world). A name without "/" is
                                looked up in this package's worlds/ folder and then in
                                turtlebot3_gazebo, e.g. world:=turtlebot3_world_closed_bay or
@@ -40,9 +46,9 @@ import tempfile
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction,
-                            SetEnvironmentVariable)
-from launch.conditions import IfCondition
+from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument,
+                            IncludeLaunchDescription, OpaqueFunction, SetEnvironmentVariable)
+from launch.conditions import IfCondition, LaunchConfigurationEquals
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -85,9 +91,17 @@ def start_gzserver(context):
 
 
 def spawn_robot(context):
-    """Place the Waffle in the world with the LiDAR chosen by the 'lidar' option."""
+    """Place the robot in the world (Waffle: with the LiDAR chosen by the 'lidar' option)."""
+    robot = LaunchConfiguration('robot').perform(context)
     lidar = LaunchConfiguration('lidar').perform(context)
-    if lidar == 'c1':
+    if robot == 'gas_robot':
+        if lidar != 'c1':
+            raise RuntimeError('robot:=gas_robot always has the C1 LiDAR; remove lidar:=' + lidar)
+        model = os.path.join(get_package_share_directory('gas_robot_bringup'),
+                             'models', 'gas_robot', 'model.sdf')
+    elif robot != 'waffle':
+        raise RuntimeError(f"robot:={robot} is not known. Use robot:=waffle or robot:=gas_robot.")
+    elif lidar == 'c1':
         model = os.path.join(get_package_share_directory('gas_robot_bringup'),
                              'models', 'turtlebot3_' + ROBOT_MODEL + '_c1', 'model.sdf')
     elif lidar == 'lds':
@@ -118,7 +132,7 @@ def spawn_robot(context):
         with open(model) as f:
             sdf = f.read()
         tf_on = '<publish_odom_tf>true</publish_odom_tf>'
-        plugin = '<plugin name="turtlebot3_diff_drive" filename="libgazebo_ros_diff_drive.so">'
+        plugin = 'filename="libgazebo_ros_diff_drive.so">'
         if sdf.count(tf_on) != 1 or sdf.count(plugin) != 1:
             raise RuntimeError(f'odom:=none: diff-drive plugin not recognised in {model}')
         sdf = sdf.replace(tf_on, '<publish_odom_tf>false</publish_odom_tf>')
@@ -141,14 +155,16 @@ def spawn_robot(context):
             package='gas_robot_bringup',
             executable='scan_body_filter',
             name='scan_body_filter',
-            parameters=[{'use_sim_time': True}],
+            parameters=[{'use_sim_time': True},
+                        # gas_robot: the SO-101 arm base right behind the LiDAR (D-015)
+                        {'blocked_sector_deg': [150.0, 210.0]} if robot == 'gas_robot' else {}],
             output='screen'))
 
     return actions + [Node(
         package='gazebo_ros',
         executable='spawn_entity.py',
         arguments=[
-            '-entity', ROBOT_MODEL,
+            '-entity', robot,
             '-file', model,
             '-x', LaunchConfiguration('x_pose').perform(context),
             '-y', LaunchConfiguration('y_pose').perform(context),
@@ -161,9 +177,19 @@ def spawn_robot(context):
 def generate_launch_description():
     tb3_gazebo_dir = get_package_share_directory('turtlebot3_gazebo')
     gazebo_ros_dir = get_package_share_directory('gazebo_ros')
+    bringup_dir = get_package_share_directory('gas_robot_bringup')
+    with open(os.path.join(bringup_dir, 'urdf', 'gas_robot.urdf')) as f:
+        gas_robot_urdf = f.read()
 
     return LaunchDescription([
         SetEnvironmentVariable('TURTLEBOT3_MODEL', ROBOT_MODEL),
+        # lets Gazebo find model://gas_robot/meshes/... of models/gas_robot
+        AppendEnvironmentVariable('GAZEBO_MODEL_PATH', os.path.join(bringup_dir, 'models')),
+
+        DeclareLaunchArgument(
+            'robot', default_value='waffle',
+            description='waffle (TurtleBot3 Waffle) or gas_robot (the project robot from '
+                        'SolidWorks, models/gas_robot)'),
 
         DeclareLaunchArgument(
             'world',
@@ -200,7 +226,15 @@ def generate_launch_description():
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
                 os.path.join(tb3_gazebo_dir, 'launch', 'robot_state_publisher.launch.py')),
-            launch_arguments={'use_sim_time': 'true'}.items()),
+            launch_arguments={'use_sim_time': 'true'}.items(),
+            condition=LaunchConfigurationEquals('robot', 'waffle')),
+        Node(
+            package='robot_state_publisher',
+            executable='robot_state_publisher',
+            name='robot_state_publisher',
+            parameters=[{'use_sim_time': True, 'robot_description': gas_robot_urdf}],
+            output='screen',
+            condition=LaunchConfigurationEquals('robot', 'gas_robot')),
 
         OpaqueFunction(function=spawn_robot),
     ])
