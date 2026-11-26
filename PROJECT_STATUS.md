@@ -16,15 +16,25 @@ frames. Part 1 `robot:=gas_robot`.
       `base_scan` at the C1 centre, frames `left_track_link` / `right_track_link`
 - [x] Stage C (part) — Gazebo: spawns, scan 10 Hz, drives straight and turns in place on the
       track frames (empty world, tilt ≤ 0.39°); arm-base sector 150–210° removed from `/scan`
-- [ ] Stage C — Hector with the new robot, `odom:=none` (pose error < 10 cm / < 5°)
-- [ ] Stage D — Nav2 for the new shape: footprint (x −0.169..+0.365, y −0.193..+0.136),
-      safety margins, `scan_body_filter` range (0.25 m hides obstacles up to 0.48 m in front of
-      the centre), speeds; then `robot:=gas_robot` as default
-- [ ] Stage E — repeat the tests: M4 7/7, exploration of two layouts, M5.5, big building
+- [x] Stage C — Hector with the new robot, `odom:=none`: 6.0 cm / 1.1° and 5.9 cm / 1.1° over
+      22 m (`wander_drive.py ... gas_robot`, shape-aware; the Waffle logic touched obstacles)
+- [x] Stage D — Nav2: `config/gas_robot.yaml` (7-point outline, LiDAR position);
+      `4_navigation.launch.py robot:=gas_robot` (footprint, inflation 0.50 m);
+      `scan_body_filter` removes readings inside the outline + 0.03 m instead of a 0.25 m circle
+- [x] Stage E — M4 7/7; exploration 3/3 (two layouts, two starts; back at start 0.04–0.27 m);
+      M5.5 3/4 (pocket goal failed twice); house chairs in one room 8/8, map 5/5
+- [ ] Stage E — big building (M5.7 tour)
+- [ ] M5.5 pocket goal: position reached but no room to turn to the goal heading — question to
+      the user: accept "position reached" as success (wider yaw tolerance for gas_robot)?
+- [ ] Hector 15.8 cm in `house_chairs` (corridor exit): find the cause (D-015 option 3?)
+- [ ] `robot:=gas_robot` as default; Part 4/5 guides
 - [ ] Real robot: weigh it (3.0 kg estimated); check the C1 scan-plane height (0.116 m estimated)
 
+Results: `test_results/gas_robot/README.md`.
+
 Known: Gazebo's false short readings (D-013) appear on the right side in small worlds; kept
-with the 12 m range by the user's choice (D-015, option 3).
+with the 12 m range by the user's choice (D-015, option 3). The chairs-between-rooms scenario
+fails like with the Waffle (3/6: tight chair after 83 s, then wedged) — M5.8 criteria 2, 4, 5.
 
 **M5.8 — House with moving chairs; blocked-way behaviour** (added by the user on 2026-11-17,
 decision D-014; branch `m5.8-house-dynamic-obstacles`; paused for M5.9 on 2026-11-26 with
@@ -253,10 +263,12 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-M5.9 stage C: run Hector (`3_slam_hector.launch.py odom:=hector`) with `robot:=gas_robot
-odom:=none` and measure the pose error; then stage D (Nav2 footprint for the new shape).
-After M5.9: finish M5.8 on the new robot (blocked-way criteria 2, 4, 5), then M6 — mission
-mock integration: define its acceptance criteria first (master prompt rule 11).
+Ask the user the open M5.9 question (pocket goal: accept "position reached"?). Then the big
+building test with `robot:=gas_robot`, make it the default, update the Part 4/5 guides, pull
+request for `m5.9-custom-robot-model`. After M5.9: finish M5.8 on the new robot (blocked-way
+criteria 2, 4, 5; `wedge_escape.py` on branch `m5.8-house-dynamic-obstacles`, not tested), then
+M6 — mission mock integration: define its acceptance criteria first (master prompt rule 11).
+Manual commands for the chair tests: `test_results/gas_robot/README.md`, "How to repeat".
 
 Watch: the Hector turn-speed limit (1.0 rad/s passed, 1.25 failed) has no margin, and the real
 C1 may scan at 8 Hz; Nav2 start-up hung once (`Configuring controller_server`).

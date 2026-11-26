@@ -69,6 +69,7 @@ python3 scripts/goal_in_unknown_test.py <x> <y> succeed test_results/m5.5/<name>
 | Argument | Default | Meaning |
 |---|---|---|
 | `params_file:=<path>` | `config/nav2_params.yaml` | Use another Nav2 parameter file |
+| `robot:=gas_robot` | `waffle` | The project robot (M5.9, D-015): its outline from `config/gas_robot.yaml` in both costmaps and `inflation_radius` 0.50 m. Use together with Part 1 `robot:=gas_robot` |
 | `bt_xml:=<path>` | `behavior_trees/navigate_backup_first.xml` | Behaviour tree for navigate-to-pose. Ours backs up first when the robot is stuck (clear costmaps → back up → spin → wait) |
 
 ## What can be edited (`config/nav2_params.yaml`)

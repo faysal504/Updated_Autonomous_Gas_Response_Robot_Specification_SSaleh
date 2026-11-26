@@ -155,9 +155,10 @@ def spawn_robot(context):
             package='gas_robot_bringup',
             executable='scan_body_filter',
             name='scan_body_filter',
-            parameters=[{'use_sim_time': True},
-                        # gas_robot: the SO-101 arm base right behind the LiDAR (D-015)
-                        {'blocked_sector_deg': [150.0, 210.0]} if robot == 'gas_robot' else {}],
+            parameters=[{'use_sim_time': True}] + (
+                # gas_robot: remove readings inside its outline and the arm-base sector (D-015)
+                [os.path.join(get_package_share_directory('gas_robot_bringup'),
+                              'config', 'gas_robot.yaml')] if robot == 'gas_robot' else []),
             output='screen'))
 
     return actions + [Node(

@@ -220,3 +220,13 @@
 - Decision D-015. M5.8 work in progress stays on its branch (`wedge_escape.py`, stuck-chair
   scenario).
 
+## 2026-11-26 — M5.9: Nav2 and tests with the project robot
+
+- `config/gas_robot.yaml`: the robot outline and LiDAR position (one place for the shape).
+- `scan_body_filter`: `footprint`, `lidar_xy`, `footprint_margin` (remove readings inside the
+  outline); used for `gas_robot` instead of the 0.25 m circle.
+- Part 4: `robot:=gas_robot` (footprint and inflation 0.50 m in both costmaps).
+- `scripts/wander_drive.py`: optional 5th argument `gas_robot` (room checked around the outline).
+- Tests (`test_results/gas_robot/`): Hector alone 2/2; M4 7/7; exploration 3/3; M5.5 3/4;
+  house chairs in one room 8/8 (map 5/5); chairs between rooms 3/6 (as with the Waffle).
+

@@ -331,6 +331,14 @@ specification v1.0 PDF, **this log takes precedence**.
   in place 0.5 rad/s 4 s → ±110° (115° commanded) with ≤ 8 mm drift; max tilt 0.39°. In
   `turtlebot3_world` the robot backed into a pillar (tilt 26°): its rear and the arm stick out
   further than the Waffle's — Nav2 needs the new footprint.
+- **Shape for the filter and Nav2 (2026-11-26, same day):** one outline in
+  `config/gas_robot.yaml` (7 points, convex, covers the CAD shape with ≥ 3 mm, furthest point
+  0.409 m). `scan_body_filter` for `gas_robot` removes readings inside the outline + 0.03 m
+  (min_range 0.05) instead of a 0.25 m circle: with the LiDAR at the front the circle hid
+  obstacles up to 0.22 m in front of the robot; measured, only 1 false reading in about 1200
+  scans lay outside the outline (1 cm). `4_navigation.launch.py robot:=gas_robot` writes the
+  outline into both costmaps and sets `inflation_radius` 0.50 m (≥ padded circumscribed radius
+  0.46 m); other Nav2 values unchanged. Results: `test_results/gas_robot/README.md`.
 
 ---
 
