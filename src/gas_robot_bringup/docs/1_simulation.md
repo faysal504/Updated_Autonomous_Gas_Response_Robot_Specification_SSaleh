@@ -42,7 +42,7 @@ Nodes running inside Gazebo (from the robot model):
 | Argument | Default | Meaning |
 |---|---|---|
 | `world:=<name or path>` | `turtlebot3_world` | Map layout. A name is looked up in this package's `worlds/` folder, then in `turtlebot3_gazebo` (e.g. `turtlebot3_world_closed_bay`, `turtlebot3_house`); a full path also works. A wrong name stops the launch with `World '...' not found` |
-| `robot:=gas_robot` | `waffle` | Which robot. `gas_robot` = the project's own robot from SolidWorks (`models/gas_robot/`, `urdf/gas_robot.urdf`; M5.9, D-015): one body, RPLIDAR C1 at the front (always `lidar:=c1`), SO-101 arm fixed, moves about its two track frames `left_track_link` / `right_track_link`. `scan_body_filter` also removes the 150–210° sector (arm base behind the LiDAR). Nav2 is not yet tuned for its shape |
+| `robot:=gas_robot` | `waffle` | Which robot. `gas_robot` = the project's own robot from SolidWorks (`models/gas_robot/`, `urdf/gas_robot.urdf`; M5.9, D-015): one body, RPLIDAR C1 at the front (always `lidar:=c1`), SO-101 arm fixed, moves about its two track frames `left_track_link` / `right_track_link`. `scan_body_filter` also removes the 150–210° sector (arm base behind the LiDAR). Arm camera (M5.9 N, D-016): `/camera/image_raw` 640 × 480, where the arm's zero pose would hold it (x 0.28, z 0.39 m); Gazebo draws the robot without the moving arm links. Nav2 shape: Part 4 `robot:=gas_robot` |
 | `x_pose:=<m>` | `-2.0` | Robot start X |
 | `y_pose:=<m>` | `-0.5` | Robot start Y |
 | `gui:=false` | `true` | Run without the Gazebo 3D window. The simulation still runs; watch it in RViz. Lighter on the PC (use it if the laptop overheats or shuts down) |

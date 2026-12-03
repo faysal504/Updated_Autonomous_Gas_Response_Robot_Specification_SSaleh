@@ -1,0 +1,12 @@
+# M5.9 N (D-016): the target in another room (the east room, north wall), about 10 m of driving
+# from the start through the south corridor and a door; nothing of it is mapped at the start.
+# The wall is free only for x 2.58 .. 4.27 (bookshelves from 4.27 to 6.09; a first try at
+# x 4.5 put the code behind a bookshelf: the robot rightly reported TARGET_NOT_FOUND).
+world: turtlebot3_house_closed
+start: [-4.0, 4.0]
+target: [3.4, 5.19]
+expect: succeed
+true_target: qr_gas_button
+plates:
+  - {name: qr_gas_button, at: [3.4, 5.19], yaw_deg: -90}
+  - {name: qr_fire_extinguisher, at: [-0.125, 3.0], yaw_deg: 180}

@@ -1,0 +1,72 @@
+[INFO] [launch]: All log files can be found below /home/faysal/.ros/log/2026-12-04-00-33-14-526798-faysal-virtual-machine-19460
+[INFO] [launch]: Default logging verbosity is set to INFO
+[6_qr_button] target in the map frame: (3.875, -1.000)
+[INFO] [qr_detector-1]: process started with pid [19462]
+[INFO] [button_approach-2]: process started with pid [19464]
+[qr_detector-1] [INFO] [1796337195.538197351] [qr_detector]: OpenCV 4.7.0 (/home/faysal/.venvs/qr/lib/cv2), decoder wechat; target text "gas emergency button", code size 0.15 m
+[button_approach-2] [INFO] [1796337195.580380896] [button_approach]: [WAITING] for TF map -> base_footprint, camera mounting, scan, Nav2
+[qr_detector-1] [INFO] [1796337196.024405338] [qr_detector]: 0 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796337196.089095068] [button_approach]: [APPROACH] Nav2 goal (2.91, -0.75) heading -14 deg; wall side: towards robot (wall not mapped yet)
+[button_approach-2] [INFO] [1796337199.162180453] [button_approach]: approach pose changed by 0.28 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796337199.187363333] [button_approach]: [APPROACH] Nav2 goal (2.88, -1.03) heading 2 deg; wall side: map
+[qr_detector-1] [INFO] [1796337206.058639658] [qr_detector]: 55 images in 10 s, target read in 13
+[button_approach-2] [INFO] [1796337209.919479977] [button_approach]: [APPROACH] approach pose reached
+[button_approach-2] [INFO] [1796337211.804591826] [button_approach]: align step 1: {'step': 1, 'distance_error_m': 0.6208, 'lateral_error_m': -0.0362, 'yaw_error_deg': 12.72, 'camera_to_code_m': 0.9208, 'images': 7, 'normal': 'LiDAR wall line (85 points, rms 13 mm)'}
+[button_approach-2] [INFO] [1796337211.805735211] [button_approach]: [ALIGN] step 1: pre-final pose; errors +62.1 cm along, -3.6 cm across, +12.7 deg {'step': 1, 'distance_error_m': 0.6208, 'lateral_error_m': -0.0362, 'yaw_error_deg': 12.72, 'camera_to_code_m': 0.9208, 'images': 7, 'normal': 'LiDAR wall line (85 points, rms 13 mm)'}
+[qr_detector-1] [INFO] [1796337216.114863437] [qr_detector]: 66 images in 10 s, target read in 66
+[button_approach-2] [INFO] [1796337223.349649538] [button_approach]: align step 2: {'step': 2, 'distance_error_m': 0.254, 'lateral_error_m': 0.003, 'yaw_error_deg': -0.2, 'camera_to_code_m': 0.554, 'images': 8, 'normal': 'LiDAR wall line (119 points, rms 12 mm)'}
+[button_approach-2] [INFO] [1796337223.350528903] [button_approach]: [ALIGN] step 2: final pose; errors +25.4 cm along, +0.3 cm across, -0.2 deg {'step': 2, 'distance_error_m': 0.254, 'lateral_error_m': 0.003, 'yaw_error_deg': -0.2, 'camera_to_code_m': 0.554, 'images': 8, 'normal': 'LiDAR wall line (119 points, rms 12 mm)'}
+[qr_detector-1] [INFO] [1796337226.427008826] [qr_detector]: 81 images in 10 s, target read in 80
+[button_approach-2] [INFO] [1796337230.969237490] [button_approach]: align step 3: {'step': 3, 'distance_error_m': 0.0003, 'lateral_error_m': 0.0018, 'yaw_error_deg': -0.72, 'camera_to_code_m': 0.3003, 'images': 5, 'normal': 'LiDAR wall line (163 points, rms 12 mm)'}
+[button_approach-2] [INFO] [1796337230.969814821] [button_approach]: [SUCCEEDED] robot square in front of the code {'time_s': 34.0, 'step': 3, 'distance_error_m': 0.0003, 'lateral_error_m': 0.0018, 'yaw_error_deg': -0.72, 'camera_to_code_m': 0.3003, 'images': 5, 'normal': 'LiDAR wall line (163 points, rms 12 mm)'}
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [button_approach-2]: sending signal 'SIGINT' to process[button_approach-2]
+[INFO] [qr_detector-1]: sending signal 'SIGINT' to process[qr_detector-1]
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 668, in <module>
+[button_approach-2]     main()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 660, in main
+[button_approach-2]     node.stop()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 201, in stop
+[button_approach-2]     self.pub_cmd.publish(Twist())
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 70, in publish
+[button_approach-2]     self.__publisher.publish(msg)
+[button_approach-2] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+[button_approach-2] Error in sys.excepthook:
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/usr/lib/python3/dist-packages/apport_python_hook.py", line 55, in apport_excepthook
+[button_approach-2]     import apt_pkg
+[button_approach-2]   File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+[button_approach-2]   File "<frozen importlib._bootstrap>", line 1002, in _find_and_load_unlocked
+[button_approach-2]   File "<frozen importlib._bootstrap>", line 945, in _find_spec
+[button_approach-2]   File "<frozen importlib._bootstrap_external>", line 1439, in find_spec
+[button_approach-2]   File "<frozen importlib._bootstrap_external>", line 1411, in _get_spec
+[button_approach-2]   File "<frozen importlib._bootstrap_external>", line 1544, in find_spec
+[button_approach-2]   File "<frozen importlib._bootstrap_external>", line 147, in _path_stat
+[button_approach-2] KeyboardInterrupt
+[button_approach-2] 
+[button_approach-2] Original exception was:
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 668, in <module>
+[button_approach-2]     main()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 660, in main
+[button_approach-2]     node.stop()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 201, in stop
+[button_approach-2]     self.pub_cmd.publish(Twist())
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 70, in publish
+[button_approach-2]     self.__publisher.publish(msg)
+[button_approach-2] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+[qr_detector-1] Traceback (most recent call last):
+[qr_detector-1]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector", line 301, in <module>
+[qr_detector-1]     main()
+[qr_detector-1]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector", line 295, in main
+[qr_detector-1]     node.destroy_node()
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1685, in destroy_node
+[qr_detector-1]     self.destroy_publisher(self._publishers[0])
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1565, in destroy_publisher
+[qr_detector-1]     publisher.destroy()
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 99, in destroy
+[qr_detector-1]     self.__publisher.destroy_when_not_in_use()
+[qr_detector-1] KeyboardInterrupt
+[ERROR] [qr_detector-1]: process has died [pid 19462, exit code -2, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector --ros-args -r __node:=qr_detector --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml'].
+[ERROR] [button_approach-2]: process has died [pid 19464, exit code 1, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach --ros-args -r __node:=button_approach --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml --params-file /tmp/launch_params_8n5oru5b'].

@@ -1,11 +1,44 @@
 # Project Status
 
-_Last updated: 2026-11-26_
+_Last updated: 2026-12-04_
 
 ## Current milestone
 
+**M5.9 N — Arm camera and the button as a QR code: drive to it and stand square in front of it**
+(added by the user on 2026-12-03, decision D-016; branch `m5.9n-qr-button`, from
+`m5.9-custom-robot-model`; built and tested autonomously at the user's request, **waiting for
+the user's review**)
+
+The user gives the button's position; the robot drives there with Nav2, finds the QR code
+"gas emergency button" with the camera (other codes are decoys) and aligns: square to the wall,
+code on its centre line, camera 0.30 m from the code. Part 6 `6_qr_button.launch.py`, guide
+`src/gas_robot_bringup/docs/6_qr_button.md`, results `test_results/qr_button/README.md`.
+
+- [x] Camera in the simulation where the SO-101 zero pose would hold it (x 0.28, z 0.39 m,
+      estimated from the CAD file), looking straight ahead; 640 × 480, about 8 Hz in the VM
+- [x] QR plates (target + four decoy texts), house world `house_qr` with four plates
+- [x] Reading and measuring the code (`qr_detector`): read up to 2.0 m (and at 3.0 m), position
+      error ≤ 1.4 cm up to 1.25 m; wall direction from the LiDAR (the code alone: 5–10° head-on)
+- [x] Mission node (`button_approach`): approach with Nav2, search, alignment without Nav2
+- [x] Mission tests, every scenario passed at least once with the final code (see results):
+      decoys in the same room, chairs on the way, given position 0.45 m wrong, no target
+      (TARGET_NOT_FOUND), another wall direction, another room (12.8 m of driving)
+- [ ] Review with the user: the ASSUMED values (camera pose, webcam, plate size and height,
+      final distance 0.30 m, tolerances) and the acceptance criteria below
+
+Proposed acceptance criteria (to agree in the review; rule 11):
+
+1. Camera images at ≥ 5 Hz; the target code read at 0.3–2.0 m facing the camera and at ±30°;
+   position error ≤ 3 cm up to 1.25 m — **met** (`detection.csv`)
+2. With decoys in view the robot never aligns on a decoy — **met**
+3. Every SUCCEEDED run: true camera-to-code distance 0.30 ± 0.03 m, sideways ≤ 3 cm, heading
+   ≤ 3°, no contact (tilt ≤ 2°) — **met** in all SUCCEEDED runs
+4. No target code near the given position → TARGET_NOT_FOUND, robot stopped — **met**
+5. Given position wrong by ~0.5 m → still SUCCEEDED — **met**
+
 **M5.9 — The project's own robot from SolidWorks in the simulation** (added by the user on
-2026-11-26, decision D-015; branch `m5.9-custom-robot-model`; in progress)
+2026-11-26, decision D-015; branch `m5.9-custom-robot-model`; open items below stay open;
+M5.9 N continues on top of it)
 
 The robot is one rigid body (SO-101 arm fixed in the CAD pose) and moves about its two track
 frames. Part 1 `robot:=gas_robot`.
@@ -263,7 +296,12 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-Ask the user the open M5.9 question (pocket goal: accept "position reached"?). Then the big
+M5.9 N review with the user (`test_results/qr_button/README.md`, section "For the review"):
+agree on the assumed values and the acceptance criteria, then a pull request for
+`m5.9n-qr-button`. Note: this branch also holds the M5.9 commits (not merged yet).
+
+Then the M5.9 open items: ask the user the open M5.9 question (pocket goal: accept "position
+reached"?). Then the big
 building test with `robot:=gas_robot`, make it the default, update the Part 4/5 guides, pull
 request for `m5.9-custom-robot-model`. After M5.9: finish M5.8 on the new robot (blocked-way
 criteria 2, 4, 5; `wedge_escape.py` on branch `m5.8-house-dynamic-obstacles`, not tested), then
@@ -271,7 +309,9 @@ M6 — mission mock integration: define its acceptance criteria first (master pr
 Manual commands for the chair tests: `test_results/gas_robot/README.md`, "How to repeat".
 
 Watch: the Hector turn-speed limit (1.0 rad/s passed, 1.25 failed) has no margin, and the real
-C1 may scan at 8 Hz; Nav2 start-up hung once (`Configuring controller_server`).
+C1 may scan at 8 Hz; Nav2 start-up hung once (`Configuring controller_server`) and twice in
+about 20 M5.9 N starts (2026-12-04: lifecycle manager silent; the test start script now checks
+for `Managed nodes are active` and restarts).
 
 Carried forward from M5: small pockets can stay unexplored (frontiers under 5 cells are
 ignored) — relevant when the camera must find the button; the explorer re-sends goals about

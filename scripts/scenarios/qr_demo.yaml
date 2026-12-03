@@ -1,0 +1,13 @@
+# M5.9 N (D-016): the jury demo exactly as in src/gas_robot_bringup/docs/6_qr_button.md:
+# Part 1 world:=house_qr (the four plates are part of the world file, nothing is spawned).
+# Same plates as qr_room_decoys.yaml.
+world: house_qr
+start: [-4.0, 4.0]
+target: [-0.125, 3.0]
+expect: succeed
+true_target: qr_gas_button
+plates:
+  - {name: qr_gas_button, at: [-0.125, 3.00], yaw_deg: 180}
+  - {name: qr_fire_extinguisher, at: [-0.125, 3.55], yaw_deg: 180}
+  - {name: qr_electrical_panel, at: [-0.125, 1.90], yaw_deg: 180}
+  - {name: qr_gas_meter, at: [-1.50, 5.20], yaw_deg: -90}

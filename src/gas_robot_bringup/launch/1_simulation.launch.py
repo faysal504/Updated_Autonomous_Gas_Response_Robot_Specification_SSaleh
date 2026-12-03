@@ -1,7 +1,8 @@
 """Part 1 - Simulation: Gazebo Classic world with the robot.
 
 Starts:
-  - gzserver                 physics and sensors (LiDAR, diff-drive; Waffle: also IMU, camera)
+  - gzserver                 physics and sensors (LiDAR, diff-drive; Waffle: also IMU, camera;
+                             gas_robot: arm camera, M5.9 N)
   - gzclient                 Gazebo 3D window
   - robot_state_publisher    publishes the robot's TF tree from its URDF
   - spawn_entity.py          places the robot in the world
@@ -15,7 +16,8 @@ Options (all optional):
                                  gas_robot = the project's own robot from SolidWorks
                                              (models/gas_robot, urdf/gas_robot.urdf; M5.9):
                                              one body, LiDAR C1 at the front, arm fixed;
-                                             always with the C1 LiDAR
+                                             always with the C1 LiDAR; arm camera
+                                             /camera/image_raw (M5.9 N, D-016)
   world:=<name or path>        map layout (default: turtlebot3_world). A name without "/" is
                                looked up in this package's worlds/ folder and then in
                                turtlebot3_gazebo, e.g. world:=turtlebot3_world_closed_bay or

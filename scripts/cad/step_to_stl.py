@@ -18,8 +18,17 @@ Run:
   PYTHONPATH=~/.venvs/cad/lib python3 -s scripts/cad/step_to_stl.py \
       "$HOME/robot cad/final assembly.STEP" \
       src/gas_robot_bringup/models/gas_robot/meshes/gas_robot.stl
+
+Mesh for Gazebo without the moving SO-101 links (M5.9 N, D-016): the simulated arm camera sits
+where the arm's zero pose would hold it, and the arm in its CAD pose would stand in its view.
+The arm base, turntable and shoulder servo stay; RViz keeps showing the full gas_robot.stl.
+  PYTHONPATH=~/.venvs/cad/lib python3 -s scripts/cad/step_to_stl.py \
+      "$HOME/robot cad/final assembly.STEP" \
+      src/gas_robot_bringup/models/gas_robot/meshes/gas_robot_no_arm_links.stl \
+      --skip 'SO101[^/]*/(Upper_arm|Under_arm|Motor_holder_SO101_Wrist|Wrist_Roll|Сборка14_[234]|gripper)'
 """
 import argparse
+import re
 import struct
 
 import numpy as np
@@ -29,6 +38,7 @@ from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.STEPCAFControl import STEPCAFControl_Reader
 from OCP.TCollection import TCollection_ExtendedString
+from OCP.TDataStd import TDataStd_Name
 from OCP.TDF import TDF_Label, TDF_LabelSequence
 from OCP.TDocStd import TDocStd_Document
 from OCP.TopAbs import TopAbs_FACE, TopAbs_REVERSED
@@ -39,32 +49,43 @@ from OCP.XCAFDoc import XCAFDoc_DocumentTool
 
 
 def read_parts(path):
-    """All leaf shapes of the STEP assembly, each moved to its place in the assembly."""
+    """All leaf shapes of the STEP assembly, each moved to its place in the assembly.
+
+    Returns (name path, shape) pairs; the name path joins the part names of the assembly tree
+    with "/", e.g. "SO101 Assembl v3.stp/gripper.stp/dito1.stp".
+    """
     doc = TDocStd_Document(TCollection_ExtendedString('doc'))
     reader = STEPCAFControl_Reader()
+    reader.SetNameMode(True)
     if reader.ReadFile(path) != 1:
         raise SystemExit(f'cannot read {path}')
     reader.Transfer(doc)
     tool = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main())
     shapes = []
 
-    def walk(label, loc):
+    def name(label):
+        attr = TDataStd_Name()
+        if label.FindAttribute(TDataStd_Name.GetID_s(), attr):
+            return attr.Get().ToExtString()
+        return '?'
+
+    def walk(label, loc, path):
         if tool.IsReference_s(label):
             ref = TDF_Label()
             tool.GetReferredShape_s(label, ref)
-            walk(ref, loc.Multiplied(tool.GetLocation_s(label)))
+            walk(ref, loc.Multiplied(tool.GetLocation_s(label)), path + [name(ref)])
         elif tool.IsAssembly_s(label):
             kids = TDF_LabelSequence()
             tool.GetComponents_s(label, kids, False)
             for i in range(1, kids.Length() + 1):
-                walk(kids.Value(i), loc)
+                walk(kids.Value(i), loc, path)
         else:
-            shapes.append(tool.GetShape_s(label).Moved(loc))
+            shapes.append(('/'.join(path), tool.GetShape_s(label).Moved(loc)))
 
     roots = TDF_LabelSequence()
     tool.GetFreeShapes(roots)
     for i in range(1, roots.Length() + 1):
-        walk(roots.Value(i), TopLoc_Location())
+        walk(roots.Value(i), TopLoc_Location(), [])
     return shapes
 
 
@@ -149,9 +170,17 @@ def main():
     ap.add_argument('--window', type=float, nargs=2, default=[0.0, 0.0],
                     metavar=('HALF_HEIGHT', 'RADIUS'),
                     help='optical window cut around the scan plane [m] for a GPU LiDAR (gpu_ray did not work in VMware, 2026-11-26), e.g. 0.008 0.04; default 0 0 = no cut')
+    ap.add_argument('--skip', default='',
+                    help='regular expression: leave out every part whose name path matches it '
+                         '(e.g. the moving SO-101 links, see the M5.9 N example at the top)')
     a = ap.parse_args()
 
-    shapes = read_parts(a.step)
+    parts = read_parts(a.step)
+    if a.skip:
+        skipped = [n for n, _ in parts if re.search(a.skip, n)]
+        print(f'--skip: {len(skipped)} of {len(parts)} parts left out')
+        parts = [(n, s) for n, s in parts if not re.search(a.skip, n)]
+    shapes = [s for _, s in parts]
     t = triangles(shapes, a.deflection, a.min_part)
     x0, y0, z0 = a.origin
     robot = np.empty_like(t)

@@ -38,9 +38,14 @@
         </inertia>
       </inertial>
 
+      <!-- M5.9 N (D-016): the Gazebo look leaves out the moving SO-101 links (upper arm,
+           forearm, wrist, gripper; scripts/cad/step_to_stl.py - -skip). In the CAD pose they stood
+           in the simulated camera's view, where the real arm in its zero pose is not. Their
+           collision box (arm_wrist_gripper_collision) stays, so the LiDAR and contacts are as
+           before. RViz (urdf/gas_robot.urdf) still shows the full meshes/gas_robot.stl. -->
       <visual name="body_visual">
         <geometry>
-          <mesh><uri>model://gas_robot/meshes/gas_robot.stl</uri></mesh>
+          <mesh><uri>model://gas_robot/meshes/gas_robot_no_arm_links.stl</uri></mesh>
         </geometry>
         <material>
           <ambient>0.35 0.40 0.48 1</ambient>
@@ -126,6 +131,45 @@
           </ros>
           <output_type>sensor_msgs/LaserScan</output_type>
           <frame_name>base_scan</frame_name>
+        </plugin>
+      </sensor>
+
+      <!-- Arm camera (M5.9 N, decision D-016). On the real robot a generic USB webcam sits on the
+           SO-101 gripper; during navigation the arm is in its zero pose and the camera looks
+           straight ahead, parallel to the floor. The arm is not simulated (and the mesh shows it
+           in another pose), so the camera is fixed in the air where the zero pose would hold it:
+           x 0.28, y 0, z 0.39 m, ESTIMATED from the CAD file (shoulder-lift axis x 0.098,
+           z 0.243; upper arm 0.124 m up; forearm 0.133 m forward to the wrist at x 0.231,
+           z 0.367; camera on top of the gripper). No collision shape: it does not change the
+           LiDAR or the Nav2 outline. Webcam values ASSUMED (model not identified): 640 x 480,
+           65 deg horizontal field of view; 15 Hz asked, about 8 Hz delivered in the VM
+           (1280 x 720 gave only about 3 Hz). Images: /camera/image_raw and
+           /camera/camera_info in frame camera_optical_frame (urdf/gas_robot.urdf). -->
+      <sensor name="arm_camera" type="camera">
+        <pose>0.28 0 0.39 0 0 0</pose>
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+        <update_rate>15</update_rate>
+        <camera name="arm_camera">
+          <horizontal_fov>1.1345</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.05</near>
+            <far>20.0</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.007</stddev>
+          </noise>
+        </camera>
+        <plugin name="arm_camera_driver" filename="libgazebo_ros_camera.so">
+          <camera_name>camera</camera_name>
+          <frame_name>camera_optical_frame</frame_name>
         </plugin>
       </sensor>
 

@@ -230,3 +230,24 @@
 - Tests (`test_results/gas_robot/`): Hector alone 2/2; M4 7/7; exploration 3/3; M5.5 3/4;
   house chairs in one room 8/8 (map 5/5); chairs between rooms 3/6 (as with the Waffle).
 
+
+## 2026-12-04 — M5.9 N: arm camera; drive to the button shown by a QR code (waiting for review)
+
+- Camera in `models/gas_robot/model.sdf` and `urdf/gas_robot.urdf` (`camera_link`,
+  `camera_optical_frame`): where the SO-101 zero pose would hold the gripper camera
+  (x 0.28, z 0.39 m, from the CAD file), looking straight ahead; 640 × 480, 65°;
+  `/camera/image_raw`, `/camera/camera_info`.
+- Gazebo look `meshes/gas_robot_no_arm_links.stl` without the moving arm links (they stood in
+  the camera's view); `scripts/cad/step_to_stl.py` option `--skip`.
+- QR plates: `scripts/qr/make_qr_models.py` → `models/qr_gas_button` (target
+  "gas emergency button") and four decoys; world `worlds/house_qr.world`.
+- `nodes/qr_detector.py`: reads every code (OpenCV 4.7 WeChat reader from pip, codes taken one
+  at a time so each text keeps its own corners), measures position and facing direction.
+- `nodes/button_approach.py` + Part 6 `launch/6_qr_button.launch.py`, `config/qr_button.yaml`:
+  Nav2 approach, camera search, alignment without Nav2 (LiDAR wall line + camera; swept-outline
+  turn check); result on `/button_approach/status`. RViz layout `button`.
+- Tests: `scripts/qr_detection_test.py`, `scripts/qr_button_test.py`, scenarios
+  `scripts/scenarios/qr_*.yaml`; results `test_results/qr_button/`.
+- `scripts/get_dependencies.sh` installs the pip OpenCV into `~/.venvs/qr/lib`;
+  `docs/development_environment.md` lists the packages kept outside the system.
+- Decision D-016; guide `src/gas_robot_bringup/docs/6_qr_button.md`.

@@ -1,0 +1,14 @@
+scenario,run,pass,state,expected,faced_plate,camera_to_code_m,distance_error_m,lateral_error_m,yaw_error_deg,robot_says_distance_error_m,robot_says_lateral_error_m,robot_says_yaw_error_deg,robot_says_step,time_s,distance_driven_m,max_tilt_deg,hector_error_m,final_x,final_y,final_yaw_deg,detail
+qr_room_decoys,1,True,SUCCEEDED,succeed,qr_gas_button,0.3003,0.0003,-0.0029,0.57,0.0003,0.0018,-0.72,3,35.3,3.48,0.33,0.0049,-0.71,3.003,0.57,robot square in front of the code
+qr_room_obstacles,1,True,SUCCEEDED,succeed,qr_gas_button,0.315,0.015,-0.0008,-0.4,0.0149,0.0036,0.09,3,51.4,4.47,0.35,0.0096,-0.725,3.001,-0.4,robot square in front of the code
+qr_inaccurate,1,True,SUCCEEDED,succeed,qr_gas_button,0.3088,0.0088,-0.0007,-0.5,0.008,0.0029,0.39,3,39.7,3.49,0.33,0.0072,-0.719,3.001,-0.5,robot square in front of the code
+qr_absent,1,True,TARGET_NOT_FOUND,not_found,qr_fire_extinguisher,,,,,,,,,58.7,2.96,0.33,0.0393,-1.262,3.014,-2.44,the target code was not seen near the given position
+qr_north_wall,1,False,TIMEOUT,succeed,,1.2692,0.9692,-2.0774,-107.85,,,,,600.1,0.07,0.31,0.015,-4.077,4.012,-17.85,no end state within 600 s
+qr_other_room,1,True,SUCCEEDED,succeed,qr_gas_button,0.2988,-0.0012,-0.0038,0.22,0.0031,-0.0028,-0.27,3,81.4,12.84,0.35,0.0863,3.396,4.606,90.22,robot square in front of the code
+qr_north_wall,2,True,SUCCEEDED,succeed,qr_gas_button,0.2941,-0.0059,-0.0024,0.01,-0.0054,0.001,-0.07,3,33.8,2.69,0.34,0.0381,-2.002,4.621,90.01,robot square in front of the code
+qr_demo,1,True,SUCCEEDED,succeed,qr_gas_button,0.3006,0.0006,-0.0027,-0.4,-0.0006,0.0003,0.48,3,37.7,3.5,0.33,0.005,-0.711,3.003,-0.4,robot square in front of the code
+qr_room_decoys,2,True,SUCCEEDED,succeed,qr_gas_button,0.298,-0.002,0.0004,-0.02,-0.0015,0.005,-0.14,3,34.9,3.49,0.34,0.0413,-0.708,3.0,-0.02,robot square in front of the code
+qr_room_obstacles,2,True,SUCCEEDED,succeed,qr_gas_button,0.295,-0.005,-0.0033,-0.49,-0.0047,-0.0036,0.61,4,110.6,11.91,0.35,0.0416,-0.705,3.003,-0.49,robot square in front of the code
+qr_inaccurate,2,True,SUCCEEDED,succeed,qr_gas_button,0.3038,0.0038,-0.0024,-0.78,0.0025,-0.0009,0.86,3,40.1,3.51,0.33,0.0396,-0.714,3.002,-0.78,robot square in front of the code
+qr_absent,2,True,TARGET_NOT_FOUND,not_found,qr_electrical_panel,,,,,,,,,55.7,2.82,0.33,0.0397,-1.323,3.279,-14.89,the target code was not seen near the given position
+qr_other_room,2,True,SUCCEEDED,succeed,qr_gas_button,0.2983,-0.0017,-0.0035,-0.01,0.0014,-0.0026,0.07,3,76.3,12.83,0.35,0.083,3.396,4.607,89.99,robot square in front of the code

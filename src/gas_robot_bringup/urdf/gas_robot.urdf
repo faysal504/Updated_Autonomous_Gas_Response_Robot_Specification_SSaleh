@@ -52,4 +52,23 @@
     <origin xyz="0.226 0.001 0.116" rpy="0 0 0"/>
   </joint>
 
+  <!-- Arm camera (M5.9 N, D-016): where the SO-101 zero pose would hold the gripper camera,
+       looking straight ahead (ESTIMATED from the CAD file, see models/gas_robot/model.sdf).
+       camera_link: x forward, y left, z up. camera_optical_frame: the image frame used by
+       ROS camera topics (z forward, x right, y down). -->
+  <link name="camera_link"/>
+  <link name="camera_optical_frame"/>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.28 0 0.39" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+  </joint>
+
 </robot>

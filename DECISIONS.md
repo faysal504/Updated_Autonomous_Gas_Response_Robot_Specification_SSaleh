@@ -340,6 +340,62 @@ specification v1.0 PDF, **this log takes precedence**.
   outline into both costmaps and sets `inflation_radius` 0.50 m (≥ padded circumscribed radius
   0.46 m); other Nav2 values unchanged. Results: `test_results/gas_robot/README.md`.
 
+## D-016 — Arm camera in the simulation; the button shown by a QR code (M5.9 N)
+
+- **Date:** 2026-12-03/04
+- **Status:** Asked by the user (2026-12-03); built and tested autonomously at the user's
+  request ("finish the phase, then we check together") — values marked ASSUMED are proposals
+  to agree on in the review
+- **Context:** the real webcam sits on the SO-101 gripper; during navigation the arm is in its
+  zero pose and the camera looks straight ahead, parallel to the floor. The arm is not
+  simulated (spec 2.3) and the CAD mesh holds it in another pose.
+- **Camera (user):** fixed "in the air" where the zero pose would hold it. Position **estimated
+  from the CAD file**: shoulder-lift axis (0.098, z 0.243), upper arm 0.124 m up, forearm
+  0.133 m forward → wrist (0.231, z 0.367); camera on the gripper: **x 0.28, y 0, z 0.39 m**,
+  looking along x (±3 cm, because the zero pose is assumed: upper arm vertical, forearm and
+  gripper horizontal). Frames `camera_link` / `camera_optical_frame` in `urdf/gas_robot.urdf`;
+  Gazebo sensor on `base_link` (like the LiDAR), no collision shape.
+- **Webcam values (ASSUMED, model not identified):** 640 × 480, 65° horizontal field of view,
+  noise σ 0.007; 15 Hz asked, about 8 Hz delivered in the VM. 1280 × 720 gave only about 3 Hz.
+- **Gazebo look without the moving arm links:** the arm in its CAD pose stood in the camera's
+  view. Gazebo 11 cannot hide a visual from one camera only, so Gazebo shows
+  `meshes/gas_robot_no_arm_links.stl` (`step_to_stl.py --skip`: upper arm, forearm, wrist,
+  gripper left out; base, turntable and shoulder kept). Collision boxes unchanged; RViz keeps
+  the full mesh.
+- **QR code instead of the button (user):** no model training in this phase (no YOLO data);
+  easy to find and to read; the text tells which code is the goal, so several codes in one
+  room are no problem. Target text `gas emergency button`; decoys `fire extinguisher`,
+  `electrical panel`, `water valve`, `gas meter`. Plates made by `scripts/qr/make_qr_models.py`
+  (`qrcode` 7.4.2, pip into `~/.venvs/qr/lib`): QR version 2, error correction M, code 0.15 m
+  + 4-module white border = 0.198 m plate (ASSUMED size), centre 0.40 m above the floor
+  (ASSUMED: near the camera height and within the arm's reach).
+- **Reading the code:** Ubuntu's OpenCV 4.5.4 finds QR codes but cannot decode them (built
+  without the decoder). `opencv-contrib-python-headless` **4.7.0.72** (pip, `--no-deps`, into
+  `~/.venvs/qr/lib`; 4.8 fails with NumPy 1.21) is loaded by `nodes/qr_detector.py` only; no
+  cv_bridge, so only one OpenCV per process. Its **WeChat** reader read the code up to 2.0 m;
+  `QRCodeDetector` only up to about 1.0 m at 640 × 480.
+- **Measuring the code:** `solvePnP` (IPPE_SQUARE) on the four corners with the known size:
+  position within 1.4 cm up to 1.25 m, within 4.2 cm up to 2 m; but the facing direction of a
+  code seen head-on is only good to 5–11° (once 27°). So the **wall direction for the
+  alignment comes from the LiDAR** (line fit to the wall around the code); the code gives the
+  position and the identity.
+- **Mission node `button_approach` (Part 6):** Nav2 to an approach pose 1.0 m in front of the
+  given position (wall side from the SLAM map, updated while driving) → search by turning if
+  the code is not in view → alignment without Nav2 (Nav2 keeps 0.50 m from walls): measure,
+  turn-drive-turn, measure again; first a stop 0.25 m further out, then the final pose:
+  camera **0.30 m** from the code (ASSUMED, to agree with the arm reach), code on the robot's
+  centre line, square to the wall; tolerances 2 cm / 2 cm / 2°; every move checked against the
+  LiDAR (5 cm margin to the outline; turns: the swept outline, 3 cm).
+- **Found in the tests and fixed:** (1) with several codes in view the WeChat reader gives every
+  text the same corners — the robot measured a decoy 0.6 m beside the target; the detector now
+  takes the codes one at a time (paint out, read again). (2) The turn check with the full
+  0.43 m circle refused safe turns next to a chair; now the swept outline is checked.
+- **Results (2026-12-04):** 12 of 12 missions passed (decoys, chairs, position 0.45 m wrong,
+  no target → TARGET_NOT_FOUND, another wall direction, another room 12.8 m away, the
+  `house_qr` demo world); SUCCEEDED runs: camera-to-code 0.294–0.315 m, sideways ≤ 0.4 cm,
+  heading ≤ 0.8°, no contact; never aligned on a decoy. Nav2 start-up hung twice in about 20
+  starts (not a mission result). `test_results/qr_button/README.md`.
+
 ---
 
 ## Open items

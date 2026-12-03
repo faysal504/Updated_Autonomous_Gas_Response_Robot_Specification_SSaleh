@@ -31,4 +31,11 @@ for patch in patches/hector_slam_*.patch; do
   fi
 done
 
+# QR reading for Part 6 (M5.9 N, D-016): OpenCV with its QR decoder, kept apart from the system
+# Python (the Ubuntu OpenCV cannot decode QR codes). --no-deps keeps the system NumPy.
+if [ ! -d "$HOME/.venvs/qr/lib/cv2" ]; then
+  python3 -m pip install --no-deps --target "$HOME/.venvs/qr/lib" \
+    opencv-contrib-python-headless==4.7.0.72
+fi
+
 echo "Done. Now run: colcon build --symlink-install"

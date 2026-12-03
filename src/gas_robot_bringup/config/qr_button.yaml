@@ -1,0 +1,39 @@
+# Part 6 - drive to the gas-shutoff button, shown by a QR code in this phase (M5.9 N, D-016).
+# Used by launch/6_qr_button.launch.py for nodes/qr_detector.py and nodes/button_approach.py.
+# The target position (target_x, target_y) and the robot outline (footprint) are set by the
+# launch file, not here.
+
+qr_detector:
+  ros__parameters:
+    use_sim_time: true
+    target_text: "gas emergency button"   # the code to go to; other texts are decoys
+    qr_size: 0.15            # [m] side of the black-and-white code without its white border
+                             # (scripts/qr/make_qr_models.py CODE_SIZE)
+    min_side_px: 20.0        # ignore codes smaller than this in the image
+    decoder: wechat          # wechat (read up to 2 m in the simulation) or opencv (about 1 m)
+    annotate: true           # publish /qr/image_annotated for RViz
+
+button_approach:
+  ros__parameters:
+    use_sim_time: true
+    approach_distance: 1.0   # [m] Nav2 goal: robot centre this far in front of the code
+                             # (camera then about 0.72 m from it: read in 100 % of the images)
+    final_distance: 0.30     # [m] end: camera this far from the code (ASSUMED; to agree with
+                             # the arm reach: robot front then about 0.21 m from the wall)
+    pre_final_extra: 0.25    # [m] first stop this much further out, measure again, then final
+    tolerance_lateral: 0.02  # [m] end: code centre this close to the robot's centre line
+    tolerance_distance: 0.02 # [m] end: camera-to-code distance this close to final_distance
+    tolerance_yaw_deg: 2.0   # [deg] end: robot square to the wall within this
+    max_align_steps: 8       # measure-and-move steps before giving up
+    safety_margin: 0.05      # [m] stop when the LiDAR sees anything this close to the outline
+    turn_margin: 0.03        # [m] turning in place: the swept outline must stay this far from
+                             # every LiDAR point (scan_body_filter already removes readings
+                             # within 0.03 m of the outline: they count as the robot)
+    turn_speed: 0.35         # [rad/s] alignment turns (Hector lost its pose above 1.0 rad/s)
+    drive_speed: 0.10        # [m/s] alignment drives
+    search_speed: 0.30       # [rad/s] turning while looking for the code
+    see_timeout: 1.0         # [s] the code counts as "in view" if read within this time
+    plate_thickness: 0.005   # [m] the code is this far in front of the wall
+    wall_window: 0.6         # [m] LiDAR points this close to the code are fitted as the wall
+    approach_free_radius: 0.45  # [m] approach pose: no mapped obstacle within this radius
+    nav_attempts: 4          # Nav2 tries (other approach poses) before giving up

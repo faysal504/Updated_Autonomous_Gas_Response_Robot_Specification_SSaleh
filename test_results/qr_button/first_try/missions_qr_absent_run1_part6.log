@@ -1,0 +1,43 @@
+[INFO] [launch]: All log files can be found below /home/faysal/.ros/log/2026-12-04-00-26-27-310634-faysal-virtual-machine-16179
+[INFO] [launch]: Default logging verbosity is set to INFO
+[6_qr_button] target in the map frame: (3.875, -1.000)
+[INFO] [qr_detector-1]: process started with pid [16180]
+[INFO] [button_approach-2]: process started with pid [16182]
+[qr_detector-1] [INFO] [1796336787.923984362] [qr_detector]: OpenCV 4.7.0 (/home/faysal/.venvs/qr/lib/cv2), decoder wechat; target text "gas emergency button", code size 0.15 m
+[qr_detector-1] [INFO] [1796336787.927536352] [qr_detector]: 0 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796336788.851550243] [button_approach]: [WAITING] for TF map -> base_footprint, camera mounting, scan, Nav2
+[button_approach-2] [INFO] [1796336789.367466925] [button_approach]: [APPROACH] Nav2 goal (2.88, -0.96) heading -2 deg; wall side: map
+[qr_detector-1] [INFO] [1796336797.667318057] [qr_detector]: 62 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796336803.879583039] [button_approach]: [APPROACH] approach pose reached
+[button_approach-2] [INFO] [1796336803.880735871] [button_approach]: [SEARCH] target code not in view: turning to look for it
+[qr_detector-1] [INFO] [1796336808.750334214] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796336818.889260025] [qr_detector]: 82 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796336829.211469324] [qr_detector]: 90 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796336839.494704822] [qr_detector]: 74 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796336847.953388141] [button_approach]: [TARGET_NOT_FOUND] the target code was not seen near the given position {'time_s': 56.3}
+[qr_detector-1] [INFO] [1796336849.413982186] [qr_detector]: 84 images in 10 s, target read in 0
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [button_approach-2]: sending signal 'SIGINT' to process[button_approach-2]
+[INFO] [qr_detector-1]: sending signal 'SIGINT' to process[qr_detector-1]
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 633, in <module>
+[button_approach-2]     main()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 625, in main
+[button_approach-2]     node.stop()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 201, in stop
+[button_approach-2]     time.sleep(0.02)
+[button_approach-2] KeyboardInterrupt
+[qr_detector-1] Traceback (most recent call last):
+[qr_detector-1]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector", line 275, in <module>
+[qr_detector-1]     main()
+[qr_detector-1]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector", line 269, in main
+[qr_detector-1]     node.destroy_node()
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1685, in destroy_node
+[qr_detector-1]     self.destroy_publisher(self._publishers[0])
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1565, in destroy_publisher
+[qr_detector-1]     publisher.destroy()
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 99, in destroy
+[qr_detector-1]     self.__publisher.destroy_when_not_in_use()
+[qr_detector-1] KeyboardInterrupt
+[ERROR] [qr_detector-1]: process has died [pid 16180, exit code -2, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector --ros-args -r __node:=qr_detector --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml'].
+[ERROR] [button_approach-2]: process has died [pid 16182, exit code -2, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach --ros-args -r __node:=button_approach --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml --params-file /tmp/launch_params_59wkbk6p'].

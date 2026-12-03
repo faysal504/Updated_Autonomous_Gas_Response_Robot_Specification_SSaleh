@@ -55,6 +55,22 @@ sudo apt install ros-humble-gazebo-ros-pkgs
 sudo apt install ros-humble-turtlebot3 ros-humble-turtlebot3-simulations
 ```
 
+### Python packages kept outside the system (pip `--target`, not installed system-wide)
+
+| Folder | Package | Used by | Since |
+|---|---|---|---|
+| `~/.venvs/cad/lib` | `cadquery-ocp` (OpenCASCADE) | `scripts/cad/step_to_stl.py` (CAD → STL) | M5.9, D-015 |
+| `~/.venvs/qr/lib` | `opencv-contrib-python-headless==4.7.0.72` | `nodes/qr_detector.py` (Part 6): the Ubuntu OpenCV 4.5.4 cannot decode QR codes; 4.8 fails with NumPy 1.21 | M5.9 N, D-016 |
+| `~/.venvs/qr/lib` | `qrcode==7.4.2` | `scripts/qr/make_qr_models.py` (only to make new QR plates) | M5.9 N, D-016 |
+
+```bash
+python3 -m pip install --no-deps --target ~/.venvs/qr/lib opencv-contrib-python-headless==4.7.0.72
+python3 -m pip install --target ~/.venvs/qr/lib qrcode==7.4.2
+```
+
+`--no-deps` keeps the system NumPy (1.21.5), which ROS 2 Humble uses. The detector adds
+`~/.venvs/qr/lib` to its own Python path only (variable `QR_PYTHON_LIB` to change it).
+
 ## Verification
 
 | Check | Command | Result (2026-10-28) |

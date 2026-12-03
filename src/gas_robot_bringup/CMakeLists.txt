@@ -18,5 +18,13 @@ install(PROGRAMS nodes/scan_body_filter.py
   DESTINATION lib/${PROJECT_NAME}
   RENAME scan_body_filter
 )
+install(PROGRAMS nodes/qr_detector.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME qr_detector
+)
+install(PROGRAMS nodes/button_approach.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME button_approach
+)
 
 ament_package()

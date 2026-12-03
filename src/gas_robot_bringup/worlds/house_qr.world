@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<!--
+  House with QR-code plates for Part 6 (M5.9 N, decision D-016): turtlebot3_house_closed.world
+  (the house with its courtyard opening closed, M5.7) plus four plates made by
+  scripts/qr/make_qr_models.py (search "PROJECT M5.9 N"). Same plates and places as
+  scripts/scenarios/qr_room_decoys.yaml.
+
+  In the large room (robot start (-4.0, 4.0), Part 1 x_pose:=-4.0 y_pose:=4.0):
+    qr_gas_button         "gas emergency button"  east wall   (-0.125, 3.00)  <- the target
+    qr_fire_extinguisher  "fire extinguisher"     east wall   (-0.125, 3.55)  decoy, 0.55 m away
+    qr_electrical_panel   "electrical panel"      east wall   (-0.125, 1.90)  decoy
+    qr_gas_meter          "gas meter"             north wall  (-1.50, 5.20)   decoy
+  Code centres 0.40 m above the floor (ASSUMED button height: close to the camera height and
+  within reach of the arm). Position = centre of the code on the wall surface.
+
+  Part 6 for this world:
+    ros2 launch gas_robot_bringup 6_qr_button.launch.py target_x:=-0.125 target_y:=3.0
+-->
+<sdf version="1.6">
+  <world name="default">
+
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <scene>
+      <shadows>false</shadows>
+    </scene>
+
+    <gui fullscreen='0'>
+      <camera name='user_camera'>
+        <pose frame=''>0.319654 -0.235002 9.29441 0 1.5138 0.009599</pose>
+        <view_controller>orbit</view_controller>
+        <projection_type>perspective</projection_type>
+      </camera>
+    </gui>
+
+    <physics type="ode">
+      <real_time_update_rate>1000.0</real_time_update_rate>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <ode>
+        <solver>
+          <type>quick</type>
+          <iters>150</iters>
+          <precon_iters>0</precon_iters>
+          <sor>1.400000</sor>
+          <use_dynamic_moi_rescaling>1</use_dynamic_moi_rescaling>
+        </solver>
+        <constraints>
+          <cfm>0.00001</cfm>
+          <erp>0.2</erp>
+          <contact_max_correcting_vel>2000.000000</contact_max_correcting_vel>
+          <contact_surface_layer>0.01000</contact_surface_layer>
+        </constraints>
+      </ode>
+    </physics>
+
+    <model name="turtlebot3_house">
+      <static>1</static>
+      <include>
+        <uri>model://turtlebot3_house</uri>
+      </include>
+    </model>
+
+
+    <!-- PROJECT: close the gap to the courtyard -->
+    <model name="courtyard_door_closed">
+      <static>1</static>
+      <pose>1.11 -0.17 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.95 0.15 1.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.95 0.15 1.0</size></box></geometry>
+          <material><ambient>0.6 0.3 0.3 1</ambient><diffuse>0.6 0.3 0.3 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- PROJECT M5.9 N: QR-code plates (model frame: x out of the wall) -->
+    <include>
+      <name>qr_gas_button</name>
+      <uri>model://qr_gas_button</uri>
+      <pose>-0.125 3.00 0.40 0 0 3.14159</pose>
+    </include>
+    <include>
+      <name>qr_fire_extinguisher</name>
+      <uri>model://qr_fire_extinguisher</uri>
+      <pose>-0.125 3.55 0.40 0 0 3.14159</pose>
+    </include>
+    <include>
+      <name>qr_electrical_panel</name>
+      <uri>model://qr_electrical_panel</uri>
+      <pose>-0.125 1.90 0.40 0 0 3.14159</pose>
+    </include>
+    <include>
+      <name>qr_gas_meter</name>
+      <uri>model://qr_gas_meter</uri>
+      <pose>-1.50 5.20 0.40 0 0 -1.5708</pose>
+    </include>
+
+  </world>
+</sdf>

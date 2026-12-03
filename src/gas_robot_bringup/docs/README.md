@@ -14,6 +14,7 @@ testing or for a presentation) and each has its own guide in this folder.
 | — | Experiment, not used: Hector odometry + SLAM Toolbox | `ros2 launch gas_robot_bringup 3_slam_combined.launch.py` | launch file header; results `test_results/big_building/` | ❌ worse than Hector alone (D-013) |
 | 4 | Navigation (Nav2, click a goal) | `ros2 launch gas_robot_bringup 4_navigation.launch.py` | [4_navigation.md](4_navigation.md) | ✅ M4 |
 | 5 | Exploration (frontiers, return to start) | `ros2 launch gas_robot_bringup 5_exploration.launch.py` | [5_exploration.md](5_exploration.md) | 🔶 M5 in progress |
+| 6 | Go to the gas-shutoff button (QR code), camera | `ros2 launch gas_robot_bringup 6_qr_button.launch.py target_x:=-0.125 target_y:=3.0` | [6_qr_button.md](6_qr_button.md) | 🔶 M5.9 N, waiting for review |
 
 ## Before running anything
 
@@ -41,8 +42,11 @@ src/gas_robot_bringup/
 ├── package.xml          package name, version, dependencies
 ├── CMakeLists.txt       installs launch/ and rviz/ into install/
 ├── launch/              one launch file per part
-├── config/              parameter files (SLAM, Nav2) — the values to explain and edit
-├── rviz/                RViz display layouts (simulation, slam, navigation)
+├── config/              parameter files (SLAM, Nav2, QR button) — the values to explain and edit
+├── nodes/               small Python nodes of this project (LiDAR filter, Hector odometry,
+│                        QR detector, button approach)
+├── models/, urdf/, worlds/  the project robot, QR plates, test chair; test worlds
+├── rviz/                RViz display layouts (simulation, slam, navigation, button)
 └── docs/                these guides
 ```
 
@@ -53,4 +57,7 @@ src/gas_robot_bringup/
 3. Teleop — drive the robot; the scan stays aligned with obstacles.
 4. Part 3 — drive with teleop and watch the map being built (RViz `layout:=slam`).
 5. Part 4 — click Nav2 Goal; the robot plans and drives around obstacles (RViz `layout:=navigation`).
-6. Later parts (exploration, mission) are added at M5–M6.
+6. Part 5 — exploration of an unknown place and return to the start.
+7. Part 6 — `world:=house_qr`: the robot drives to the given button position, reads the QR
+   codes (RViz `layout:=button` shows the camera: green = target, red = decoys) and stands
+   square in front of the target.
