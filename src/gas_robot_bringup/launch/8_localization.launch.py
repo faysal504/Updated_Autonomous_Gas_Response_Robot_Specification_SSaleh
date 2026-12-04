@@ -14,11 +14,11 @@ Nav2 then plans on the saved map (static layer) and adds what the LiDAR sees now
 layer: chairs that appear, move or go away), as in the other parts.
 
 Start Part 1 first (robot:=gas_robot odom:=none, the same world, any start pose), then:
-  ros2 launch gas_robot_bringup 8_localization.launch.py map:=m95_house
+  ros2 launch gas_robot_bringup 8_localization.launch.py map:=turtle1
   ros2 launch gas_robot_bringup 2_rviz.launch.py layout:=button
   -> in RViz: "2D Pose Estimate", click where the robot is and drag in its direction
   ros2 launch gas_robot_bringup 4_navigation.launch.py robot:=gas_robot
-  ros2 launch gas_robot_bringup 6_qr_button.launch.py qr_file:=m95_house
+  ros2 launch gas_robot_bringup 6_qr_button.launch.py qr_file:=turtle1
 
 Options:
   map:=<name or path>   folder in maps/generated/ (or a map .yaml / folder path)
@@ -83,7 +83,7 @@ def start(context):
 def generate_launch_description():
     bringup_dir = get_package_share_directory('gas_robot_bringup')
     return LaunchDescription([
-        DeclareLaunchArgument('map', default_value='m95_house',
+        DeclareLaunchArgument('map', default_value='turtle1',
                               description='saved map: folder name in maps/generated/ or a path'),
         DeclareLaunchArgument(
             'params_file', default_value=os.path.join(bringup_dir, 'config', 'nav2_params.yaml'),

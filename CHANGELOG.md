@@ -264,3 +264,16 @@
   watchdog; slow down near obstacles; Nav2 goal tolerance set during ALIGN and restored.
 - `qr_detector`: at most 4 images per second, newest only (CPU).
 - Results `test_results/qr_button/README.md` section 4, `hard.csv`, `missions_v2.csv`.
+
+## 2026-12-04 — M9.5: map by keyboard, then localize and go to the button (waiting for review)
+
+- Part 7 `7_mapping_qr.launch.py` + `nodes/qr_mapper.py`: LiDAR map by keyboard; the camera
+  records the target code's centre in passing; `/qr_mapper/save` saves map + `qr_target.yaml`.
+- Part 8 `8_localization.launch.py`: map_server + AMCL on the saved map, Hector as LiDAR
+  odometry (own frame, no TF, ignores RViz clicks); `button_approach` asks AMCL for no-motion
+  updates before moving; Part 6 `qr_file:=`; Part 1 `yaw:=`.
+- Worlds `turtlebot3_world_qr.world` (user's choice), `square_room_qr.world`; map
+  `maps/generated/turtle1/` (force-added).
+- Test tools: `scripts/keyboard_operator.py`, `scripts/m95_make_starts.py`; `qr_button_test.py`
+  plays the RViz click and measures AMCL; results `test_results/m95/README.md`.
+- Phase 2 run: SUCCEEDED from a random start with a click error and a chair on the way.

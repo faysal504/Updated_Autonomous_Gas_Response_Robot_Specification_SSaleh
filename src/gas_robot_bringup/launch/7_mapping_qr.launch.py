@@ -20,7 +20,7 @@ does not need to know where the code is. Then save:
   ros2 service call /qr_mapper/save std_srvs/srv/Trigger
 
 Run:
-  ros2 launch gas_robot_bringup 7_mapping_qr.launch.py name:=house1
+  ros2 launch gas_robot_bringup 7_mapping_qr.launch.py name:=turtle1
 
 Options: name:=<folder> (default mapping), detector_rate:=2.0 (QR images read per second).
 On a loaded PC start Part 1 with gui:=false (RViz shows the robot, the map and the camera).

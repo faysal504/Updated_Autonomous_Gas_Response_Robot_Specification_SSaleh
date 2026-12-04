@@ -22,7 +22,7 @@ target_yaw, timeout_s. fail_safe = the robot cannot do it: pass when it ends FAI
 TARGET_NOT_FOUND without contact.
 
 M9.5 phase 2 (localization on a saved map; Parts 1 + 8 + 4 running instead of 1 + 3 + 4):
-  localize: {map_origin: [x, y], click_error: [dx, dy, dyaw_deg]}
+  localize: {map_origin: [x, y], click_error: [dx, dy, dyaw_deg], click: true}
       the test plays the operator's RViz "2D Pose Estimate": it publishes /initialpose at the
       robot's true pose on the saved map (world minus map_origin = the mapping run's start,
       heading 0) plus click_error; AMCL's error is measured from then on
@@ -264,7 +264,7 @@ def main():
     start_truth = w.truth
     print(f'scenario {name} run {run}: robot at ({w.truth[0]:.3f}, {w.truth[1]:.3f})', flush=True)
 
-    if not str(scen.get('world', '')).startswith('house_qr'):
+    if not scen.get('plates_in_world') and not str(scen.get('world', '')).startswith('house_qr'):
         for p in scen.get('plates', []):
             yaw = math.radians(p['yaw_deg'])
             w.spawn_model(p['name'], p.get('model', p['name']), p['at'][0], p['at'][1],
@@ -278,8 +278,11 @@ def main():
     loc = scen.get('localize')
     if loc:
         w.origin = tuple(loc['map_origin'])
-        w.click_initial_pose(w.origin, loc.get('click_error', [0.0, 0.0, 0.0]))
-        w.wait(2.0)
+        if loc.get('click', True):
+            w.click_initial_pose(w.origin, loc.get('click_error', [0.0, 0.0, 0.0]))
+            w.wait(2.0)
+        else:
+            print('  the person clicks "2D Pose Estimate" in RViz (not the test)', flush=True)
     if scen.get('qr_file'):
         args = ['ros2', 'launch', 'gas_robot_bringup', '6_qr_button.launch.py',
                 f"qr_file:={scen['qr_file']}"]

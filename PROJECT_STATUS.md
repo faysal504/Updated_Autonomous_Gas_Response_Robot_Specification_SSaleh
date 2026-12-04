@@ -4,8 +4,28 @@ _Last updated: 2026-12-04_
 
 ## Current milestone
 
-**M5.9 N — Arm camera and the button as a QR code: drive to it and stand square in front of it**
-(added by the user on 2026-12-03, decision D-016; branch `m5.9n-qr-button`, from
+**M9.5 — Map by keyboard and record the button; then localize on the saved map and go to it**
+(added by the user on 2026-12-04, decision D-017; branch `m9.5-map-then-localize`, from
+`m5.9n-qr-button`; working, **waiting for the user's review**)
+
+- [x] Phase 1 (Part 7 `7_mapping_qr.launch.py`, `qr_mapper`): keyboard driving, LiDAR map
+      (Hector), the camera records the target code's centre in passing; saved with the map
+- [x] Phase 2 (Part 8 `8_localization.launch.py`): saved map + AMCL ("2D Pose Estimate", refined
+      without moving) with Hector as LiDAR odometry; Part 6 `qr_file:=`; Nav2 avoids new obstacles
+- [x] World chosen by the user: `turtlebot3_world_qr` (map `maps/generated/turtle1/`)
+- [x] Phase 2 test: random start, click error 18 cm / 8°, chair on the way → SUCCEEDED,
+      camera–code 0.3008 m, sideways 0.3 mm, 0.06° (`test_results/m95/README.md`)
+- [ ] More phase 2 runs (starts 1, 3, 4 generated, not run); the code to be read ≥ 5 times in
+      one mapping run (turtle 2 read it twice)
+- [ ] Known: Hector loses its pose with fast turns (> about 1 rad/s) and under CPU load; the
+      robot can tip over on a pillar in the 0.8 m gaps of the arena; the Gazebo window and RViz
+      sometimes close by themselves in VMware
+
+**M5.9 N — Arm camera and the button as a QR code** (branch `m5.9n-qr-button`; waiting for the
+user's review — see below)
+
+**M5.9 N (details) — Arm camera and the button as a QR code: drive to it and stand square in
+front of it** (added by the user on 2026-12-03, decision D-016; branch `m5.9n-qr-button`, from
 `m5.9-custom-robot-model`; built and tested autonomously at the user's request, **waiting for
 the user's review**)
 

@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+<!--
+  Square room with QR-code plates for M9.5 (decision D-017): square_room_static.world (4.85 m
+  square room, interior x/y -2.35 .. 2.35, walls 0.5 m high, seven short inner walls; a static
+  copy of turtlebot3_dqn_stage4) plus three plates made by scripts/qr/make_qr_models.py
+  (search "PROJECT M9.5"):
+    qr_gas_button       "gas emergency button"  north wall (-1.80, 2.35) facing south  <- target
+    qr_gas_emergency    "gas emergency"         west wall  (-2.35, 1.00) facing east   (near miss)
+    qr_fire_extinguisher "fire extinguisher"    south wall ( 1.70,-2.35) facing north
+  Code centres 0.40 m above the floor. Robot start: x_pose:=0.0 y_pose:=0.0 (free middle).
+-->
+<sdf version="1.6">
+  <world name="default">
+
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <scene>
+      <shadows>false</shadows>
+    </scene>
+
+    <gui fullscreen='0'>
+      <camera name='user_camera'>
+        <pose frame=''>0.319654 -0.235002 9.29441 0 1.5138 0.009599</pose>
+        <view_controller>orbit</view_controller>
+        <projection_type>perspective</projection_type>
+      </camera>
+    </gui>
+
+    <physics type="ode">
+      <real_time_update_rate>1000.0</real_time_update_rate>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <ode>
+        <solver>
+          <type>quick</type>
+          <iters>150</iters>
+          <precon_iters>0</precon_iters>
+          <sor>1.400000</sor>
+          <use_dynamic_moi_rescaling>1</use_dynamic_moi_rescaling>
+        </solver>
+        <constraints>
+          <cfm>0.00001</cfm>
+          <erp>0.2</erp>
+          <contact_max_correcting_vel>2000.000000</contact_max_correcting_vel>
+          <contact_surface_layer>0.01000</contact_surface_layer>
+        </constraints>
+      </ode>
+    </physics>
+
+    <model name="turtlebot3_dqn_world">
+      <static>1</static>
+      <include>
+        <uri>model://turtlebot3_dqn_world</uri>
+      </include>
+    </model>
+
+    <include>
+      <pose>0 0 0 0 0 0</pose>
+      <uri>model://turtlebot3_dqn_world/inner_walls</uri>
+    </include>
+
+    <!-- PROJECT: the two moving obstacles of the original stage 4 (models
+         turtlebot3_dqn_obstacle1/2 with plugins libobstacle1/2.so) are removed here. -->
+
+    <!-- PROJECT M9.5: QR-code plates (model frame: x out of the wall) -->
+    <include>
+      <name>qr_gas_button</name>
+      <uri>model://qr_gas_button</uri>
+      <pose>-1.80 2.35 0.40 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <name>qr_gas_emergency</name>
+      <uri>model://qr_gas_emergency</uri>
+      <pose>-2.35 1.00 0.40 0 0 0</pose>
+    </include>
+    <include>
+      <name>qr_fire_extinguisher</name>
+      <uri>model://qr_fire_extinguisher</uri>
+      <pose>1.70 -2.35 0.40 0 0 1.5708</pose>
+    </include>
+
+  </world>
+</sdf>

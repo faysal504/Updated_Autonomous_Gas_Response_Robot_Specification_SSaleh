@@ -21,7 +21,7 @@ Run (house with the QR plates, robot started at (-4.0, 4.0)):
 
 On a map saved by Part 7 (M9.5, phase 2, with Part 8 localization), the position comes from
 the mapping run instead:
-  ros2 launch gas_robot_bringup 6_qr_button.launch.py qr_file:=m95_house
+  ros2 launch gas_robot_bringup 6_qr_button.launch.py qr_file:=turtle1
 
 Options:
   qr_file:=<name or path>     maps/generated/<name>/qr_target.yaml (or a path): the code's

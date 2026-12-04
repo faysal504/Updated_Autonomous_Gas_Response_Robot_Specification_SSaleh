@@ -1,0 +1,35 @@
+# M9.5 phase 2, random start 2 of 4 (m95_make_starts.py, seed 7): the robot starts here on the saved map turtle1, the operator clicks "2D Pose Estimate" with the given error, the robot goes to the code from the mapping run; a chair appears on its way.
+world: turtlebot3_world_qr
+start:
+- 1.88
+- -0.27
+start_yaw_deg: -105
+expect: succeed
+true_target: qr_gas_button
+qr_file: turtle1
+localize:
+  map_origin:
+  - -2.0
+  - -0.5
+  click_error:
+  - 0.18
+  - 0.05
+  - 8
+plates_in_world: true
+plates:
+- name: qr_gas_button
+  at:
+  - 0.55
+  - 2.54
+  yaw_deg: -90
+- name: qr_fire_extinguisher
+  at:
+  - -0.55
+  - -2.54
+  yaw_deg: 90
+during:
+- when_state: APPROACH
+  spawn: chair_on_the_way
+  ahead_m: 1.0
+  after_s: 8
+timeout_s: 900

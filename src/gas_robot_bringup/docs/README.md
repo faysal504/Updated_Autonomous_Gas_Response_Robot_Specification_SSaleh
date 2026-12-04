@@ -15,8 +15,8 @@ testing or for a presentation) and each has its own guide in this folder.
 | 4 | Navigation (Nav2, click a goal) | `ros2 launch gas_robot_bringup 4_navigation.launch.py` | [4_navigation.md](4_navigation.md) | ✅ M4 |
 | 5 | Exploration (frontiers, return to start) | `ros2 launch gas_robot_bringup 5_exploration.launch.py` | [5_exploration.md](5_exploration.md) | 🔶 M5 in progress |
 | 6 | Go to the gas-shutoff button (QR code), camera | `ros2 launch gas_robot_bringup 6_qr_button.launch.py target_x:=-0.125 target_y:=3.0` | [6_qr_button.md](6_qr_button.md) | 🔶 M5.9 N, waiting for review |
-| 7 | Mapping run by keyboard; records the button's position | `ros2 launch gas_robot_bringup 7_mapping_qr.launch.py name:=house1` | [7_mapping_qr.md](7_mapping_qr.md) | 🔶 M9.5 |
-| 8 | Localization on the saved map (RViz 2D Pose Estimate + AMCL), then Part 6 | `ros2 launch gas_robot_bringup 8_localization.launch.py map:=house1` | [8_localization.md](8_localization.md) | 🔶 M9.5 |
+| 7 | Mapping run by keyboard; records the button's position | `ros2 launch gas_robot_bringup 7_mapping_qr.launch.py name:=turtle1` | [7_mapping_qr.md](7_mapping_qr.md) | 🔶 M9.5 |
+| 8 | Localization on the saved map (RViz 2D Pose Estimate + AMCL), then Part 6 | `ros2 launch gas_robot_bringup 8_localization.launch.py map:=turtle1` | [8_localization.md](8_localization.md) | 🔶 M9.5 |
 
 ## Before running anything
 

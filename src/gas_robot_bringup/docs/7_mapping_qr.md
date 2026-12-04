@@ -13,10 +13,10 @@ Development PC, five terminals. In each: `cd ~/gas_response_robot && source inst
 
 | Terminal | Command | Wait for |
 |---|---|---|
-| 1 | `ros2 launch gas_robot_bringup 1_simulation.launch.py robot:=gas_robot odom:=none world:=house_qr x_pose:=-4.0 y_pose:=4.0 gui:=false` (Gazebo window off: lighter for the PC) | `Successfully spawned entity` |
+| 1 | `ros2 launch gas_robot_bringup 1_simulation.launch.py robot:=gas_robot odom:=none world:=turtlebot3_world_qr x_pose:=-2.0 y_pose:=-0.5` (add `gui:=false` when the PC is loaded) | `Successfully spawned entity` |
 | 2 | `ros2 launch gas_robot_bringup 3_slam_hector.launch.py odom:=hector` | map in RViz |
 | 3 | `ros2 launch gas_robot_bringup 2_rviz.launch.py layout:=button` | RViz with the camera image |
-| 4 | `ros2 launch gas_robot_bringup 7_mapping_qr.launch.py name:=house1` | `recording the target code` |
+| 4 | `ros2 launch gas_robot_bringup 7_mapping_qr.launch.py name:=turtle1` | `recording the target code` |
 | 5 | `export TURTLEBOT3_MODEL=waffle; ros2 run turtlebot3_teleop teleop_keyboard` | drive ([teleop guide](teleop.md)) |
 
 Drive slowly through every room, along its walls (w/x speed, a/d turn, s stop): the **map is
@@ -29,13 +29,21 @@ preferred, up to 2 m are used otherwise). Terminal 4 prints the recorded positio
 `target code at (3.906, -1.000) facing 180 deg (39 readings, 90 % within 1.2 cm)`; RViz shows
 it as a green plate with an arrow.
 
+World `turtlebot3_world_qr` (chosen by the user, M9.5): the TurtleBot3 arena with the target
+code on the north face and a decoy on the south face. **Do not drive between the pillars**:
+the gaps are 0.8 m and the robot is 0.4 m wide plus its arm — off the centre line it touched a
+pillar and tipped over in a test. Drive round the outer ring (about 1.2 m between the pillars
+and the wall); the LiDAR maps the middle from there. Pass the north face facing it for a few
+seconds so the camera reads the code at least 5 times. (`house_qr` works the same way but is
+large and has a long corridor where Hector drifted 10–24 cm.)
+
 Save (when the map is complete):
 
 ```bash
 ros2 service call /qr_mapper/save std_srvs/srv/Trigger
 ```
 
-Result in `maps/generated/house1/`: `map.yaml`, `map.pgm` (the map) and `qr_target.yaml` (the
+Result in `maps/generated/turtle1/`: `map.yaml`, `map.pgm` (the map) and `qr_target.yaml` (the
 code's centre `x`, `y` and facing direction `yaw` on that map, frame `map`). The map's
 origin is where the robot started this run (heading 0).
 

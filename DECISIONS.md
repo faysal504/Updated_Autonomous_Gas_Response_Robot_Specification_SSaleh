@@ -430,7 +430,8 @@ specification v1.0 PDF, **this log takes precedence**.
 ## D-017 — M9.5: map by keyboard and record the button; then localize on the saved map and go
 
 - **Date:** 2026-12-04
-- **Status:** Asked by the user; in progress (branch `m9.5-map-then-localize`)
+- **Status:** Asked by the user; phase 1 and phase 2 working in the TurtleBot3 arena; waiting for
+  the user's review (branch `m9.5-map-then-localize`)
 - **Goal (user):** phase 1 — the operator drives the robot by keyboard through the whole place;
   the map is saved and the target QR code's coordinates are located on it. Phase 2 — the robot
   is put anywhere in that place, the operator initialises its pose by hand, the robot knows
@@ -460,6 +461,18 @@ specification v1.0 PDF, **this log takes precedence**.
   mapping: Gazebo window off (RViz shows the robot, map and camera), `qr_detector` 2 images/s,
   turning 0.25 rad/s; leftover `static_transform_publisher` processes of old runs killed (they
   would also fight AMCL's map → odom).
+- **User's corrections and choices (2026-12-04, later):** the scanning is LiDAR-based and the
+  camera only checks for QR codes in passing (the operator route had stopped 6 s in front of
+  the code — removed; `qr_mapper` also takes readings from 1.5–2 m when no closer ones exist).
+  The user then drove phase 1 himself (Claude opened a keyboard window); after Hector losses in
+  the house (a fast turn; a jump in the east room) and the Gazebo/RViz windows closing by
+  themselves in VMware, the user chose a **simpler world: the TurtleBot3 arena**
+  (`worlds/turtlebot3_world_qr.world`, target on the north face). Second run: complete map,
+  Hector ≤ 10 cm (saved as `maps/generated/turtle1/`, force-added to Git); the code's position
+  from the first run (8 readings, < 1 cm; same start pose → same map frame).
+- **Phase 2 result:** random start (1.88, -0.27, -105°), click error 18 cm / 8° played by Claude;
+  AMCL refined it before moving; a chair appeared on the way and was avoided (10.8 cm); final
+  pose camera–code 0.3008 m, sideways 0.3 mm, 0.06°. `test_results/m95/README.md`.
 
 ---
 

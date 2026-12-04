@@ -13,11 +13,11 @@ Development PC, five terminals. In each: `cd ~/gas_response_robot && source inst
 
 | Terminal | Command | Wait for |
 |---|---|---|
-| 1 | `ros2 launch gas_robot_bringup 1_simulation.launch.py robot:=gas_robot odom:=none world:=house_qr x_pose:=5.0 y_pose:=1.5 yaw:=2.0` (any free place, any heading) | `Successfully spawned entity` |
-| 2 | `ros2 launch gas_robot_bringup 8_localization.launch.py map:=house1` | `Managed nodes are active` (map_server, amcl) |
+| 1 | `ros2 launch gas_robot_bringup 1_simulation.launch.py robot:=gas_robot odom:=none world:=turtlebot3_world_qr x_pose:=1.88 y_pose:=-0.27 yaw:=-1.83` (any free place, any heading) | `Successfully spawned entity` |
+| 2 | `ros2 launch gas_robot_bringup 8_localization.launch.py map:=turtle1` | `Managed nodes are active` (map_server, amcl); AMCL then asks for the initial pose |
 | 3 | `ros2 launch gas_robot_bringup 2_rviz.launch.py layout:=button` | the saved map in RViz |
-| 4 | `ros2 launch gas_robot_bringup 4_navigation.launch.py robot:=gas_robot` | `Managed nodes are active` |
-| 5 | `ros2 launch gas_robot_bringup 6_qr_button.launch.py qr_file:=house1` | robot starts moving |
+| 4 | `ros2 launch gas_robot_bringup 4_navigation.launch.py robot:=gas_robot` | finishes starting only after the click below (it waits for `map → base_link`) |
+| 5 | `ros2 launch gas_robot_bringup 6_qr_button.launch.py qr_file:=turtle1` | robot starts moving |
 
 Between terminals 4 and 5, in RViz: press **2D Pose Estimate**, click on the map where the
 robot is and drag in the direction it faces. The laser scan (red) should then lie on the
@@ -47,8 +47,9 @@ click error (±0.2 m, ±10°); `scripts/qr_button_test.py` plays the RViz click 
 chair on the robot's way while it drives:
 
 ```bash
-python3 scripts/m95_make_starts.py house1 6 --seed 7 --origin -4.0 4.0
-python3 scripts/qr_button_test.py scripts/scenarios/m95_loc_1.yaml test_results/m95/localize.csv
+python3 scripts/m95_make_starts.py turtle1 4 --seed 7 --origin -2.0 -0.5 \
+    --world turtlebot3_world_qr --min-from-target 2.0 --chair-ahead 1.0
+python3 scripts/qr_button_test.py scripts/scenarios/m95_turtle1_2.yaml test_results/m95/localize.csv
 ```
 
 Results: `test_results/m95/README.md`.

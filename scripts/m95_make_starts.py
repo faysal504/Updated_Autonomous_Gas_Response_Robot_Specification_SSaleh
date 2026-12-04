@@ -8,7 +8,8 @@ heading, and a random "2D Pose Estimate" click error (as a person clicking in RV
 scripts/scenarios/m95_loc_<i>.yaml.
 
 Usage (development PC, after the mapping run):
-  python3 scripts/m95_make_starts.py m95_house 6 --seed 7 --origin -4.0 4.0 --world house_qr
+  python3 scripts/m95_make_starts.py turtle1 4 --seed 7 --origin -2.0 -0.5 \
+      --world turtlebot3_world_qr --min-from-target 2.0 --chair-ahead 1.0 [--user-clicks]
   --origin = the mapping run's start in the world (the saved map starts there, heading 0)
 """
 
@@ -24,6 +25,17 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAPS = os.path.expanduser('~/gas_response_robot/maps/generated')
 
+# the QR plates of each world (for the true result only; they are part of the world file)
+WORLD_PLATES = {
+    'house_qr': [{'name': 'qr_gas_button', 'at': [-0.125, 3.0], 'yaw_deg': 180},
+                 {'name': 'qr_fire_extinguisher', 'at': [-0.125, 3.55], 'yaw_deg': 180},
+                 {'name': 'qr_electrical_panel', 'at': [-0.125, 1.9], 'yaw_deg': 180},
+                 {'name': 'qr_gas_meter', 'at': [-1.5, 5.2], 'yaw_deg': -90}],
+    'turtlebot3_world_qr': [{'name': 'qr_gas_button', 'at': [0.55, 2.54], 'yaw_deg': -90},
+                            {'name': 'qr_fire_extinguisher', 'at': [-0.55, -2.54],
+                             'yaw_deg': 90}],
+}
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -35,6 +47,10 @@ def main():
     ap.add_argument('--clearance', type=float, default=0.55)
     ap.add_argument('--min-from-target', type=float, default=2.5,
                     help='starts at least this far from the code (a real trip)')
+    ap.add_argument('--chair-ahead', type=float, default=1.2,
+                    help='the chair appears this far in front of the robot while it drives')
+    ap.add_argument('--user-clicks', action='store_true',
+                    help='the person clicks "2D Pose Estimate" in RViz (the test does not)')
     a = ap.parse_args()
     folder = os.path.join(MAPS, a.map)
     with open(os.path.join(folder, 'map.yaml')) as f:
@@ -62,23 +78,21 @@ def main():
             continue                                  # spread the starts out
         picks.append((mx, my, float(dist[rows[i], cols[i]])))
     for k, (mx, my, room) in enumerate(picks, 1):
-        wx, wy = round(mx + a.origin[0], 2), round(my + a.origin[1], 2)
+        wx, wy = round(float(mx) + a.origin[0], 2), round(float(my) + a.origin[1], 2)
         yaw_deg = rng.randrange(-180, 180, 5)
         err = [round(rng.uniform(-0.2, 0.2), 2), round(rng.uniform(-0.2, 0.2), 2),
                rng.randrange(-10, 11)]
         scen = {
             'world': a.world, 'start': [wx, wy], 'start_yaw_deg': yaw_deg,
             'expect': 'succeed', 'true_target': 'qr_gas_button', 'qr_file': a.map,
-            'localize': {'map_origin': list(a.origin), 'click_error': err},
-            'plates': [{'name': 'qr_gas_button', 'at': [-0.125, 3.0], 'yaw_deg': 180},
-                       {'name': 'qr_fire_extinguisher', 'at': [-0.125, 3.55], 'yaw_deg': 180},
-                       {'name': 'qr_electrical_panel', 'at': [-0.125, 1.9], 'yaw_deg': 180},
-                       {'name': 'qr_gas_meter', 'at': [-1.5, 5.2], 'yaw_deg': -90}],
+            'localize': ({'map_origin': list(a.origin), 'click': False} if a.user_clicks
+                         else {'map_origin': list(a.origin), 'click_error': err}),
+            'plates_in_world': True, 'plates': WORLD_PLATES[a.world],
             # a chair appears on the way (dynamic obstacle) once the robot drives to the code
-            'during': [{'when_state': 'APPROACH', 'spawn': 'chair_on_the_way', 'ahead_m': 1.2,
-                        'after_s': 8}],
+            'during': [{'when_state': 'APPROACH', 'spawn': 'chair_on_the_way',
+                        'ahead_m': a.chair_ahead, 'after_s': 8}],
             'timeout_s': 900}
-        path = os.path.join(HERE, 'scenarios', f'm95_loc_{k}.yaml')
+        path = os.path.join(HERE, 'scenarios', f'm95_{a.map}_{k}.yaml')
         with open(path, 'w') as f:
             f.write(f'# M9.5 phase 2, random start {k} of {a.count} (m95_make_starts.py, seed '
                     f'{a.seed}): the robot starts here on the saved map {a.map}, the operator '
