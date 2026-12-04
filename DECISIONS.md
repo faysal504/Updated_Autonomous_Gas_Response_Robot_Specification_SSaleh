@@ -403,8 +403,9 @@ specification v1.0 PDF, **this log takes precedence**.
   RANSAC wall line (a corner mixed two walls); approach distance down to 0.45 m where 1 m is not
   free; search along the wall (±0.7, ±1.4 m); 10 s limit for Nav2 to accept a goal and a
   no-progress watchdog (once Nav2 never answered: 600 s standing); the first wall-side guess kept
-  until the wall is mapped; A* waypoints on the SLAM map for goals beyond Nav2's rolling 20 m
-  window (big building: "approach pose not reachable"); **hysteresis** for the approach goal
+  until the wall is mapped; A* waypoints on the SLAM map for far goals (big building: Nav2
+  aborted a goal 22 m away 4 times; first explained as Nav2's rolling 20 m window — wrong, the
+  global costmap covers the whole Hector map since D-014; the real cause was not checked); **hysteresis** for the approach goal
   (it jumped 1 m back and forth next to a chair, 52 new goals in 600 s — the oscillation the
   user saw); backing off instead of big turns next to a wall; slowing down near obstacles
   (stopped 2.2 cm from a chair leg at full speed).
@@ -425,6 +426,40 @@ specification v1.0 PDF, **this log takes precedence**.
   it ends FAILED (blocked) — and once Nav2 climbed an object there (tilt 27.8°, the open M5.8
   problem of gaps narrower than the robot); Hector drifted 30–34 cm over the 28 m big-building
   way (the alignment is relative and was still within 0.4 cm).
+
+## D-017 — M9.5: map by keyboard and record the button; then localize on the saved map and go
+
+- **Date:** 2026-12-04
+- **Status:** Asked by the user; in progress (branch `m9.5-map-then-localize`)
+- **Goal (user):** phase 1 — the operator drives the robot by keyboard through the whole place;
+  the map is saved and the target QR code's coordinates are located on it. Phase 2 — the robot
+  is put anywhere in that place, the operator initialises its pose by hand, the robot knows
+  where it is and goes to the code as in M5.9 N, with obstacle avoidance and a changing world
+  (chairs, as in M5.8).
+- **Phase 1 (Part 7):** `teleop_keyboard` + Hector (`odom:=hector`) + `qr_detector` + new
+  `qr_mapper`: every target reading put on the map (TF at the image time); position = median of
+  readings within 1.5 m; facing direction from the map's wall line; on request saves
+  `maps/generated/<name>/map.yaml|pgm` and `qr_target.yaml`.
+- **Phase 2 (Part 8), the user's choice:** the operator gives the pose with RViz "2D Pose
+  Estimate" and AMCL refines it on the saved map (chosen over global localization without help).
+  The robot has no wheel encoders and no IMU, so AMCL's motion input is Hector run as **LiDAR
+  odometry** in its own frame (`hector_map`, `/hector/map`; no TF; `initialpose` remapped so an
+  RViz click does not reset it) + `hector_odometry` (odom → base_footprint). Nav2 plans on the
+  saved map (static layer) plus the live LiDAR (obstacle layer: new chairs). `button_approach`
+  asks AMCL for a few no-motion updates before it moves (AMCL otherwise updates only after
+  0.25 m / 0.2 rad). Part 6 reads the code from `qr_target.yaml` (`qr_file:=`).
+- **Testing (user):** Claude plays the operator — the real `turtlebot3_teleop teleop_keyboard`
+  driven through a pseudo-terminal (`scripts/keyboard_operator.py`), and the RViz click as the
+  same `/initialpose` message with a human-like error (±0.2 m, ±10°) at random start poses
+  (`scripts/m95_make_starts.py`).
+- **Found so far:** the keyboard program ramps the speed (stopping from 0.18 m/s took 3.6 s):
+  the operator drives at 0.10 m/s, stops before turning and turns with hysteresis (it drove
+  circles, then turned left and right in turn). Hector lost its pose in two mapping tries (at a
+  door; after 1.1 m of a slow turn: heading spun 180° in 3 s while the robot stood) with a load
+  of 9–16 on 4 cores. The user cannot close Firefox in the VM (~50 % CPU). Lighter load for
+  mapping: Gazebo window off (RViz shows the robot, map and camera), `qr_detector` 2 images/s,
+  turning 0.25 rad/s; leftover `static_transform_publisher` processes of old runs killed (they
+  would also fight AMCL's map → odom).
 
 ---
 

@@ -19,8 +19,15 @@ The robot starts moving as soon as this launch file runs.
 Run (house with the QR plates, robot started at (-4.0, 4.0)):
   ros2 launch gas_robot_bringup 6_qr_button.launch.py target_x:=-0.125 target_y:=3.0
 
+On a map saved by Part 7 (M9.5, phase 2, with Part 8 localization), the position comes from
+the mapping run instead:
+  ros2 launch gas_robot_bringup 6_qr_button.launch.py qr_file:=m95_house
+
 Options:
-  target_x:=  target_y:=      position of the code on the wall [m] (required)
+  qr_file:=<name or path>     maps/generated/<name>/qr_target.yaml (or a path): the code's
+                              position and facing direction on the saved map (frame map);
+                              replaces target_x / target_y / target_yaw / coordinates
+  target_x:=  target_y:=      position of the code on the wall [m] (required without qr_file)
   coordinates:=world          world: Gazebo world coordinates; converted to the Hector map with
                               start_x / start_y (Hector's map starts at the robot's start pose,
                               heading 0). map: already in the map frame (real robot)
@@ -55,10 +62,26 @@ def start_nodes(context):
             return default
         return float(value)
 
-    tx, ty = number('target_x'), number('target_y')
-    tyaw = number('target_yaw', float('nan'))
-    frame = LaunchConfiguration('coordinates').perform(context)
-    if frame == 'world':
+    qr_file = LaunchConfiguration('qr_file').perform(context).strip()
+    if qr_file:
+        path = os.path.expanduser(qr_file)
+        if '/' not in qr_file:
+            path = os.path.join(os.path.expanduser('~/gas_response_robot/maps/generated'),
+                                qr_file)
+        if os.path.isdir(path):
+            path = os.path.join(path, 'qr_target.yaml')
+        with open(path) as f:
+            qr = yaml.safe_load(f)
+        tx, ty, tyaw = float(qr['x']), float(qr['y']), float(qr['yaw'])
+        frame = 'map'
+        print(f'[6_qr_button] target from {path}')
+    else:
+        tx, ty = number('target_x'), number('target_y')
+        tyaw = number('target_yaw', float('nan'))
+        frame = LaunchConfiguration('coordinates').perform(context)
+    if qr_file:
+        pass
+    elif frame == 'world':
         sx, sy = number('start_x'), number('start_y')
         tx, ty = tx - sx, ty - sy
     elif frame != 'map':
@@ -83,6 +106,9 @@ def start_nodes(context):
 def generate_launch_description():
     bringup_dir = get_package_share_directory('gas_robot_bringup')
     return LaunchDescription([
+        DeclareLaunchArgument('qr_file', default_value='',
+                              description='qr_target.yaml of a mapping run (Part 7): name in '
+                                          'maps/generated/ or path'),
         DeclareLaunchArgument('target_x', default_value='',
                               description='code position x [m] (required)'),
         DeclareLaunchArgument('target_y', default_value='',

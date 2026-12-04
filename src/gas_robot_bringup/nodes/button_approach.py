@@ -8,7 +8,7 @@ target_y; in the simulation: world coordinates minus the start pose, see Part 6)
                (closer, down to `min_approach_distance`, where there is no room), avoiding
                obstacles. "In front" = on the free side of the wall the button is on; the wall
                direction comes from the SLAM map around the position. Goals further than
-               `far_goal_distance` (beyond Nav2's rolling costmap) are reached waypoint by
+               `far_goal_distance` (Nav2 aborted a 22 m goal) are reached waypoint by
                waypoint along an A* path on the SLAM map. The camera works all the time: as
                soon as it reads the target code, its measured position replaces the given one
                and Nav2 gets the corrected goal (LiDAR and camera together, Nav2 drives).
@@ -61,6 +61,7 @@ from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profi
 from rclpy.time import Time
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
+from std_srvs.srv import Empty
 from tf2_ros import Buffer, TransformListener
 from visualization_msgs.msg import Marker, MarkerArray
 
@@ -125,6 +126,7 @@ class ButtonApproach(Node):
         self.nav2_lateral = float(p('align_nav2_above_lateral', 0.30).value)
         self.nav2_yaw = math.radians(float(p('align_nav2_above_yaw_deg', 35.0).value))
         self.goal_checker = p('goal_checker', 'general_goal_checker').value
+        self.nomotion_updates = int(p('localization_nomotion_updates', 15).value)
         offsets = p('wall_search_offsets', [0.7, -0.7, 1.4, -1.4]).value
         self.wall_search = [float(v) for v in offsets]
         self.wall_normal = None
@@ -163,6 +165,8 @@ class ButtonApproach(Node):
         # Nav2 goal tolerance is tightened during ALIGN only (and restored afterwards)
         self.set_params = self.create_client(SetParameters, 'controller_server/set_parameters')
         self.get_params = self.create_client(GetParameters, 'controller_server/get_parameters')
+        # AMCL (Part 8, saved map): refine the operator's "2D Pose Estimate" before moving
+        self.nomotion = self.create_client(Empty, 'request_nomotion_update')
         self.result = {}
 
     # ------------------------------------------------------------------ inputs
@@ -427,8 +431,10 @@ class ButtonApproach(Node):
         `coarse_cell` cells: A* over free and unknown cells (unknown costs a little more),
         occupied cells grown by `coarse_inflation`. None when there is no way.
 
-        Used for goals beyond Nav2's rolling global costmap (20 m x 20 m, D-010): Nav2 cannot
-        plan to them, so it gets intermediate goals along this path."""
+        Used for far goals: Nav2 aborted a goal 22 m away in the big building 4 times (first
+        explained as the 20 m rolling costmap of D-010 - wrong, the global costmap covers the
+        whole SLAM map since D-014; cause not checked), so it gets intermediate goals along this
+        path."""
         g = self.grid
         if g is None:
             return None
@@ -647,12 +653,31 @@ class ButtonApproach(Node):
             if not self.nav.wait_for_server(timeout_sec=1.0):
                 missing.append('Nav2 navigate_to_pose (Part 4)')
             if not missing:
+                self.refine_localization()
                 return
             if time.time() - last_report > 15.0:
                 last_report = time.time()
                 self.status('WAITING', f'{time.time() - started:.0f} s, still missing: '
                             + ', '.join(missing))
             time.sleep(0.5)
+
+    def refine_localization(self):
+        """With AMCL running (Part 8): let it update without motion a few times, so the pose
+        the operator clicked in RViz is refined before the robot moves (AMCL otherwise
+        updates only after 0.25 m / 0.2 rad of motion)."""
+        if not self.nomotion.wait_for_service(timeout_sec=1.0):
+            return                       # SLAM (Part 3): nothing to refine
+        before = self.robot_pose()
+        for _ in range(self.nomotion_updates):
+            fut = self.nomotion.call_async(Empty.Request())
+            end = time.time() + 2.0
+            while rclpy.ok() and not fut.done() and time.time() < end:
+                time.sleep(0.02)
+            self.sleep(0.4)
+        after = self.robot_pose()
+        self.status('WAITING', f'localization refined on the saved map: moved '
+                    f'{math.hypot(after[0] - before[0], after[1] - before[1]) * 100:.1f} cm, '
+                    f'{math.degrees(wrap(after[2] - before[2])):+.1f} deg')
 
     def nav_goal(self, goal):
         msg = NavigateToPose.Goal()

@@ -47,8 +47,9 @@ button_approach:
                              # moved less than 0.10 m for this long
     wall_search_offsets: [0.7, -0.7, 1.4, -1.4]  # [m] SEARCH: after turning, look again from
                              # these places along the wall (the given position may be wrong)
-    far_goal_distance: 8.0   # [m] goals further away than this are beyond Nav2's rolling
-                             # global costmap (20 m x 20 m): the robot drives there from
+    far_goal_distance: 8.0   # [m] goals further away than this (Nav2 aborted a goal 22 m away
+                             # in the big building 4 times, cause not checked): the robot
+                             # drives there from
     waypoint_distance: 7.0   # [m] waypoint to waypoint (this far ahead) along a path planned
     coarse_cell: 0.2         # [m] on the SLAM map coarsened to this cell size (A*; unknown
     coarse_inflation: 0.35   # [m] cells allowed; obstacles grown by this)

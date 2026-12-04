@@ -1,0 +1,61 @@
+# M9.5 phase 1: the route the "operator" (scripts/keyboard_operator.py) drives with the keyboard
+# through the house of worlds/house_qr.world (target code on the east wall of the large room at
+# (-0.125, 3.0), three decoys). A LiDAR scanning route: it goes round every room near its walls
+# and never stops for the code - the camera only checks for QR codes in passing (user,
+# 2026-12-04: a first version stopped 6 s in front of the code, as if the operator already knew
+# where it was). World coordinates; the robot starts at (-4.0, 4.0), heading 0
+# (Part 1 world:=house_qr x_pose:=-4.0 y_pose:=4.0). Rooms and openings from the
+# turtlebot3_house model: large room x -5.1..-0.13, y -0.1..5.2 (table at (-2.66, 2.42));
+# door to the top-left room in its west wall (y 2.1..4.5); 0.9 m door from there to the
+# bottom-left room (x -6.76..-5.86, y 0.92); corridor y -0.1..0.85 to the east room (door at
+# x 2.3); middle room door x 2.3, y 4.2..5.1; south-east room door x 5.8..6.7, y -0.17.
+world: house_qr
+start: [-4.0, 4.0]
+points:
+  # large room
+  - {at: [-3.0, 4.3]}
+  - {at: [-1.0, 3.0]}
+  - {at: [-1.0, 1.0]}
+  - {at: [-3.0, 0.6]}
+  - {at: [-4.4, 0.6]}
+  - {at: [-4.4, 2.6]}
+  - {at: [-4.6, 3.3]}
+  # top-left room
+  - {at: [-5.8, 3.3]}
+  - {at: [-6.5, 3.6]}
+  - {at: [-6.5, 2.2]}
+  # bottom-left room through the 0.9 m door
+  - {at: [-6.31, 1.6]}
+  - {at: [-6.31, 0.2]}
+  - {at: [-6.4, -1.5]}
+  - {at: [-6.4, -3.0]}
+  - {at: [-6.4, -1.5]}
+  - {at: [-6.31, 0.2]}
+  - {at: [-6.31, 1.6]}
+  - {at: [-5.8, 3.3]}
+  # back through the large room to the corridor
+  - {at: [-4.6, 3.3]}
+  - {at: [-4.4, 0.5]}
+  - {at: [-1.0, 0.4]}
+  - {at: [1.8, 0.38]}
+  # east room
+  - {at: [3.0, 0.4]}
+  - {at: [3.2, 1.5]}
+  - {at: [6.5, 1.0]}
+  - {at: [6.8, 3.0]}
+  - {at: [6.5, 4.3]}
+  - {at: [3.3, 4.5]}
+  # middle room
+  - {at: [1.5, 4.6]}
+  - {at: [1.0, 3.0]}
+  - {at: [1.5, 4.6]}
+  - {at: [3.3, 4.5]}
+  # south-east room
+  - {at: [6.2, 0.4]}
+  - {at: [6.2, -0.8]}
+  - {at: [5.5, -2.0]}
+  - {at: [5.5, -4.5]}
+  - {at: [5.5, -2.0]}
+  - {at: [6.2, -0.8]}
+  - {at: [6.2, 0.4]}
+  - {at: [3.5, 1.5]}

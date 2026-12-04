@@ -15,10 +15,18 @@ For one scenario file (scripts/scenarios/qr_*.yaml) the script:
 
 Scenario keys: world, start, target, expect (succeed | not_found | fail_safe), true_target,
 plates [{name, model (default = name), at, yaw_deg}], chairs [{name, at}], optional
-during [{when_state: ALIGN, spawn: <name>, ahead_m: 0.4}] (a chair put in front of the robot,
-its centre ahead_m in front of the robot's front, the first time that state is reported),
+during [{when_state: ALIGN, spawn: <name>, ahead_m: 0.4, after_s: 0}] (a chair put in front
+of the robot, its centre ahead_m in front of the robot's front, after_s seconds after that state
+is first reported),
 target_yaw, timeout_s. fail_safe = the robot cannot do it: pass when it ends FAILED or
 TARGET_NOT_FOUND without contact.
+
+M9.5 phase 2 (localization on a saved map; Parts 1 + 8 + 4 running instead of 1 + 3 + 4):
+  localize: {map_origin: [x, y], click_error: [dx, dy, dyaw_deg]}
+      the test plays the operator's RViz "2D Pose Estimate": it publishes /initialpose at the
+      robot's true pose on the saved map (world minus map_origin = the mapping run's start,
+      heading 0) plus click_error; AMCL's error is measured from then on
+  qr_file: <name>   Part 6 takes the code's position from the mapping run (no target key)
 
 Usage (development PC; fresh start of Parts 1, 3, 4 for every run, robot not moved):
   ros2 launch gas_robot_bringup 1_simulation.launch.py robot:=gas_robot odom:=none \\
@@ -44,6 +52,7 @@ import numpy as np
 import rclpy
 import yaml
 from gazebo_msgs.srv import SpawnEntity
+from geometry_msgs.msg import PoseWithCovarianceStamped
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import Image
 from rclpy.node import Node
@@ -120,6 +129,11 @@ class Watcher(Node):
                        durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.image = None
         self.create_subscription(Image, 'qr/image_annotated', self.on_image, 2)
+        self.origin = None             # M9.5: map frame = world shifted by this (mapping start)
+        self.amcl = None
+        self.loc_err = []              # (sim time, position error, heading error) of AMCL
+        self.create_subscription(PoseWithCovarianceStamped, 'amcl_pose', self.on_amcl, 10)
+        self.pub_initial = self.create_publisher(PoseWithCovarianceStamped, 'initialpose', 10)
         self.spawn = self.create_client(SpawnEntity, '/spawn_entity')
         self.tf = Buffer()
         self.tfl = TransformListener(self.tf, self)
@@ -139,6 +153,34 @@ class Watcher(Node):
 
     def on_image(self, msg):
         self.image = msg
+
+    def on_amcl(self, msg):
+        p = msg.pose.pose
+        self.amcl = (p.position.x, p.position.y, yaw_of(p.orientation))
+        if self.origin is not None and self.truth is not None:
+            tx, ty = self.truth[0] - self.origin[0], self.truth[1] - self.origin[1]
+            self.loc_err.append((self.get_clock().now().nanoseconds * 1e-9,
+                                 math.hypot(self.amcl[0] - tx, self.amcl[1] - ty),
+                                 abs(math.degrees(wrap(self.amcl[2] - self.truth[2])))))
+
+    def click_initial_pose(self, origin, error):
+        """What RViz "2D Pose Estimate" sends: the clicked pose with RViz's covariance."""
+        x = self.truth[0] - origin[0] + error[0]
+        y = self.truth[1] - origin[1] + error[1]
+        yaw = self.truth[2] + math.radians(error[2])
+        msg = PoseWithCovarianceStamped()
+        msg.header.frame_id = 'map'
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.pose.pose.position.x, msg.pose.pose.position.y = x, y
+        msg.pose.pose.orientation.z = math.sin(yaw / 2)
+        msg.pose.pose.orientation.w = math.cos(yaw / 2)
+        msg.pose.covariance[0] = msg.pose.covariance[7] = 0.25
+        msg.pose.covariance[35] = 0.06853891945200942
+        while self.pub_initial.get_subscription_count() == 0:
+            self.wait(0.5)
+        self.pub_initial.publish(msg)
+        print(f'  2D Pose Estimate clicked at ({x:.2f}, {y:.2f}) {math.degrees(yaw):.0f} deg '
+              f'(error {error[0]:+.2f} m, {error[1]:+.2f} m, {error[2]:+.0f} deg)', flush=True)
 
     def save_image(self, path):
         m = self.image
@@ -233,11 +275,20 @@ def main():
     w.wait(2.0)
     events = list(scen.get('during', []) or [])
 
-    tx, ty = scen['target']
-    args = ['ros2', 'launch', 'gas_robot_bringup', '6_qr_button.launch.py',
-            f'target_x:={tx}', f'target_y:={ty}', f'start_x:={sx}', f'start_y:={sy}']
-    if scen.get('target_yaw') is not None:
-        args.append(f"target_yaw:={math.radians(scen['target_yaw'])}")
+    loc = scen.get('localize')
+    if loc:
+        w.origin = tuple(loc['map_origin'])
+        w.click_initial_pose(w.origin, loc.get('click_error', [0.0, 0.0, 0.0]))
+        w.wait(2.0)
+    if scen.get('qr_file'):
+        args = ['ros2', 'launch', 'gas_robot_bringup', '6_qr_button.launch.py',
+                f"qr_file:={scen['qr_file']}"]
+    else:
+        tx, ty = scen['target']
+        args = ['ros2', 'launch', 'gas_robot_bringup', '6_qr_button.launch.py',
+                f'target_x:={tx}', f'target_y:={ty}', f'start_x:={sx}', f'start_y:={sy}']
+        if scen.get('target_yaw') is not None:
+            args.append(f"target_yaw:={math.radians(scen['target_yaw'])}")
     part6_log = open(f'{stem}_{name}_run{run}_part6.log', 'w')
     part6 = subprocess.Popen(args, stdout=part6_log, stderr=subprocess.STDOUT,
                              start_new_session=True)
@@ -250,6 +301,10 @@ def main():
             break
         for ev in list(events):
             if w.status and w.status['state'] == ev['when_state']:
+                now = w.get_clock().now().nanoseconds * 1e-9
+                ev.setdefault('seen_at', now)
+                if now - ev['seen_at'] < float(ev.get('after_s', 0.0)):
+                    continue
                 events.remove(ev)
                 rx, ry, ryaw = w.truth
                 front = max(x for x, _ in FOOTPRINT)
@@ -283,13 +338,22 @@ def main():
 
     # Hector's pose error at the end (map frame starts at the true start pose, heading 0)
     hector_err = ''
+    origin = w.origin if w.origin is not None else start_truth[:2]
     try:
         t = w.tf.lookup_transform('map', 'base_footprint', rclpy.time.Time())
-        hx = start_truth[0] + t.transform.translation.x
-        hy = start_truth[1] + t.transform.translation.y
+        hx = origin[0] + t.transform.translation.x
+        hy = origin[1] + t.transform.translation.y
         hector_err = round(math.hypot(hx - robot[0], hy - robot[1]), 4)
     except Exception:
         pass
+    loc_cols = {}
+    if w.loc_err:
+        first = w.loc_err[0]
+        loc_cols = {'amcl_first_error_m': round(first[1], 3),
+                    'amcl_first_error_deg': round(first[2], 1),
+                    'amcl_max_error_m': round(max(e[1] for e in w.loc_err), 3),
+                    'amcl_last_error_m': round(w.loc_err[-1][1], 3),
+                    'amcl_last_error_deg': round(w.loc_err[-1][2], 2)}
 
     # which plate does the robot face? (smallest sideways offset among plates in front)
     faced, best = '', None
@@ -303,7 +367,7 @@ def main():
            'time_s': round(elapsed, 1), 'distance_driven_m': round(w.dist, 2),
            'max_tilt_deg': round(w.max_tilt, 2), 'faced_plate': faced,
            'min_chair_clearance_m': (round(w.min_clearance, 3) if w.legs else ''),
-           'hector_error_m': hector_err,
+           'hector_error_m': hector_err, **loc_cols,
            'final_x': round(robot[0], 3), 'final_y': round(robot[1], 3),
            'final_yaw_deg': round(math.degrees(robot[2]), 2)}
     target = next((p for p in scen.get('plates', []) if p['name'] == scen.get('true_target')),
@@ -332,7 +396,8 @@ def main():
             'distance_error_m', 'lateral_error_m', 'yaw_error_deg', 'robot_says_distance_error_m',
             'robot_says_lateral_error_m', 'robot_says_yaw_error_deg', 'robot_says_step',
             'time_s', 'distance_driven_m', 'max_tilt_deg', 'min_chair_clearance_m',
-            'hector_error_m', 'final_x',
+            'hector_error_m', 'amcl_first_error_m', 'amcl_first_error_deg', 'amcl_max_error_m',
+            'amcl_last_error_m', 'amcl_last_error_deg', 'final_x',
             'final_y', 'final_yaw_deg', 'detail']
     new = not os.path.exists(out_path)
     with open(out_path, 'a', newline='') as f:

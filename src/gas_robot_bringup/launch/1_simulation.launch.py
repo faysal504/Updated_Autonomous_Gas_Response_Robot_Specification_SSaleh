@@ -23,6 +23,7 @@ Options (all optional):
                                turtlebot3_gazebo, e.g. world:=turtlebot3_world_closed_bay or
                                world:=turtlebot3_house. A full path to a .world file also works.
   x_pose:=-2.0 y_pose:=-0.5    robot start position in metres
+  yaw:=0.0                     robot start heading in radians (M9.5: random start poses)
   gui:=false                   no Gazebo 3D window (simulation still runs; lighter on the PC)
   lidar:=c1                    LiDAR of the simulated robot (default c1):
                                  c1  = RPLIDAR C1 specification, the project's real LiDAR:
@@ -172,6 +173,7 @@ def spawn_robot(context):
             '-x', LaunchConfiguration('x_pose').perform(context),
             '-y', LaunchConfiguration('y_pose').perform(context),
             '-z', '0.01',
+            '-Y', LaunchConfiguration('yaw').perform(context),
             '-timeout', SPAWN_TIMEOUT,
         ],
         output='screen')]
@@ -205,6 +207,9 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'y_pose', default_value='-0.5',
             description='Robot start Y position [m]'),
+        DeclareLaunchArgument(
+            'yaw', default_value='0.0',
+            description='Robot start heading [rad]'),
         DeclareLaunchArgument(
             'gui', default_value='true',
             description='Open the Gazebo 3D window (false = lighter on the PC)'),

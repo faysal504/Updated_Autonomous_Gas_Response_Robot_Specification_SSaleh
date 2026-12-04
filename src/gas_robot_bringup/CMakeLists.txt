@@ -26,5 +26,9 @@ install(PROGRAMS nodes/button_approach.py
   DESTINATION lib/${PROJECT_NAME}
   RENAME button_approach
 )
+install(PROGRAMS nodes/qr_mapper.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME qr_mapper
+)
 
 ament_package()
