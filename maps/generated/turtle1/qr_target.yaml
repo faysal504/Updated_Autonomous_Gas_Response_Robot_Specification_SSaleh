@@ -1,0 +1,15 @@
+frame: map
+x: 2.548
+y: 3.043
+yaw: -1.6057
+yaw_deg: -92.0
+readings: 8
+spread_90_m: 0.018
+direction_from: map wall line
+farthest_reading_m: 1.96
+map: map.yaml
+note: 'centre of the target QR code on the wall, in the frame of map.yaml; yaw = direction
+  the code faces (into the room). Taken from the user''s FIRST mapping run on
+  turtlebot3_world_qr (2026-12-04, 8 readings; true centre on the map (2.550, 3.035): error
+  under 1 cm); this map is from the second run, which read the code only twice. Both runs
+  started at the same pose (world (-2.0, -0.5), heading 0), so their map frames are the same.'

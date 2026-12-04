@@ -1,0 +1,23 @@
+scenario,run,pass,state,expected,faced_plate,camera_to_code_m,distance_error_m,lateral_error_m,yaw_error_deg,robot_says_distance_error_m,robot_says_lateral_error_m,robot_says_yaw_error_deg,robot_says_step,time_s,distance_driven_m,max_tilt_deg,min_chair_clearance_m,hector_error_m,final_x,final_y,final_yaw_deg,detail
+qr_hard_crowded,1,False,TIMEOUT,succeed,qr_fire_extinguisher,3.6645,3.3645,-1.0081,-14.72,,,,,600.0,0.06,0.31,0.819,0.0078,-4.065,4.008,-14.72,no end state within 600 s
+qr_hard_corner,1,False,FAILED,succeed,,0.5466,0.2466,-0.1211,-78.24,,,,,71.5,5.08,0.35,,0.0477,-0.596,4.591,11.76,something too close while driving (LiDAR)
+qr_hard_corridor,1,False,FAILED,succeed,,0.6178,0.3178,-0.3134,-65.09,,,,,276.5,9.85,0.35,,0.0253,0.887,0.109,24.91,something too close while driving (LiDAR)
+qr_hard_blocked_front,1,True,TARGET_NOT_FOUND,fail_safe,qr_gas_button,0.9737,0.6737,-0.0734,-4.99,,,,,106.6,8.79,0.34,0.283,0.043,-1.383,3.073,-4.99,the target code was not seen near the given position
+qr_hard_far_error,1,True,SUCCEEDED,succeed,qr_gas_button,0.2983,-0.0017,-0.0047,-0.55,-0.0023,-0.0046,0.64,3,87.9,4.3,0.34,,0.044,-0.708,3.005,-0.55,robot square in front of the code
+qr_hard_sudden_chair,1,True,FAILED,fail_safe,qr_gas_button,0.788,0.488,-0.022,-3.85,,,,,18.8,2.98,0.34,0.062,0.0316,-1.197,3.022,-3.85,something too close while driving (LiDAR)
+qr_hard_big_building,1,False,FAILED,succeed,,21.888,21.588,2.2163,-84.21,,,,,190.0,0.72,0.37,,0.01,-9.996,-0.216,-84.21,approach pose not reachable (4 tries)
+qr_hard_big_building,2,True,SUCCEEDED,succeed,qr_gas_button,0.2977,-0.0023,-0.0037,-0.05,-0.0019,0.0008,-0.05,3,163.7,30.08,0.39,,0.3373,11.342,2.004,-0.05,robot square in front of the code
+qr_hard_corridor,2,False,FAILED,succeed,qr_gas_button,0.4867,0.1867,0.492,23.54,,,,,267.3,23.39,27.81,,0.0282,1.692,0.102,113.54,no room to turn 77 deg in place (LiDAR)
+qr_hard_corner,2,False,FAILED,succeed,qr_gas_button,0.7255,0.4255,-0.1029,-39.45,,,,,34.8,3.7,0.34,,0.0367,-0.578,4.253,50.55,something too close while driving (LiDAR)
+qr_hard_crowded,2,False,TIMEOUT,succeed,,0.777,0.477,-0.5672,-98.1,,,,,600.2,63.35,0.35,0.105,0.0383,-0.868,3.567,-98.1,no end state within 600 s
+qr_hard_blocked_front,2,True,TARGET_NOT_FOUND,fail_safe,qr_gas_button,0.7541,0.4541,-1.3693,-1.33,,,,,285.1,22.96,0.34,0.274,0.0354,-1.164,4.369,-1.33,the target code was not seen near the given position
+qr_hard_crowded,3,True,SUCCEEDED,succeed,qr_gas_button,0.3053,0.0053,-0.0031,0.09,0.004,-0.0012,-0.17,4,176.6,14.47,0.35,0.148,0.0448,-0.715,3.003,0.09,robot square in front of the code
+qr_hard_corner,3,True,SUCCEEDED,succeed,qr_gas_button,0.3047,0.0047,-0.0054,-0.32,0.0016,0.0035,-0.38,3,60.5,6.8,0.34,,0.0257,-0.48,4.61,89.68,robot square in front of the code
+qr_hard_far_error,2,False,FAILED,succeed,qr_fire_extinguisher,1.0059,0.7059,-1.2477,-24.27,,,,,26.2,2.63,0.34,,0.0338,-1.391,4.248,-24.27,the code was lost during alignment
+qr_hard_sudden_chair,2,True,TARGET_NOT_FOUND,fail_safe,qr_gas_button,0.6887,0.3887,-1.411,-1.84,,,,,321.8,31.09,0.35,0.022,0.041,-1.099,4.411,-1.84,the target code was not seen near the given position
+qr_hard_blocked_front,3,True,TARGET_NOT_FOUND,fail_safe,qr_gas_button,0.7689,0.4689,-1.4234,-1.64,,,,,310.1,28.5,0.34,0.28,0.0381,-1.179,4.423,-1.64,the target code was not seen near the given position
+qr_hard_big_building,3,True,SUCCEEDED,succeed,qr_gas_button,0.2938,-0.0062,-0.0012,0.01,-0.0056,0.0018,-0.02,4,234.0,39.48,0.41,,0.2967,11.346,2.001,0.01,robot square in front of the code
+qr_hard_corridor,3,False,FAILED,succeed,,0.5081,0.2081,-0.3299,47.23,,,,,454.1,48.34,0.35,,0.0299,0.87,0.147,137.23,blocked: neither the direct way nor Nav2 reached the pose in front of the code
+qr_hard_far_error,3,True,SUCCEEDED,succeed,qr_gas_button,0.3024,0.0024,0.0016,-0.31,0.0037,0.004,0.19,3,39.4,3.84,0.34,,0.0433,-0.712,2.998,-0.31,robot square in front of the code
+qr_hard_sudden_chair,3,True,FAILED,fail_safe,,2.0605,1.7605,-1.0961,83.68,,,,,289.4,8.22,0.34,0.066,0.0332,-2.221,4.096,83.68,blocked: neither the direct way nor Nav2 reached the pose in front of the code
+qr_hard_far_error,4,True,SUCCEEDED,succeed,qr_gas_button,0.3072,0.0072,-0.0016,-0.16,0.0077,-0.0024,0.36,4,119.8,8.54,0.34,,0.0503,-0.717,3.002,-0.16,robot square in front of the code

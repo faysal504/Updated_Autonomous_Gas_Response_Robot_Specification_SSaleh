@@ -1,0 +1,20 @@
+{"state": "WAITING", "detail": "for TF map -> base_footprint, camera mounting, scan, Nav2", "sim_time": 21.6}
+{"state": "APPROACH", "detail": "far away (21.0 m): waypoint (5.10, 4.70) on the coarse map path", "sim_time": 23.2}
+{"state": "APPROACH", "detail": "far away (20.3 m): waypoint (6.50, 4.70) on the coarse map path", "sim_time": 31.6}
+{"state": "APPROACH", "detail": "far away (20.2 m): waypoint (7.70, 3.30) on the coarse map path", "sim_time": 40.0}
+{"state": "APPROACH", "detail": "far away (19.4 m): waypoint (8.50, 4.50) on the coarse map path", "sim_time": 48.3}
+{"state": "APPROACH", "detail": "far away (18.6 m): waypoint (9.30, 3.70) on the coarse map path", "sim_time": 52.5}
+{"state": "APPROACH", "detail": "far away (17.1 m): waypoint (10.90, 5.10) on the coarse map path", "sim_time": 60.8}
+{"state": "APPROACH", "detail": "far away (15.4 m): waypoint (12.90, 4.90) on the coarse map path", "sim_time": 69.1}
+{"state": "APPROACH", "detail": "far away (13.3 m): waypoint (14.90, 4.50) on the coarse map path", "sim_time": 77.4}
+{"state": "APPROACH", "detail": "far away (12.1 m): waypoint (16.30, 4.90) on the coarse map path", "sim_time": 85.7}
+{"state": "APPROACH", "detail": "far away (11.2 m): waypoint (17.30, 4.90) on the coarse map path", "sim_time": 89.9}
+{"state": "APPROACH", "detail": "far away (10.1 m): waypoint (18.30, 4.70) on the coarse map path", "sim_time": 94.1}
+{"state": "APPROACH", "detail": "far away (9.1 m): waypoint (19.30, 3.70) on the coarse map path", "sim_time": 98.2}
+{"state": "APPROACH", "detail": "far away (8.1 m): waypoint (20.10, 2.90) on the coarse map path", "sim_time": 102.4}
+{"state": "APPROACH", "detail": "Nav2 goal (20.99, 2.36) heading -21 deg; wall side: towards robot (wall not mapped yet)", "sim_time": 102.8}
+{"state": "APPROACH", "detail": "Nav2 goal (20.93, 2.00) heading 0 deg; wall side: map", "sim_time": 116.8}
+{"state": "APPROACH", "detail": "approach pose reached", "sim_time": 158.4}
+{"state": "ALIGN", "detail": "step 1: pre-final pose; errors +68.6 cm along, +26.3 cm across, +7.5 deg", "step": 1, "distance_error_m": 0.6865, "lateral_error_m": 0.2631, "yaw_error_deg": 7.55, "camera_to_code_m": 0.9865, "images": 6, "normal": "LiDAR wall line (73 points, rms 11 mm)", "sim_time": 160.3}
+{"state": "ALIGN", "detail": "step 2: final pose; errors +25.2 cm along, -0.1 cm across, -0.1 deg", "step": 2, "distance_error_m": 0.2522, "lateral_error_m": -0.0009, "yaw_error_deg": -0.13, "camera_to_code_m": 0.5522, "images": 4, "normal": "LiDAR wall line (107 points, rms 10 mm)", "sim_time": 176.9}
+{"state": "SUCCEEDED", "detail": "robot square in front of the code", "time_s": 161.1, "step": 3, "distance_error_m": -0.0019, "lateral_error_m": 0.0008, "yaw_error_deg": -0.05, "camera_to_code_m": 0.2981, "images": 8, "normal": "LiDAR wall line (144 points, rms 10 mm)", "sim_time": 184.1}

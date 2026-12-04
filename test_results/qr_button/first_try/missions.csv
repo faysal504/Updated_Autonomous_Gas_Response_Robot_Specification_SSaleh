@@ -1,0 +1,7 @@
+scenario,run,pass,state,expected,faced_plate,camera_to_code_m,distance_error_m,lateral_error_m,yaw_error_deg,robot_says_distance_error_m,robot_says_lateral_error_m,robot_says_yaw_error_deg,robot_says_step,time_s,distance_driven_m,max_tilt_deg,hector_error_m,final_x,final_y,final_yaw_deg,detail
+qr_room_decoys,1,True,SUCCEEDED,succeed,qr_gas_button,0.3005,0.0005,-0.0001,-0.26,0.0006,0.0001,0.36,3,35.7,3.49,0.34,0.0165,-0.71,3.0,-0.26,robot square in front of the code
+qr_room_obstacles,1,False,FAILED,succeed,qr_gas_meter,0.6695,0.3695,0.0053,54.65,,,,,38.1,4.25,0.35,0.02,-0.962,2.995,54.65,no room to turn in place (LiDAR)
+qr_inaccurate,1,True,SUCCEEDED,succeed,qr_gas_button,0.2997,-0.0003,-0.004,-0.39,-0.0013,0.0012,0.15,3,43.4,3.57,0.33,0.0457,-0.71,3.004,-0.39,robot square in front of the code
+qr_absent,1,True,TARGET_NOT_FOUND,not_found,qr_fire_extinguisher,,,,,,,,,58.4,2.85,0.34,0.0405,-1.35,3.076,-5.12,the target code was not seen near the given position
+qr_north_wall,1,True,SUCCEEDED,succeed,qr_gas_button,0.3038,0.0038,-0.0164,0.06,0.0038,-0.0171,0.13,4,82.1,4.22,0.35,0.0374,-2.016,4.611,90.06,robot square in front of the code
+qr_other_room,1,False,TARGET_NOT_FOUND,succeed,qr_gas_button,0.9639,0.6639,0.1337,3.01,,,,,101.2,12.87,0.35,0.0244,4.634,3.941,93.01,the target code was not seen near the given position

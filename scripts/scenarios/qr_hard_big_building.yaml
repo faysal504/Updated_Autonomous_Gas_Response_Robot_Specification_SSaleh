@@ -1,0 +1,13 @@
+# M5.9 N hard test H7: long way in the big building (worlds/big_building.world, walls 0.5 m
+# high). Start in the west corridor; the code is on the east outer wall, behind the central
+# block: about 25-30 m of driving round the ring corridor, nothing mapped at the start. A decoy
+# hangs 0.6 m beside the target.
+world: big_building
+start: [-10.0, 0.0]
+target: [11.925, 2.0]
+expect: succeed
+true_target: qr_gas_button
+timeout_s: 900
+plates:
+  - {name: qr_gas_button, at: [11.925, 2.0], yaw_deg: 180}
+  - {name: qr_fire_extinguisher, at: [11.925, 2.6], yaw_deg: 180}

@@ -1,0 +1,10 @@
+# M5.9 N (D-016): the given position is wrong by 0.45 m: 0.40 m along the wall and 0.20 m out
+# into the room. The robot must still find the code with the camera and align on it.
+world: turtlebot3_house_closed
+start: [-4.0, 4.0]
+target: [-0.325, 3.40]              # true code centre: (-0.125, 3.00)
+expect: succeed
+true_target: qr_gas_button
+plates:
+  - {name: qr_gas_button, at: [-0.125, 3.00], yaw_deg: 180}
+  - {name: qr_electrical_panel, at: [-0.125, 1.90], yaw_deg: 180}

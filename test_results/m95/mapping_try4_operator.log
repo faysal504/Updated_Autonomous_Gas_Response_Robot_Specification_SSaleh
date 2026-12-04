@@ -1,0 +1,55 @@
+point 1/40: [-3.0, 4.3]
+point 2/40: [-1.0, 3.0]
+point 3/40: [-1.0, 1.0]
+point 4/40: [-3.0, 0.6]
+point 5/40: [-4.4, 0.6]
+point 6/40: [-4.4, 2.6]
+point 7/40: [-4.6, 3.3]
+point 8/40: [-5.8, 3.3]
+point 9/40: [-6.5, 3.6]
+point 10/40: [-6.5, 2.2]
+point 11/40: [-6.31, 1.6]
+point 12/40: [-6.31, 0.2]
+point 13/40: [-6.4, -1.5]
+point 14/40: [-6.4, -3.0]
+point 15/40: [-6.4, -1.5]
+point 16/40: [-6.31, 0.2]
+point 17/40: [-6.31, 1.6]
+point 18/40: [-5.8, 3.3]
+point 19/40: [-4.6, 3.3]
+point 20/40: [-4.4, 0.5]
+point 21/40: [-1.0, 0.4]
+point 22/40: [1.8, 0.38]
+point 23/40: [3.0, 0.4]
+point 24/40: [3.2, 1.5]
+point 25/40: [6.5, 1.0]
+point 26/40: [6.8, 3.0]
+point 27/40: [6.5, 4.3]
+  blocked in front (0.25 m): next point
+point 28/40: [3.3, 4.5]
+  blocked in front (0.11 m): next point
+point 29/40: [1.5, 4.6]
+  blocked in front (0.11 m): next point
+point 30/40: [1.0, 3.0]
+  blocked in front (0.12 m): next point
+point 31/40: [1.5, 4.6]
+  blocked in front (0.12 m): next point
+point 32/40: [3.3, 4.5]
+  blocked in front (0.12 m): next point
+point 33/40: [6.2, 0.4]
+  blocked in front (0.14 m): next point
+point 34/40: [6.2, -0.8]
+  blocked in front (0.13 m): next point
+point 35/40: [5.5, -2.0]
+  blocked in front (0.15 m): next point
+point 36/40: [5.5, -4.5]
+  blocked in front (0.16 m): next point
+point 37/40: [5.5, -2.0]
+  blocked in front (0.14 m): next point
+point 38/40: [6.2, -0.8]
+  blocked in front (0.14 m): next point
+point 39/40: [6.2, 0.4]
+  blocked in front (0.15 m): next point
+point 40/40: [3.5, 1.5]
+  blocked in front (0.14 m): next point
+done: 56.9 m in 951 s, 2945 key presses

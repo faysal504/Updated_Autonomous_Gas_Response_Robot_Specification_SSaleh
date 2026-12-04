@@ -1,0 +1,17 @@
+{"state": "WAITING", "detail": "for TF map -> base_footprint, camera mounting, scan, Nav2", "sim_time": 24.1}
+{"state": "APPROACH", "detail": "Nav2 goal (2.88, -1.00) heading 0 deg; wall side: map", "sim_time": 24.5}
+{"state": "APPROACH", "detail": "target code seen by the camera at (3.90, -1.00), 0.03 m from the given position: goals from the camera now", "sim_time": 32.8}
+{"state": "APPROACH", "detail": "approach pose reached", "sim_time": 37.4}
+{"state": "ALIGN", "detail": "step 1: pre-final pose (direct); errors +65.6 cm along, -2.3 cm across, +11.8 deg", "step": 1, "distance_error_m": 0.6562, "lateral_error_m": -0.0232, "yaw_error_deg": 11.84, "camera_to_code_m": 0.9562, "images": 4, "normal": "LiDAR wall line (75 points, rms 10 mm)", "sim_time": 39.6}
+{"state": "ALIGN", "detail": "code lost: looking again", "sim_time": 46.1}
+{"state": "SEARCH", "detail": "target code not in view: turning to look for it", "sim_time": 46.1}
+{"state": "SEARCH", "detail": "moving +0.7 m along the wall to look again", "sim_time": 90.0}
+{"state": "SEARCH", "detail": "moving -0.7 m along the wall to look again", "sim_time": 135.7}
+{"state": "SEARCH", "detail": "target code found while moving along the wall", "sim_time": 157.7}
+{"state": "ALIGN", "detail": "step 2: Nav2 to the pose in front of the code; errors +112.9 cm along, -92.6 cm across, +47.4 deg", "step": 2, "distance_error_m": 1.1291, "lateral_error_m": -0.9261, "yaw_error_deg": 47.44, "camera_to_code_m": 1.4291, "images": 5, "normal": "LiDAR wall line (35 points, rms 11 mm)", "sim_time": 159.8}
+{"state": "ALIGN", "detail": "step 3: Nav2 to the pose in front of the code; errors +127.6 cm along, -107.0 cm across, +47.1 deg", "step": 3, "distance_error_m": 1.2758, "lateral_error_m": -1.0702, "yaw_error_deg": 47.15, "camera_to_code_m": 1.5758, "images": 3, "normal": "LiDAR wall line (36 points, rms 11 mm)", "sim_time": 204.3}
+{"state": "ALIGN", "detail": "code lost: looking again", "sim_time": 252.4}
+{"state": "SEARCH", "detail": "target code not in view: turning to look for it", "sim_time": 252.4}
+{"state": "SEARCH", "detail": "target code found", "sim_time": 263.9}
+{"state": "ALIGN", "detail": "step 4: Nav2 to the pose in front of the code; errors +128.7 cm along, -107.0 cm across, +7.8 deg", "step": 4, "distance_error_m": 1.2866, "lateral_error_m": -1.0704, "yaw_error_deg": 7.84, "camera_to_code_m": 1.5866, "images": 4, "normal": "LiDAR wall line (33 points, rms 11 mm)", "sim_time": 266.1}
+{"state": "FAILED", "detail": "blocked: neither the direct way nor Nav2 reached the pose in front of the code", "time_s": 287.7, "sim_time": 312.2}

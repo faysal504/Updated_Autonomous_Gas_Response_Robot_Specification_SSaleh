@@ -206,3 +206,74 @@
 - Decision D-014 (blocked-way criteria). Chairs in one room: 8/8 legs, map 5/5 correct.
   Open: gap narrower than the robot, blocked-way time, localization guard.
 
+## 2026-11-26 — M5.9: the project's own robot from SolidWorks (in progress)
+
+- `models/gas_robot/` (SDF, mesh) and `urdf/gas_robot.urdf`: one rigid body, RPLIDAR C1 at the
+  front, SO-101 arm fixed; frames `base_footprint`, `base_link`, `base_scan`,
+  `left_track_link`, `right_track_link`; drive on the two track frames (0.241 m apart).
+- Part 1: option `robot:=gas_robot` (own `robot_state_publisher`, `GAZEBO_MODEL_PATH`); the
+  `odom:=none` patch now finds any diff-drive plugin.
+- `scan_body_filter`: new parameter `blocked_sector_deg` (`[150, 210]` for `gas_robot`).
+- `scripts/cad/step_to_stl.py`: STEP assembly → light STL in the robot frame.
+- RViz `simulation.rviz`, `slam.rviz`: `/scan` subscribed as Best Effort (was Reliable, so RViz
+  showed no filtered scan).
+- Decision D-015. M5.8 work in progress stays on its branch (`wedge_escape.py`, stuck-chair
+  scenario).
+
+## 2026-11-26 — M5.9: Nav2 and tests with the project robot
+
+- `config/gas_robot.yaml`: the robot outline and LiDAR position (one place for the shape).
+- `scan_body_filter`: `footprint`, `lidar_xy`, `footprint_margin` (remove readings inside the
+  outline); used for `gas_robot` instead of the 0.25 m circle.
+- Part 4: `robot:=gas_robot` (footprint and inflation 0.50 m in both costmaps).
+- `scripts/wander_drive.py`: optional 5th argument `gas_robot` (room checked around the outline).
+- Tests (`test_results/gas_robot/`): Hector alone 2/2; M4 7/7; exploration 3/3; M5.5 3/4;
+  house chairs in one room 8/8 (map 5/5); chairs between rooms 3/6 (as with the Waffle).
+
+
+## 2026-12-04 — M5.9 N: arm camera; drive to the button shown by a QR code (waiting for review)
+
+- Camera in `models/gas_robot/model.sdf` and `urdf/gas_robot.urdf` (`camera_link`,
+  `camera_optical_frame`): where the SO-101 zero pose would hold the gripper camera
+  (x 0.28, z 0.39 m, from the CAD file), looking straight ahead; 640 × 480, 65°;
+  `/camera/image_raw`, `/camera/camera_info`.
+- Gazebo look `meshes/gas_robot_no_arm_links.stl` without the moving arm links (they stood in
+  the camera's view); `scripts/cad/step_to_stl.py` option `--skip`.
+- QR plates: `scripts/qr/make_qr_models.py` → `models/qr_gas_button` (target
+  "gas emergency button") and four decoys; world `worlds/house_qr.world`.
+- `nodes/qr_detector.py`: reads every code (OpenCV 4.7 WeChat reader from pip, codes taken one
+  at a time so each text keeps its own corners), measures position and facing direction.
+- `nodes/button_approach.py` + Part 6 `launch/6_qr_button.launch.py`, `config/qr_button.yaml`:
+  Nav2 approach, camera search, alignment without Nav2 (LiDAR wall line + camera; swept-outline
+  turn check); result on `/button_approach/status`. RViz layout `button`.
+- Tests: `scripts/qr_detection_test.py`, `scripts/qr_button_test.py`, scenarios
+  `scripts/scenarios/qr_*.yaml`; results `test_results/qr_button/`.
+- `scripts/get_dependencies.sh` installs the pip OpenCV into `~/.venvs/qr/lib`;
+  `docs/development_environment.md` lists the packages kept outside the system.
+- Decision D-016; guide `src/gas_robot_bringup/docs/6_qr_button.md`.
+
+## 2026-12-04 — M5.9 N: hard tests and the final approach design
+
+- Hard scenarios `scripts/scenarios/qr_hard_*` (crowded/near-miss texts, corner, corridor,
+  chair in front, position 1.3 m wrong, sudden chair, big building); two near-miss plates
+  `qr_gas_emergency`, `qr_gas_button_old`; test script: `fail_safe`, chair clearance, `during`.
+- `button_approach`: camera readings on the map steer Nav2's goal; hysteresis for the approach
+  goal; A* waypoints for far goals; approach distance down to 0.45 m; search along the wall;
+  RANSAC wall line; direct alignment with Nav2 fallback (blocked / no room / big corrections);
+  re-approach in front of a code seen from the side; Nav2 answer timeout and no-progress
+  watchdog; slow down near obstacles; Nav2 goal tolerance set during ALIGN and restored.
+- `qr_detector`: at most 4 images per second, newest only (CPU).
+- Results `test_results/qr_button/README.md` section 4, `hard.csv`, `missions_v2.csv`.
+
+## 2026-12-04 — M9.5: map by keyboard, then localize and go to the button (waiting for review)
+
+- Part 7 `7_mapping_qr.launch.py` + `nodes/qr_mapper.py`: LiDAR map by keyboard; the camera
+  records the target code's centre in passing; `/qr_mapper/save` saves map + `qr_target.yaml`.
+- Part 8 `8_localization.launch.py`: map_server + AMCL on the saved map, Hector as LiDAR
+  odometry (own frame, no TF, ignores RViz clicks); `button_approach` asks AMCL for no-motion
+  updates before moving; Part 6 `qr_file:=`; Part 1 `yaw:=`.
+- Worlds `turtlebot3_world_qr.world` (user's choice), `square_room_qr.world`; map
+  `maps/generated/turtle1/` (force-added).
+- Test tools: `scripts/keyboard_operator.py`, `scripts/m95_make_starts.py`; `qr_button_test.py`
+  plays the RViz click and measures AMCL; results `test_results/m95/README.md`.
+- Phase 2 run: SUCCEEDED from a random start with a click error and a chair on the way.

@@ -7,14 +7,17 @@ Layouts (rviz/<layout>.rviz):
   slam         same + Map (/map); fixed frame map                           (Part 3)
   navigation   Nav2 view: map, costmaps, planned path, Nav2 panel and
                "Nav2 Goal" button (from nav2_bringup); fixed frame map      (Part 4)
+  button       navigation + camera image with the QR codes outlined, codes seen,
+               given button position, approach goal and final pose          (Part 6)
 
 Run:
   ros2 launch gas_robot_bringup 2_rviz.launch.py                       # simulation layout
   ros2 launch gas_robot_bringup 2_rviz.launch.py layout:=slam          # with the SLAM map
   ros2 launch gas_robot_bringup 2_rviz.launch.py layout:=navigation    # click goals for Nav2
+  ros2 launch gas_robot_bringup 2_rviz.launch.py layout:=button        # Part 6 (QR button)
 
 Options (all optional):
-  layout:=simulation|slam|navigation choose a layout from rviz/
+  layout:=simulation|slam|navigation|button choose a layout from rviz/
   rviz_config:=/path/to/file.rviz    use any other layout file (overrides layout)
 """
 
@@ -31,7 +34,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument(
             'layout', default_value='simulation',
-            description='RViz layout name in rviz/ (simulation, slam, navigation)'),
+            description='RViz layout name in rviz/ (simulation, slam, navigation, button)'),
         DeclareLaunchArgument(
             'rviz_config',
             default_value=PathJoinSubstitution(

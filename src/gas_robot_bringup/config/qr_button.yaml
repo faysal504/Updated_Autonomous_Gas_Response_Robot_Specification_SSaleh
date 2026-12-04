@@ -1,0 +1,62 @@
+# Part 6 - drive to the gas-shutoff button, shown by a QR code in this phase (M5.9 N, D-016).
+# Used by launch/6_qr_button.launch.py for nodes/qr_detector.py and nodes/button_approach.py.
+# The target position (target_x, target_y) and the robot outline (footprint) are set by the
+# launch file, not here.
+
+qr_detector:
+  ros__parameters:
+    use_sim_time: true
+    target_text: "gas emergency button"   # the code to go to; other texts are decoys
+    qr_size: 0.15            # [m] side of the black-and-white code without its white border
+                             # (scripts/qr/make_qr_models.py CODE_SIZE)
+    min_side_px: 20.0        # ignore codes smaller than this in the image
+    decoder: wechat          # wechat (read up to 2 m in the simulation) or opencv (about 1 m)
+    max_rate: 4.0            # [Hz] images read per second at most (each needs one reading
+                             # per code + one; at 8 Hz with 4 codes in view this took about
+                             # one CPU core and Nav2 missed its control rate)
+    annotate: true           # publish /qr/image_annotated for RViz
+
+button_approach:
+  ros__parameters:
+    use_sim_time: true
+    approach_distance: 1.0   # [m] Nav2 goal: robot centre this far in front of the code
+                             # (camera then about 0.72 m from it: read in 100 % of the images)
+    final_distance: 0.30     # [m] end: camera this far from the code (ASSUMED; to agree with
+                             # the arm reach: robot front then about 0.21 m from the wall)
+    pre_final_extra: 0.25    # [m] Nav2 brings the robot to a pose this much further out on the
+                             # code's centre line; the last straight piece is driven directly
+    tolerance_lateral: 0.02  # [m] end: code centre this close to the robot's centre line
+    tolerance_distance: 0.02 # [m] end: camera-to-code distance this close to final_distance
+    tolerance_yaw_deg: 2.0   # [deg] end: robot square to the wall within this
+    max_align_steps: 8       # measure-and-move steps before giving up
+    safety_margin: 0.05      # [m] stop when the LiDAR sees anything this close to the outline
+    turn_margin: 0.03        # [m] turning in place: the swept outline must stay this far from
+                             # every LiDAR point (scan_body_filter already removes readings
+                             # within 0.03 m of the outline: they count as the robot)
+    turn_speed: 0.35         # [rad/s] alignment turns (Hector lost its pose above 1.0 rad/s)
+    drive_speed: 0.10        # [m/s] alignment drives
+    search_speed: 0.30       # [rad/s] turning while looking for the code
+    see_timeout: 1.0         # [s] the code counts as "in view" if read within this time
+    plate_thickness: 0.005   # [m] the code is this far in front of the wall
+    wall_window: 0.6         # [m] LiDAR points this close to the code are fitted as the wall
+    approach_free_radius: 0.45  # [m] approach pose: no mapped obstacle within this radius
+    nav_attempts: 4          # Nav2 tries (other approach poses) before giving up
+    min_approach_distance: 0.45 # [m] where 1.0 m in front of the code is not free (narrow
+                             # corridor), approach poses down to this distance are tried
+    no_progress_timeout: 60.0   # [s] Nav2 goal cancelled and tried again when the robot has
+                             # moved less than 0.10 m for this long
+    wall_search_offsets: [0.7, -0.7, 1.4, -1.4]  # [m] SEARCH: after turning, look again from
+                             # these places along the wall (the given position may be wrong)
+    far_goal_distance: 8.0   # [m] goals further away than this (Nav2 aborted a goal 22 m away
+                             # in the big building 4 times, cause not checked): the robot
+                             # drives there from
+    waypoint_distance: 7.0   # [m] waypoint to waypoint (this far ahead) along a path planned
+    coarse_cell: 0.2         # [m] on the SLAM map coarsened to this cell size (A*; unknown
+    coarse_inflation: 0.35   # [m] cells allowed; obstacles grown by this)
+    align_nav2_above_lateral: 0.30  # [m] ALIGN: corrections bigger than this (or a blocked
+    align_nav2_above_yaw_deg: 35.0  # [deg] direct move) go through Nav2 to the pre-final pose
+    align_nav_xy_tolerance: 0.05   # [m] Nav2 goal tolerance during ALIGN (Part 4 uses
+    align_nav_yaw_tolerance: 0.09  # [rad] 0.25 / 0.25; restored after ALIGN). 0.03 / 0.05
+                             # was too tight: the controller hunted round the goal and Nav2's
+                             # progress check (0.5 m in 6 s) failed -> 45 s for 0.33 m
+    goal_checker: general_goal_checker   # controller_server goal checker whose tolerance is set

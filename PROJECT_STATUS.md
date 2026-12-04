@@ -1,11 +1,104 @@
 # Project Status
 
-_Last updated: 2026-11-17_
+_Last updated: 2026-12-04_
 
 ## Current milestone
 
+**M9.5 — Map by keyboard and record the button; then localize on the saved map and go to it**
+(added by the user on 2026-12-04, decision D-017; branch `m9.5-map-then-localize`, from
+`m5.9n-qr-button`; working, **waiting for the user's review**)
+
+- [x] Phase 1 (Part 7 `7_mapping_qr.launch.py`, `qr_mapper`): keyboard driving, LiDAR map
+      (Hector), the camera records the target code's centre in passing; saved with the map
+- [x] Phase 2 (Part 8 `8_localization.launch.py`): saved map + AMCL ("2D Pose Estimate", refined
+      without moving) with Hector as LiDAR odometry; Part 6 `qr_file:=`; Nav2 avoids new obstacles
+- [x] World chosen by the user: `turtlebot3_world_qr` (map `maps/generated/turtle1/`)
+- [x] Phase 2 test: random start, click error 18 cm / 8°, chair on the way → SUCCEEDED,
+      camera–code 0.3008 m, sideways 0.3 mm, 0.06° (`test_results/m95/README.md`)
+- [ ] More phase 2 runs (starts 1, 3, 4 generated, not run); the code to be read ≥ 5 times in
+      one mapping run (turtle 2 read it twice)
+- [ ] Known: Hector loses its pose with fast turns (> about 1 rad/s) and under CPU load; the
+      robot can tip over on a pillar in the 0.8 m gaps of the arena; the Gazebo window and RViz
+      sometimes close by themselves in VMware
+
+**M5.9 N — Arm camera and the button as a QR code** (branch `m5.9n-qr-button`; waiting for the
+user's review — see below)
+
+**M5.9 N (details) — Arm camera and the button as a QR code: drive to it and stand square in
+front of it** (added by the user on 2026-12-03, decision D-016; branch `m5.9n-qr-button`, from
+`m5.9-custom-robot-model`; built and tested autonomously at the user's request, **waiting for
+the user's review**)
+
+The user gives the button's position; the robot drives there with Nav2, finds the QR code
+"gas emergency button" with the camera (other codes are decoys) and aligns: square to the wall,
+code on its centre line, camera 0.30 m from the code. Part 6 `6_qr_button.launch.py`, guide
+`src/gas_robot_bringup/docs/6_qr_button.md`, results `test_results/qr_button/README.md`.
+
+- [x] Camera in the simulation where the SO-101 zero pose would hold it (x 0.28, z 0.39 m,
+      estimated from the CAD file), looking straight ahead; 640 × 480, about 8 Hz in the VM
+- [x] QR plates (target + four decoy texts), house world `house_qr` with four plates
+- [x] Reading and measuring the code (`qr_detector`): read up to 2.0 m (and at 3.0 m), position
+      error ≤ 1.4 cm up to 1.25 m; wall direction from the LiDAR (the code alone: 5–10° head-on)
+- [x] Mission node (`button_approach`): approach with Nav2, search, alignment without Nav2
+- [x] Mission tests, every scenario passed at least once with the final code (see results):
+      decoys in the same room, chairs on the way, given position 0.45 m wrong, no target
+      (TARGET_NOT_FOUND), another wall direction, another room (12.8 m of driving)
+- [x] Hard tests (user, 2026-12-04): crowded wall with near-miss texts, corner, chair in front,
+      position 1.3 m wrong, sudden chair, big building (28 m) passed with the final node;
+      the 0.95 m corridor is beyond the robot (fails safely; once Nav2 climbed there, 27.8°).
+      Design after the user's input: Nav2 (LiDAR) drives, the camera corrects its goal; last
+      cm direct, Nav2 as fallback. Regression of all standard scenarios passed
+- [ ] Review with the user: the ASSUMED values (camera pose, webcam, plate size and height,
+      final distance 0.30 m, tolerances) and the acceptance criteria below
+- [ ] Next (user, 2026-12-04, "M9.5"): phase 1 keyboard mapping that also records the code's
+      position; phase 2 the robot put somewhere on the saved map, localizes and goes to the code
+
+Proposed acceptance criteria (to agree in the review; rule 11):
+
+1. Camera images at ≥ 5 Hz; the target code read at 0.3–2.0 m facing the camera and at ±30°;
+   position error ≤ 3 cm up to 1.25 m — **met** (`detection.csv`)
+2. With decoys in view the robot never aligns on a decoy — **met**
+3. Every SUCCEEDED run: true camera-to-code distance 0.30 ± 0.03 m, sideways ≤ 3 cm, heading
+   ≤ 3°, no contact (tilt ≤ 2°) — **met** in all SUCCEEDED runs
+4. No target code near the given position → TARGET_NOT_FOUND, robot stopped — **met**
+5. Given position wrong by ~0.5 m → still SUCCEEDED — **met**
+
+**M5.9 — The project's own robot from SolidWorks in the simulation** (added by the user on
+2026-11-26, decision D-015; branch `m5.9-custom-robot-model`; open items below stay open;
+M5.9 N continues on top of it)
+
+The robot is one rigid body (SO-101 arm fixed in the CAD pose) and moves about its two track
+frames. Part 1 `robot:=gas_robot`.
+
+- [x] Stage A — CAD: `final assembly.STEP` (kept outside the repo, `~/robot cad/`) converted by
+      `scripts/cad/step_to_stl.py` to `models/gas_robot/meshes/gas_robot.stl` (44 k triangles)
+- [x] Stage B — model: `models/gas_robot/model.sdf`, `urdf/gas_robot.urdf`; TF tree connected,
+      `base_scan` at the C1 centre, frames `left_track_link` / `right_track_link`
+- [x] Stage C (part) — Gazebo: spawns, scan 10 Hz, drives straight and turns in place on the
+      track frames (empty world, tilt ≤ 0.39°); arm-base sector 150–210° removed from `/scan`
+- [x] Stage C — Hector with the new robot, `odom:=none`: 6.0 cm / 1.1° and 5.9 cm / 1.1° over
+      22 m (`wander_drive.py ... gas_robot`, shape-aware; the Waffle logic touched obstacles)
+- [x] Stage D — Nav2: `config/gas_robot.yaml` (7-point outline, LiDAR position);
+      `4_navigation.launch.py robot:=gas_robot` (footprint, inflation 0.50 m);
+      `scan_body_filter` removes readings inside the outline + 0.03 m instead of a 0.25 m circle
+- [x] Stage E — M4 7/7; exploration 3/3 (two layouts, two starts; back at start 0.04–0.27 m);
+      M5.5 3/4 (pocket goal failed twice); house chairs in one room 8/8, map 5/5
+- [ ] Stage E — big building (M5.7 tour)
+- [ ] M5.5 pocket goal: position reached but no room to turn to the goal heading — question to
+      the user: accept "position reached" as success (wider yaw tolerance for gas_robot)?
+- [ ] Hector 15.8 cm in `house_chairs` (corridor exit): find the cause (D-015 option 3?)
+- [ ] `robot:=gas_robot` as default; Part 4/5 guides
+- [ ] Real robot: weigh it (3.0 kg estimated); check the C1 scan-plane height (0.116 m estimated)
+
+Results: `test_results/gas_robot/README.md`.
+
+Known: Gazebo's false short readings (D-013) appear on the right side in small worlds; kept
+with the 12 m range by the user's choice (D-015, option 3). The chairs-between-rooms scenario
+fails like with the Waffle (3/6: tight chair after 83 s, then wedged) — M5.8 criteria 2, 4, 5.
+
 **M5.8 — House with moving chairs; blocked-way behaviour** (added by the user on 2026-11-17,
-decision D-014; branch `m5.8-house-dynamic-obstacles`; in progress)
+decision D-014; branch `m5.8-house-dynamic-obstacles`; paused for M5.9 on 2026-11-26 with
+`nodes/wedge_escape.py` and `scripts/scenarios/house_stuck_chair.yaml` committed, not tested)
 
 Blocked-way acceptance criteria (agreed with the user): never touch; detect a blocked way
 quickly; take another way if there is one; otherwise stop, report and wait; stop when the
@@ -230,12 +323,22 @@ See `DECISIONS.md` → Open items (O-001 to O-007).
 
 ## Next step
 
-User reviews M5.7 (`test_results/c1_spec/README.md`); then pull request for branch
-`m5.7-big-building-hybrid-slam`. Then M6 — mission mock integration: define its acceptance
-criteria first (master prompt rule 11).
+M5.9 N review with the user (`test_results/qr_button/README.md`, section "For the review"):
+agree on the assumed values and the acceptance criteria, then a pull request for
+`m5.9n-qr-button`. Note: this branch also holds the M5.9 commits (not merged yet).
+
+Then the M5.9 open items: ask the user the open M5.9 question (pocket goal: accept "position
+reached"?). Then the big
+building test with `robot:=gas_robot`, make it the default, update the Part 4/5 guides, pull
+request for `m5.9-custom-robot-model`. After M5.9: finish M5.8 on the new robot (blocked-way
+criteria 2, 4, 5; `wedge_escape.py` on branch `m5.8-house-dynamic-obstacles`, not tested), then
+M6 — mission mock integration: define its acceptance criteria first (master prompt rule 11).
+Manual commands for the chair tests: `test_results/gas_robot/README.md`, "How to repeat".
 
 Watch: the Hector turn-speed limit (1.0 rad/s passed, 1.25 failed) has no margin, and the real
-C1 may scan at 8 Hz; Nav2 start-up hung once (`Configuring controller_server`).
+C1 may scan at 8 Hz; Nav2 start-up hung once (`Configuring controller_server`) and twice in
+about 20 M5.9 N starts (2026-12-04: lifecycle manager silent; the test start script now checks
+for `Managed nodes are active` and restarts).
 
 Carried forward from M5: small pockets can stay unexplored (frontiers under 5 cells are
 ignored) — relevant when the camera must find the button; the explorer re-sends goals about

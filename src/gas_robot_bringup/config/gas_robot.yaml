@@ -1,0 +1,15 @@
+# The project robot (robot:=gas_robot, M5.9, decision D-015): its shape for the LiDAR filter.
+# Used by Part 1 (scan_body_filter) and Part 4 (Nav2 footprint, read from this file).
+#
+# footprint: outline seen from above in base_link (x forward, y left) [m], convex,
+#   counter-clockwise; covers the whole CAD shape (tracks, deck, LiDAR, SO-101 arm in its fixed
+#   pose) with at least 3 mm. Furthest point 0.409 m from the turning centre.
+#   Same outline in scripts/wander_drive.py (GAS_ROBOT_FOOTPRINT).
+# lidar_xy: RPLIDAR C1 centre in base_link [m] (urdf/gas_robot.urdf, base_scan).
+scan_body_filter:
+  ros__parameters:
+    min_range: 0.05                       # C1 minimum range [m]
+    blocked_sector_deg: [150.0, 210.0]    # arm base right behind the LiDAR
+    footprint: "[[-0.175, 0.0], [-0.15, -0.14], [0.35, -0.20], [0.372, -0.17], [0.265, 0.035], [0.15, 0.142], [-0.15, 0.142]]"
+    lidar_xy: [0.226, 0.001]
+    footprint_margin: 0.03                # readings within 3 cm of the outline are the robot

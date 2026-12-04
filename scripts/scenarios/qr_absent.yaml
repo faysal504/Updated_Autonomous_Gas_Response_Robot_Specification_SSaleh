@@ -1,0 +1,11 @@
+# M5.9 N (D-016): only decoys; no "gas emergency button" anywhere. The robot must search, then
+# report TARGET_NOT_FOUND and stop (never align on a decoy).
+world: turtlebot3_house_closed
+start: [-4.0, 4.0]
+target: [-0.125, 3.0]
+expect: not_found
+true_target: null
+plates:
+  - {name: qr_fire_extinguisher, at: [-0.125, 3.00], yaw_deg: 180}
+  - {name: qr_electrical_panel, at: [-0.125, 3.55], yaw_deg: 180}
+  - {name: qr_gas_meter, at: [-1.50, 5.20], yaw_deg: -90}

@@ -288,6 +288,194 @@ specification v1.0 PDF, **this log takes precedence**.
 
 ---
 
+## D-015 — The project's own robot from SolidWorks in the simulation (M5.9)
+
+- **Date:** 2026-11-26
+- **Status:** Decided by the user step by step; model done, Nav2/Hector tests still to do
+- **Context:** the user designed the robot in SolidWorks (`final assembly.STEP`, 497 parts:
+  TS100 tracks, deck with Raspberry Pi 5, ESP32, L298N, boost converter, 12 V battery,
+  RPLIDAR C1 on a holder at the front, SO-101 arm) and asked to use it in the simulation instead
+  of the TurtleBot3 Waffle. This changes specification v1.0 ("use TurtleBot3 Waffle; do not
+  build a custom TS100 simulation initially").
+- **Choices (user):** the robot is **one rigid body**; the SO-101 arm is only a shape in the pose
+  of the CAD file (reaching forward and to the right), no movement. The robot moves about **two
+  track frames** `left_track_link` / `right_track_link` (centre of each belt) like a
+  differential-drive robot about its wheels.
+- **Conversion:** the STEP file stays outside the repository (`~/robot cad/`, 80 MB).
+  `scripts/cad/step_to_stl.py` (OpenCASCADE binding `cadquery-ocp`, installed with pip into
+  `~/.venvs/cad/lib`, not a system package) meshes it, drops parts under 6 mm, moves it to the
+  robot frame and simplifies it to 44 k triangles (2.2 MB): `models/gas_robot/meshes/gas_robot.stl`.
+- **Measured from the CAD file (base_link on the floor between the tracks, midway along them):**
+  tracks 288 mm long, 25 mm wide, 83 mm high, 241 mm apart; overall x −0.169..+0.365,
+  y −0.193..+0.136, z 0..0.38 m; furthest point 0.40 m from the centre (Waffle: 0.25 m).
+  LiDAR centre (0.226, 0.001), scan plane 0.116 m (26 mm above the C1 base, **estimated** from
+  the housing shape; to check on the real C1). Mass 3.0 kg is an **estimate** (to weigh).
+- **Model:** `models/gas_robot/model.sdf` (Gazebo) and `urdf/gas_robot.urdf` (TF, RViz); Part 1
+  `robot:=gas_robot` (default stays `waffle` until Nav2 is tuned for the new shape). Collisions
+  are boxes and cylinders around the real shape. Drive: one hidden wheel per track on the track
+  frame (radius 0.0415 m), plus two frictionless balls 2 mm above the floor (with all four on the
+  floor the left wheel lifted and the robot drove forward instead of turning).
+- **LiDAR body mask (user chose option 1 after a comparison plot):** the arm base stands right
+  behind the C1 at scan height and hides about 40°; `scan_body_filter` gets the parameter
+  `blocked_sector_deg`, `[150, 210]` for `gas_robot`. The moving arm is always above the scan
+  plane (user), so a wider sector (130–300°, option 2) would only remove real walls.
+- **False short readings (D-013) with the new robot:** in `turtlebot3_world` the ODE ray sensor
+  returns 0.05–0.12 m on the robot's right side (215–308°, 7–130 readings per scan). Not caused by
+  the arm collision boxes (removed: unchanged) nor by the LiDAR link (sensor moved onto
+  `base_link`: unchanged); almost gone with a 3.5 m range; almost none in an empty world. The GPU
+  LiDAR (`gpu_ray`) returned −inf for all rays in VMware, also with a window cut in the housing
+  mesh (option kept, off, in `step_to_stl.py`). **User chose option 3:** keep 12 m everywhere and
+  let the 0.25 m filter remove them, accepting less real view on the right in small worlds.
+  Option 2 (3.5 m in small worlds) stays the fallback if Hector's accuracy suffers there.
+- **Tests so far (Gazebo, empty world):** forward 0.2 m/s 5 s → 0.975 m, heading −0.1°; turning
+  in place 0.5 rad/s 4 s → ±110° (115° commanded) with ≤ 8 mm drift; max tilt 0.39°. In
+  `turtlebot3_world` the robot backed into a pillar (tilt 26°): its rear and the arm stick out
+  further than the Waffle's — Nav2 needs the new footprint.
+- **Shape for the filter and Nav2 (2026-11-26, same day):** one outline in
+  `config/gas_robot.yaml` (7 points, convex, covers the CAD shape with ≥ 3 mm, furthest point
+  0.409 m). `scan_body_filter` for `gas_robot` removes readings inside the outline + 0.03 m
+  (min_range 0.05) instead of a 0.25 m circle: with the LiDAR at the front the circle hid
+  obstacles up to 0.22 m in front of the robot; measured, only 1 false reading in about 1200
+  scans lay outside the outline (1 cm). `4_navigation.launch.py robot:=gas_robot` writes the
+  outline into both costmaps and sets `inflation_radius` 0.50 m (≥ padded circumscribed radius
+  0.46 m); other Nav2 values unchanged. Results: `test_results/gas_robot/README.md`.
+
+## D-016 — Arm camera in the simulation; the button shown by a QR code (M5.9 N)
+
+- **Date:** 2026-12-03/04
+- **Status:** Asked by the user (2026-12-03); built and tested autonomously at the user's
+  request ("finish the phase, then we check together") — values marked ASSUMED are proposals
+  to agree on in the review
+- **Context:** the real webcam sits on the SO-101 gripper; during navigation the arm is in its
+  zero pose and the camera looks straight ahead, parallel to the floor. The arm is not
+  simulated (spec 2.3) and the CAD mesh holds it in another pose.
+- **Camera (user):** fixed "in the air" where the zero pose would hold it. Position **estimated
+  from the CAD file**: shoulder-lift axis (0.098, z 0.243), upper arm 0.124 m up, forearm
+  0.133 m forward → wrist (0.231, z 0.367); camera on the gripper: **x 0.28, y 0, z 0.39 m**,
+  looking along x (±3 cm, because the zero pose is assumed: upper arm vertical, forearm and
+  gripper horizontal). Frames `camera_link` / `camera_optical_frame` in `urdf/gas_robot.urdf`;
+  Gazebo sensor on `base_link` (like the LiDAR), no collision shape.
+- **Webcam values (ASSUMED, model not identified):** 640 × 480, 65° horizontal field of view,
+  noise σ 0.007; 15 Hz asked, about 8 Hz delivered in the VM. 1280 × 720 gave only about 3 Hz.
+- **Gazebo look without the moving arm links:** the arm in its CAD pose stood in the camera's
+  view. Gazebo 11 cannot hide a visual from one camera only, so Gazebo shows
+  `meshes/gas_robot_no_arm_links.stl` (`step_to_stl.py --skip`: upper arm, forearm, wrist,
+  gripper left out; base, turntable and shoulder kept). Collision boxes unchanged; RViz keeps
+  the full mesh.
+- **QR code instead of the button (user):** no model training in this phase (no YOLO data);
+  easy to find and to read; the text tells which code is the goal, so several codes in one
+  room are no problem. Target text `gas emergency button`; decoys `fire extinguisher`,
+  `electrical panel`, `water valve`, `gas meter`. Plates made by `scripts/qr/make_qr_models.py`
+  (`qrcode` 7.4.2, pip into `~/.venvs/qr/lib`): QR version 2, error correction M, code 0.15 m
+  + 4-module white border = 0.198 m plate (ASSUMED size), centre 0.40 m above the floor
+  (ASSUMED: near the camera height and within the arm's reach).
+- **Reading the code:** Ubuntu's OpenCV 4.5.4 finds QR codes but cannot decode them (built
+  without the decoder). `opencv-contrib-python-headless` **4.7.0.72** (pip, `--no-deps`, into
+  `~/.venvs/qr/lib`; 4.8 fails with NumPy 1.21) is loaded by `nodes/qr_detector.py` only; no
+  cv_bridge, so only one OpenCV per process. Its **WeChat** reader read the code up to 2.0 m;
+  `QRCodeDetector` only up to about 1.0 m at 640 × 480.
+- **Measuring the code:** `solvePnP` (IPPE_SQUARE) on the four corners with the known size:
+  position within 1.4 cm up to 1.25 m, within 4.2 cm up to 2 m; but the facing direction of a
+  code seen head-on is only good to 5–11° (once 27°). So the **wall direction for the
+  alignment comes from the LiDAR** (line fit to the wall around the code); the code gives the
+  position and the identity.
+- **Mission node `button_approach` (Part 6):** Nav2 to an approach pose 1.0 m in front of the
+  given position (wall side from the SLAM map, updated while driving) → search by turning if
+  the code is not in view → alignment without Nav2 (Nav2 keeps 0.50 m from walls): measure,
+  turn-drive-turn, measure again; first a stop 0.25 m further out, then the final pose:
+  camera **0.30 m** from the code (ASSUMED, to agree with the arm reach), code on the robot's
+  centre line, square to the wall; tolerances 2 cm / 2 cm / 2°; every move checked against the
+  LiDAR (5 cm margin to the outline; turns: the swept outline, 3 cm).
+- **Found in the tests and fixed:** (1) with several codes in view the WeChat reader gives every
+  text the same corners — the robot measured a decoy 0.6 m beside the target; the detector now
+  takes the codes one at a time (paint out, read again). (2) The turn check with the full
+  0.43 m circle refused safe turns next to a chair; now the swept outline is checked.
+- **Results (2026-12-04):** 12 of 12 missions passed (decoys, chairs, position 0.45 m wrong,
+  no target → TARGET_NOT_FOUND, another wall direction, another room 12.8 m away, the
+  `house_qr` demo world); SUCCEEDED runs: camera-to-code 0.294–0.315 m, sideways ≤ 0.4 cm,
+  heading ≤ 0.8°, no contact; never aligned on a decoy. Nav2 start-up hung twice in about 20
+  starts (not a mission result). `test_results/qr_button/README.md`.
+- **Hard tests (asked by the user, 2026-12-04)** — 7 scenarios in `scripts/scenarios/qr_hard_*`:
+  crowded wall with near-miss texts ("gas emergency", "gas emergency button old") 0.30 m from
+  the target + chairs + position 0.3 m wrong; code 0.35 m from a corner; 0.95 m corridor; chair
+  in front of the code; position 1.3 m wrong; a chair appearing during the alignment; the big
+  building (about 28 m). They found, and the node now has:
+  RANSAC wall line (a corner mixed two walls); approach distance down to 0.45 m where 1 m is not
+  free; search along the wall (±0.7, ±1.4 m); 10 s limit for Nav2 to accept a goal and a
+  no-progress watchdog (once Nav2 never answered: 600 s standing); the first wall-side guess kept
+  until the wall is mapped; A* waypoints on the SLAM map for far goals (big building: Nav2
+  aborted a goal 22 m away 4 times; first explained as Nav2's rolling 20 m window — wrong, the
+  global costmap covers the whole Hector map since D-014; the real cause was not checked); **hysteresis** for the approach goal
+  (it jumped 1 m back and forth next to a chair, 52 new goals in 600 s — the oscillation the
+  user saw); backing off instead of big turns next to a wall; slowing down near obstacles
+  (stopped 2.2 cm from a chair leg at full speed).
+- **LiDAR and camera together (user, 2026-12-04):** "the robot uses the LiDAR for navigation and
+  obstacle avoidance until the camera detects the code; motion control stays with the LiDAR so
+  it can re-plan another path". Implemented: Nav2 drives the whole approach; every camera
+  reading of the target is put on the map, and once read its position replaces the given one
+  (Nav2 gets the corrected goal); in ALIGN, big corrections, blocked direct moves and moves
+  without room to turn go to Nav2; a code seen only from the side makes Nav2 go in front of it.
+  **Tried and dropped:** Nav2 also for the final positioning with a 3 cm / 2.9° goal tolerance:
+  the controller hunted round the goal and Nav2's progress check failed (45 s for 0.33 m,
+  recoveries); the user saw it oscillate and said the previous way was better. The last
+  centimetres stay direct (slow, LiDAR-checked), with Nav2 as the fallback.
+- **CPU:** with Gazebo + window, RViz, Nav2, Hector and the QR reader (and Firefox in the VM) the
+  load reached 9–15 on 4 cores; Nav2's loops fell to 5–10 Hz ("collision ahead", patience
+  exceeded). `qr_detector` now reads at most 4 images per second, always the newest.
+- **Known limits:** the 0.95 m corridor is beyond the robot (0.82 m turning circle + margins):
+  it ends FAILED (blocked) — and once Nav2 climbed an object there (tilt 27.8°, the open M5.8
+  problem of gaps narrower than the robot); Hector drifted 30–34 cm over the 28 m big-building
+  way (the alignment is relative and was still within 0.4 cm).
+
+## D-017 — M9.5: map by keyboard and record the button; then localize on the saved map and go
+
+- **Date:** 2026-12-04
+- **Status:** Asked by the user; phase 1 and phase 2 working in the TurtleBot3 arena; waiting for
+  the user's review (branch `m9.5-map-then-localize`)
+- **Goal (user):** phase 1 — the operator drives the robot by keyboard through the whole place;
+  the map is saved and the target QR code's coordinates are located on it. Phase 2 — the robot
+  is put anywhere in that place, the operator initialises its pose by hand, the robot knows
+  where it is and goes to the code as in M5.9 N, with obstacle avoidance and a changing world
+  (chairs, as in M5.8).
+- **Phase 1 (Part 7):** `teleop_keyboard` + Hector (`odom:=hector`) + `qr_detector` + new
+  `qr_mapper`: every target reading put on the map (TF at the image time); position = median of
+  readings within 1.5 m; facing direction from the map's wall line; on request saves
+  `maps/generated/<name>/map.yaml|pgm` and `qr_target.yaml`.
+- **Phase 2 (Part 8), the user's choice:** the operator gives the pose with RViz "2D Pose
+  Estimate" and AMCL refines it on the saved map (chosen over global localization without help).
+  The robot has no wheel encoders and no IMU, so AMCL's motion input is Hector run as **LiDAR
+  odometry** in its own frame (`hector_map`, `/hector/map`; no TF; `initialpose` remapped so an
+  RViz click does not reset it) + `hector_odometry` (odom → base_footprint). Nav2 plans on the
+  saved map (static layer) plus the live LiDAR (obstacle layer: new chairs). `button_approach`
+  asks AMCL for a few no-motion updates before it moves (AMCL otherwise updates only after
+  0.25 m / 0.2 rad). Part 6 reads the code from `qr_target.yaml` (`qr_file:=`).
+- **Testing (user):** Claude plays the operator — the real `turtlebot3_teleop teleop_keyboard`
+  driven through a pseudo-terminal (`scripts/keyboard_operator.py`), and the RViz click as the
+  same `/initialpose` message with a human-like error (±0.2 m, ±10°) at random start poses
+  (`scripts/m95_make_starts.py`).
+- **Found so far:** the keyboard program ramps the speed (stopping from 0.18 m/s took 3.6 s):
+  the operator drives at 0.10 m/s, stops before turning and turns with hysteresis (it drove
+  circles, then turned left and right in turn). Hector lost its pose in two mapping tries (at a
+  door; after 1.1 m of a slow turn: heading spun 180° in 3 s while the robot stood) with a load
+  of 9–16 on 4 cores. The user cannot close Firefox in the VM (~50 % CPU). Lighter load for
+  mapping: Gazebo window off (RViz shows the robot, map and camera), `qr_detector` 2 images/s,
+  turning 0.25 rad/s; leftover `static_transform_publisher` processes of old runs killed (they
+  would also fight AMCL's map → odom).
+- **User's corrections and choices (2026-12-04, later):** the scanning is LiDAR-based and the
+  camera only checks for QR codes in passing (the operator route had stopped 6 s in front of
+  the code — removed; `qr_mapper` also takes readings from 1.5–2 m when no closer ones exist).
+  The user then drove phase 1 himself (Claude opened a keyboard window); after Hector losses in
+  the house (a fast turn; a jump in the east room) and the Gazebo/RViz windows closing by
+  themselves in VMware, the user chose a **simpler world: the TurtleBot3 arena**
+  (`worlds/turtlebot3_world_qr.world`, target on the north face). Second run: complete map,
+  Hector ≤ 10 cm (saved as `maps/generated/turtle1/`, force-added to Git); the code's position
+  from the first run (8 readings, < 1 cm; same start pose → same map frame).
+- **Phase 2 result:** random start (1.88, -0.27, -105°), click error 18 cm / 8° played by Claude;
+  AMCL refined it before moving; a chair appeared on the way and was avoided (10.8 cm); final
+  pose camera–code 0.3008 m, sideways 0.3 mm, 0.06°. `test_results/m95/README.md`.
+
+---
+
 ## Open items
 
 | ID | Item | Check at | Notes |

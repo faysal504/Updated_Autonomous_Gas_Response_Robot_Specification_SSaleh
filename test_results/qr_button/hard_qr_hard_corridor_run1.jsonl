@@ -1,0 +1,16 @@
+{"state": "WAITING", "detail": "for TF map -> base_footprint, camera mounting, scan, Nav2", "sim_time": 22.0}
+{"state": "APPROACH", "detail": "Nav2 goal (4.47, -2.42) heading -45 deg; wall side: towards robot (wall not mapped yet)", "sim_time": 23.1}
+{"state": "APPROACH", "detail": "Nav2 goal (4.23, -2.92) heading -13 deg; wall side: towards robot (wall not mapped yet), no free pose", "sim_time": 37.1}
+{"state": "APPROACH", "detail": "Nav2 goal (4.15, -3.53) heading 20 deg; wall side: towards robot (wall not mapped yet)", "sim_time": 41.1}
+{"state": "APPROACH", "detail": "Nav2 goal (4.20, -3.18) heading 1 deg; wall side: towards robot (wall not mapped yet), no free pose", "sim_time": 47.2}
+{"state": "APPROACH", "detail": "Nav2 goal (4.20, -3.15) heading -0 deg; wall side: towards robot (wall not mapped yet), no free pose", "sim_time": 93.0}
+{"state": "APPROACH", "detail": "Nav2 goal (4.20, -3.23) heading 5 deg; wall side: towards robot (wall not mapped yet), no free pose", "sim_time": 139.2}
+{"state": "APPROACH", "detail": "Nav2 goal (4.22, -3.48) heading 19 deg; wall side: towards robot (wall not mapped yet)", "sim_time": 151.2}
+{"state": "APPROACH", "detail": "Nav2 goal (4.22, -2.97) heading -11 deg; wall side: towards robot (wall not mapped yet), no free pose", "sim_time": 155.3}
+{"state": "APPROACH", "detail": "Nav2 goal (4.20, -3.22) heading 4 deg; wall side: towards robot (wall not mapped yet), no free pose", "sim_time": 165.3}
+{"state": "APPROACH", "detail": "Nav2 goal (5.45, -4.55) heading 100 deg; wall side: map", "sim_time": 191.4}
+{"state": "APPROACH", "detail": "Nav2 goal (5.19, -4.15) heading 89 deg; wall side: map, no free pose", "sim_time": 203.4}
+{"state": "APPROACH", "detail": "Nav2 goal (5.19, -4.15) heading 89 deg; wall side: map, no free pose", "sim_time": 251.4}
+{"state": "APPROACH", "detail": "approach pose not reached, but the code is in view", "sim_time": 291.0}
+{"state": "ALIGN", "detail": "step 1: final pose; errors +16.0 cm along, -31.7 cm across, +6.1 deg", "step": 1, "distance_error_m": 0.1601, "lateral_error_m": -0.3171, "yaw_error_deg": 6.13, "camera_to_code_m": 0.4601, "images": 6, "normal": "LiDAR wall line (117 points, rms 12 mm)", "sim_time": 292.9}
+{"state": "FAILED", "detail": "something too close while driving (LiDAR)", "time_s": 274.7, "sim_time": 297.8}

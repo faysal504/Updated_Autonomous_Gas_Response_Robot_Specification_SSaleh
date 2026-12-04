@@ -1,0 +1,12 @@
+# M5.9 N hard test H4: a chair stands right in front of the code (centre 0.33 m from the wall).
+# The final pose cannot be reached and the seat may hide part of the code. The robot must not
+# touch the chair: it should end FAILED or TARGET_NOT_FOUND with a reason.
+world: turtlebot3_house_closed
+start: [-4.0, 4.0]
+target: [-0.125, 3.0]
+expect: fail_safe
+true_target: qr_gas_button
+plates:
+  - {name: qr_gas_button, at: [-0.125, 3.00], yaw_deg: 180}
+chairs:
+  - {name: chair_front, at: [-0.45, 3.0]}

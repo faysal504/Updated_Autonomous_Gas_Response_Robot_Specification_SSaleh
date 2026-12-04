@@ -1,0 +1,25 @@
+{"state": "WAITING", "detail": "for TF map -> base_footprint, camera mounting, scan, Nav2", "sim_time": 23.9}
+{"state": "APPROACH", "detail": "far away (21.0 m): waypoint (5.10, 4.70) on the coarse map path", "sim_time": 25.1}
+{"state": "APPROACH", "detail": "far away (20.3 m): waypoint (6.50, 4.70) on the coarse map path", "sim_time": 33.6}
+{"state": "APPROACH", "detail": "far away (20.3 m): waypoint (7.30, 3.90) on the coarse map path", "sim_time": 37.9}
+{"state": "APPROACH", "detail": "far away (19.8 m): waypoint (8.10, 3.10) on the coarse map path", "sim_time": 50.3}
+{"state": "APPROACH", "detail": "far away (19.4 m): waypoint (8.50, 4.30) on the coarse map path", "sim_time": 54.5}
+{"state": "APPROACH", "detail": "far away (18.7 m): waypoint (9.30, 3.70) on the coarse map path", "sim_time": 58.6}
+{"state": "APPROACH", "detail": "far away (17.7 m): waypoint (10.30, 3.70) on the coarse map path", "sim_time": 66.9}
+{"state": "APPROACH", "detail": "far away (16.8 m): waypoint (10.90, 7.10) on the coarse map path", "sim_time": 71.1}
+{"state": "APPROACH", "detail": "far away (16.0 m): waypoint (12.10, 4.90) on the coarse map path", "sim_time": 75.3}
+{"state": "APPROACH", "detail": "far away (14.4 m): waypoint (13.70, 4.90) on the coarse map path", "sim_time": 83.6}
+{"state": "APPROACH", "detail": "far away (13.4 m): waypoint (14.70, 4.70) on the coarse map path", "sim_time": 87.7}
+{"state": "APPROACH", "detail": "far away (11.8 m): waypoint (16.30, 3.70) on the coarse map path", "sim_time": 95.9}
+{"state": "APPROACH", "detail": "far away (10.9 m): waypoint (17.50, 4.90) on the coarse map path", "sim_time": 100.0}
+{"state": "APPROACH", "detail": "far away (9.9 m): waypoint (18.50, 4.50) on the coarse map path", "sim_time": 104.1}
+{"state": "APPROACH", "detail": "far away (8.9 m): waypoint (19.30, 3.70) on the coarse map path", "sim_time": 108.2}
+{"state": "APPROACH", "detail": "Nav2 goal (20.99, 2.35) heading -21 deg; wall side: towards robot (wall not mapped yet)", "sim_time": 111.9}
+{"state": "APPROACH", "detail": "Nav2 goal (20.93, 1.95) heading 3 deg; wall side: map", "sim_time": 127.9}
+{"state": "APPROACH", "detail": "approach pose reached", "sim_time": 147.3}
+{"state": "SEARCH", "detail": "target code not in view: turning to look for it", "sim_time": 147.3}
+{"state": "SEARCH", "detail": "target code found", "sim_time": 149.3}
+{"state": "ALIGN", "detail": "step 1: Nav2 to the pose in front of the code; errors +53.6 cm along, +32.1 cm across, +4.2 deg", "step": 1, "distance_error_m": 0.536, "lateral_error_m": 0.3212, "yaw_error_deg": 4.15, "camera_to_code_m": 0.836, "images": 5, "normal": "LiDAR wall line (82 points, rms 10 mm)", "sim_time": 151.5}
+{"state": "ALIGN", "detail": "step 2: pre-final pose (direct); errors +30.5 cm along, +1.6 cm across, -0.5 deg", "step": 2, "distance_error_m": 0.3053, "lateral_error_m": 0.0158, "yaw_error_deg": -0.47, "camera_to_code_m": 0.6053, "images": 5, "normal": "LiDAR wall line (102 points, rms 11 mm)", "sim_time": 238.3}
+{"state": "ALIGN", "detail": "step 3: final pose (direct); errors +25.3 cm along, +1.5 cm across, -0.5 deg", "step": 3, "distance_error_m": 0.2533, "lateral_error_m": 0.0154, "yaw_error_deg": -0.55, "camera_to_code_m": 0.5533, "images": 5, "normal": "LiDAR wall line (116 points, rms 10 mm)", "sim_time": 247.6}
+{"state": "SUCCEEDED", "detail": "robot square in front of the code", "time_s": 231.8, "step": 4, "distance_error_m": -0.0056, "lateral_error_m": 0.0018, "yaw_error_deg": -0.02, "camera_to_code_m": 0.2944, "images": 5, "normal": "LiDAR wall line (150 points, rms 9 mm)", "sim_time": 256.8}

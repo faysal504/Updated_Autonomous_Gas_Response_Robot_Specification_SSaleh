@@ -1,0 +1,20 @@
+# M5.9 N hard test H1: crowded wall. Target on the east wall of the large room with decoys
+# 0.30 m on both sides - two of them NEAR-MISS texts ("gas emergency", "gas emergency button
+# old") - more decoys on the same wall and the north wall, two chairs on the way, and the given
+# position 0.30 m wrong. Several codes are in view together at every distance.
+world: turtlebot3_house_closed
+start: [-4.0, 4.0]
+target: [-0.30, 3.25]               # true code centre (-0.125, 3.00)
+expect: succeed
+true_target: qr_gas_button
+plates:
+  - {name: qr_gas_button, at: [-0.125, 3.00], yaw_deg: 180}
+  - {name: qr_gas_emergency, at: [-0.125, 2.70], yaw_deg: 180}
+  - {name: qr_gas_button_old, at: [-0.125, 3.30], yaw_deg: 180}
+  - {name: qr_fire_extinguisher, at: [-0.125, 3.60], yaw_deg: 180}
+  - {name: qr_electrical_panel, at: [-0.125, 2.40], yaw_deg: 180}
+  - {name: qr_gas_meter, at: [-1.50, 5.20], yaw_deg: -90}
+  - {name: qr_water_valve, at: [-2.50, 5.20], yaw_deg: -90}
+chairs:
+  - {name: chair1, at: [-2.6, 3.55]}
+  - {name: chair2, at: [-1.6, 3.2]}

@@ -1,0 +1,15 @@
+# M5.9 N (D-016): as qr_room_decoys, plus two chairs (models/test_chair) on the direct way from
+# the start to the target; the way round them above (north) stays open (about 1 m).
+world: turtlebot3_house_closed
+start: [-4.0, 4.0]
+target: [-0.125, 3.0]
+expect: succeed
+true_target: qr_gas_button
+plates:
+  - {name: qr_gas_button, at: [-0.125, 3.00], yaw_deg: 180}
+  - {name: qr_fire_extinguisher, at: [-0.125, 3.55], yaw_deg: 180}
+  - {name: qr_electrical_panel, at: [-0.125, 1.90], yaw_deg: 180}
+  - {name: qr_gas_meter, at: [-1.50, 5.20], yaw_deg: -90}
+chairs:
+  - {name: chair1, at: [-2.6, 3.55]}
+  - {name: chair2, at: [-1.6, 3.2]}

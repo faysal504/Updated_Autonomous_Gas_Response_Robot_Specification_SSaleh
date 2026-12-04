@@ -1,0 +1,104 @@
+[INFO] [launch]: All log files can be found below /home/faysal/.ros/log/2026-12-04-01-54-32-108954-faysal-virtual-machine-48896
+[INFO] [launch]: Default logging verbosity is set to INFO
+[6_qr_button] target in the map frame: (5.200, -3.150)
+[INFO] [qr_detector-1]: process started with pid [48898]
+[INFO] [button_approach-2]: process started with pid [48900]
+[qr_detector-1] [INFO] [1796342072.937190009] [qr_detector]: OpenCV 4.7.0 (/home/faysal/.venvs/qr/lib/cv2), decoder wechat; target text "gas emergency button", code size 0.15 m
+[button_approach-2] [INFO] [1796342074.235519602] [button_approach]: [WAITING] for TF map -> base_footprint, camera mounting, scan, Nav2
+[qr_detector-1] [INFO] [1796342074.674175310] [qr_detector]: 0 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342077.015586542] [button_approach]: [APPROACH] Nav2 goal (4.48, -2.42) heading -45 deg; wall side: towards robot (wall not mapped yet)
+[qr_detector-1] [INFO] [1796342085.105103420] [qr_detector]: 55 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342095.722554911] [qr_detector]: 53 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342101.174613261] [button_approach]: approach pose changed by 2.25 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342101.206335146] [button_approach]: [APPROACH] Nav2 goal (5.20, -4.55) heading 90 deg; wall side: map
+[qr_detector-1] [INFO] [1796342107.005464972] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342118.389140786] [qr_detector]: 65 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342129.237825745] [qr_detector]: 58 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342140.077568353] [qr_detector]: 57 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342151.101290258] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342161.473476810] [qr_detector]: 58 images in 10 s, target read in 0
+[button_approach-2] [WARN] [1796342168.401998696] [button_approach]: Nav2 did not reach the approach pose (status 6), attempt 1 of 4
+[button_approach-2] [INFO] [1796342168.410729325] [button_approach]: [APPROACH] Nav2 goal (5.44, -4.55) heading 100 deg; wall side: map
+[qr_detector-1] [INFO] [1796342172.793575692] [qr_detector]: 64 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342183.599851776] [qr_detector]: 72 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342194.591822140] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342205.605902462] [qr_detector]: 65 images in 10 s, target read in 0
+[button_approach-2] [WARN] [1796342212.176585681] [button_approach]: Nav2 did not reach the approach pose (status 6), attempt 2 of 4
+[button_approach-2] [INFO] [1796342212.203150808] [button_approach]: [APPROACH] Nav2 goal (5.20, -3.60) heading 90 deg; wall side: map
+[qr_detector-1] [INFO] [1796342216.203469340] [qr_detector]: 74 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342226.754166703] [qr_detector]: 60 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342238.463408131] [qr_detector]: 66 images in 10 s, target read in 0
+[button_approach-2] [WARN] [1796342245.756638687] [button_approach]: Nav2 did not reach the approach pose (status 6), attempt 3 of 4
+[button_approach-2] [INFO] [1796342245.782288724] [button_approach]: [APPROACH] Nav2 goal (5.45, -3.60) heading 119 deg; wall side: map
+[qr_detector-1] [INFO] [1796342249.580889511] [qr_detector]: 58 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342260.383888334] [qr_detector]: 40 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342271.979538178] [qr_detector]: 65 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342283.241823425] [qr_detector]: 65 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342286.607045430] [button_approach]: approach pose changed by 0.49 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342286.719621638] [button_approach]: [APPROACH] Nav2 goal (4.96, -3.60) heading 62 deg; wall side: map
+[button_approach-2] [INFO] [1796342293.709580107] [button_approach]: approach pose changed by 0.26 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342293.788260394] [button_approach]: [APPROACH] Nav2 goal (4.69, -3.59) heading 41 deg; wall side: map
+[qr_detector-1] [INFO] [1796342294.873472006] [qr_detector]: 70 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342296.078442769] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342296.119319808] [button_approach]: [APPROACH] Nav2 goal (5.69, -3.61) heading 137 deg; wall side: map
+[qr_detector-1] [INFO] [1796342306.786228669] [qr_detector]: 58 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342318.564640599] [qr_detector]: 59 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342330.379385221] [qr_detector]: 64 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342336.353451528] [button_approach]: approach pose changed by 0.73 m (wall side: map, no free pose): new Nav2 goal
+[button_approach-2] [INFO] [1796342336.432382084] [button_approach]: [APPROACH] Nav2 goal (5.20, -4.15) heading 90 deg; wall side: map, no free pose
+[qr_detector-1] [INFO] [1796342342.570457370] [qr_detector]: 66 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342354.704270299] [qr_detector]: 60 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342358.278872849] [button_approach]: approach pose changed by 0.74 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342358.342028739] [button_approach]: [APPROACH] Nav2 goal (4.70, -3.60) heading 42 deg; wall side: map
+[qr_detector-1] [INFO] [1796342365.583966158] [qr_detector]: 61 images in 10 s, target read in 35
+[button_approach-2] [WARN] [1796342371.047012927] [button_approach]: Nav2 did not reach the approach pose (status 6), attempt 4 of 4
+[button_approach-2] [INFO] [1796342371.047632104] [button_approach]: [APPROACH] approach pose not reached, but the code is in view
+[button_approach-2] [INFO] [1796342373.143898735] [button_approach]: align step 1: {'step': 1, 'distance_error_m': 0.1538, 'lateral_error_m': 0.5032, 'yaw_error_deg': -24.13, 'camera_to_code_m': 0.4538, 'images': 6, 'normal': 'LiDAR wall line (93 points, rms 9 mm)'}
+[button_approach-2] [INFO] [1796342373.145243103] [button_approach]: [ALIGN] step 1: pre-final pose; errors +15.4 cm along, +50.3 cm across, -24.1 deg {'step': 1, 'distance_error_m': 0.1538, 'lateral_error_m': 0.5032, 'yaw_error_deg': -24.13, 'camera_to_code_m': 0.4538, 'images': 6, 'normal': 'LiDAR wall line (93 points, rms 9 mm)'}
+[button_approach-2] [INFO] [1796342373.220478090] [button_approach]: [FAILED] no room to turn 77 deg in place (LiDAR) {'time_s': 264.2}
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [button_approach-2]: sending signal 'SIGINT' to process[button_approach-2]
+[INFO] [qr_detector-1]: sending signal 'SIGINT' to process[qr_detector-1]
+[button_approach-2] Exception in thread Thread-1 (spin):
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/usr/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
+[button_approach-2]     self.run()
+[button_approach-2]   File "/usr/lib/python3.10/threading.py", line 953, in run
+[qr_detector-1] Traceback (most recent call last):
+[qr_detector-1]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector", line 301, in <module>
+[qr_detector-1]     main()
+[qr_detector-1]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector", line 295, in main
+[qr_detector-1]     node.destroy_node()
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1685, in destroy_node
+[qr_detector-1]     self.destroy_publisher(self._publishers[0])
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1565, in destroy_publisher
+[qr_detector-1]     publisher.destroy()
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 99, in destroy
+[qr_detector-1]     self.__publisher.destroy_when_not_in_use()
+[qr_detector-1] KeyboardInterrupt
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 927, in <module>
+[button_approach-2]     main()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 921, in main
+[button_approach-2]     self._target(*self._args, **self._kwargs)
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 323, in spin
+[button_approach-2]     self.spin_once()
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 867, in spin_once
+[button_approach-2]     self._spin_once_impl(timeout_sec)
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 848, in _spin_once_impl
+[button_approach-2]     handler, entity, node = self.wait_for_ready_callbacks(
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 784, in wait_for_ready_callbacks
+[button_approach-2]     return next(self._cb_iter)
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/executors.py", line 657, in _wait_for_ready_callbacks
+[button_approach-2]     wait_set = _rclpy.WaitSet(
+[button_approach-2] rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called or rcl_shutdown() was called., at ./src/rcl/wait.c:130
+[button_approach-2]     node.destroy_node()
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1685, in destroy_node
+[button_approach-2]     self.destroy_publisher(self._publishers[0])
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1565, in destroy_publisher
+[button_approach-2]     publisher.destroy()
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 99, in destroy
+[button_approach-2]     self.__publisher.destroy_when_not_in_use()
+[button_approach-2] KeyboardInterrupt
+[ERROR] [qr_detector-1]: process has died [pid 48898, exit code -2, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector --ros-args -r __node:=qr_detector --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml'].
+[ERROR] [button_approach-2]: process has died [pid 48900, exit code -2, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach --ros-args -r __node:=button_approach --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml --params-file /tmp/launch_params_dqn7cb1y'].

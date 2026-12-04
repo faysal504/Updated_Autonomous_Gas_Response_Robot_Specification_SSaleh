@@ -1,0 +1,10 @@
+# M5.9 N hard test H5: the given position is 1.3 m wrong (along the wall) and a decoy hangs
+# exactly at the given position. From the approach pose the target is outside the camera view.
+world: turtlebot3_house_closed
+start: [-4.0, 4.0]
+target: [-0.125, 4.30]              # true code centre (-0.125, 3.00)
+expect: succeed
+true_target: qr_gas_button
+plates:
+  - {name: qr_gas_button, at: [-0.125, 3.00], yaw_deg: 180}
+  - {name: qr_fire_extinguisher, at: [-0.125, 4.30], yaw_deg: 180}

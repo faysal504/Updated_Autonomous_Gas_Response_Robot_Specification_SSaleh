@@ -1,0 +1,59 @@
+[INFO] [launch]: All log files can be found below /home/faysal/.ros/log/2026-12-04-03-32-21-308758-faysal-virtual-machine-81475
+[INFO] [launch]: Default logging verbosity is set to INFO
+[6_qr_button] target in the map frame: (3.875, 0.300)
+[INFO] [qr_detector-1]: process started with pid [81479]
+[INFO] [button_approach-2]: process started with pid [81481]
+[qr_detector-1] [INFO] [1796347943.590182887] [qr_detector]: OpenCV 4.7.0 (/home/faysal/.venvs/qr/lib/cv2), decoder wechat; target text "gas emergency button", code size 0.15 m
+[button_approach-2] [INFO] [1796347944.395734710] [button_approach]: [WAITING] for TF map -> base_footprint, camera mounting, scan, Nav2
+[qr_detector-1] [INFO] [1796347945.638313562] [qr_detector]: 0 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796347946.927372293] [button_approach]: [APPROACH] Nav2 goal (2.88, 0.35) heading -3 deg; wall side: map
+[qr_detector-1] [INFO] [1796347956.126520916] [qr_detector]: 25 images in 10 s, target read in 1
+[button_approach-2] [INFO] [1796347959.346861744] [button_approach]: [APPROACH] approach pose reached
+[button_approach-2] [INFO] [1796347959.347358820] [button_approach]: [SEARCH] target code not in view: turning to look for it
+[qr_detector-1] [INFO] [1796347967.077842984] [qr_detector]: 33 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796347977.731617711] [qr_detector]: 29 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796347988.520404872] [qr_detector]: 31 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796347999.260680092] [qr_detector]: 32 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796348001.931742266] [button_approach]: [SEARCH] target code found
+[button_approach-2] [INFO] [1796348001.974810632] [button_approach]: Nav2 goal tolerance 0.050 m / 5.2 deg: set
+[button_approach-2] [INFO] [1796348004.255451387] [button_approach]: align step 1: {'step': 1, 'distance_error_m': 0.6464, 'lateral_error_m': -1.3415, 'yaw_error_deg': 69.2, 'camera_to_code_m': 0.9464, 'images': 4, 'normal': 'LiDAR wall line (43 points, rms 10 mm)'}
+[button_approach-2] [INFO] [1796348004.256794437] [button_approach]: [ALIGN] step 1: Nav2 to the pose in front of the code; errors +64.6 cm along, -134.2 cm across, +69.2 deg {'step': 1, 'distance_error_m': 0.6464, 'lateral_error_m': -1.3415, 'yaw_error_deg': 69.2, 'camera_to_code_m': 0.9464, 'images': 4, 'normal': 'LiDAR wall line (43 points, rms 10 mm)'}
+[qr_detector-1] [INFO] [1796348010.027288177] [qr_detector]: 27 images in 10 s, target read in 8
+[qr_detector-1] [INFO] [1796348021.182004594] [qr_detector]: 29 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796348032.481947113] [qr_detector]: 26 images in 10 s, target read in 14
+[qr_detector-1] [INFO] [1796348043.486992913] [qr_detector]: 31 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796348054.489727888] [qr_detector]: 28 images in 10 s, target read in 15
+[button_approach-2] [INFO] [1796348056.957473939] [button_approach]: align step 2: {'step': 2, 'distance_error_m': 0.3022, 'lateral_error_m': 0.0227, 'yaw_error_deg': 3.94, 'camera_to_code_m': 0.6022, 'images': 5, 'normal': 'LiDAR wall line (102 points, rms 10 mm)'}
+[button_approach-2] [INFO] [1796348056.958738619] [button_approach]: [ALIGN] step 2: pre-final pose (direct); errors +30.2 cm along, +2.3 cm across, +3.9 deg {'step': 2, 'distance_error_m': 0.3022, 'lateral_error_m': 0.0227, 'yaw_error_deg': 3.94, 'camera_to_code_m': 0.6022, 'images': 5, 'normal': 'LiDAR wall line (102 points, rms 10 mm)'}
+[qr_detector-1] [INFO] [1796348065.267546450] [qr_detector]: 29 images in 10 s, target read in 18
+[button_approach-2] [INFO] [1796348068.533818050] [button_approach]: align step 3: {'step': 3, 'distance_error_m': 0.2448, 'lateral_error_m': -0.0017, 'yaw_error_deg': -0.06, 'camera_to_code_m': 0.5448, 'images': 6, 'normal': 'LiDAR wall line (107 points, rms 10 mm)'}
+[button_approach-2] [INFO] [1796348068.537086991] [button_approach]: [ALIGN] step 3: final pose (direct); errors +24.5 cm along, -0.2 cm across, -0.1 deg {'step': 3, 'distance_error_m': 0.2448, 'lateral_error_m': -0.0017, 'yaw_error_deg': -0.06, 'camera_to_code_m': 0.5448, 'images': 6, 'normal': 'LiDAR wall line (107 points, rms 10 mm)'}
+[qr_detector-1] [INFO] [1796348076.070808130] [qr_detector]: 33 images in 10 s, target read in 33
+[button_approach-2] [INFO] [1796348076.117085617] [button_approach]: align step 4: {'step': 4, 'distance_error_m': 0.0077, 'lateral_error_m': -0.0024, 'yaw_error_deg': 0.36, 'camera_to_code_m': 0.3077, 'images': 5, 'normal': 'LiDAR wall line (145 points, rms 10 mm)'}
+[button_approach-2] [INFO] [1796348076.140601431] [button_approach]: Nav2 goal tolerance 0.250 m / 14.3 deg: set
+[button_approach-2] [INFO] [1796348076.141152584] [button_approach]: [SUCCEEDED] robot square in front of the code {'time_s': 118.3, 'step': 4, 'distance_error_m': 0.0077, 'lateral_error_m': -0.0024, 'yaw_error_deg': 0.36, 'camera_to_code_m': 0.3077, 'images': 5, 'normal': 'LiDAR wall line (145 points, rms 10 mm)'}
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [button_approach-2]: sending signal 'SIGINT' to process[button_approach-2]
+[INFO] [qr_detector-1]: sending signal 'SIGINT' to process[qr_detector-1]
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 1142, in <module>
+[button_approach-2]     main()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 1134, in main
+[button_approach-2]     node.stop()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 253, in stop
+[button_approach-2]     time.sleep(0.02)
+[button_approach-2] KeyboardInterrupt
+[qr_detector-1] Traceback (most recent call last):
+[qr_detector-1]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector", line 310, in <module>
+[qr_detector-1]     main()
+[qr_detector-1]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector", line 304, in main
+[qr_detector-1]     node.destroy_node()
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1685, in destroy_node
+[qr_detector-1]     self.destroy_publisher(self._publishers[0])
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1565, in destroy_publisher
+[qr_detector-1]     publisher.destroy()
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 99, in destroy
+[qr_detector-1]     self.__publisher.destroy_when_not_in_use()
+[qr_detector-1] KeyboardInterrupt
+[ERROR] [qr_detector-1]: process has died [pid 81479, exit code -2, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector --ros-args -r __node:=qr_detector --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml'].
+[ERROR] [button_approach-2]: process has died [pid 81481, exit code -2, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach --ros-args -r __node:=button_approach --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml --params-file /tmp/launch_params_i0qftavt'].

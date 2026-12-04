@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!-- The project's own robot for robot_state_publisher and RViz (M5.9, D-015).
+     Must match models/gas_robot/model.sdf (Gazebo): same frames and LiDAR pose.
+     One rigid body; the SO-101 arm is part of the mesh and never moves. No wheel joints are
+     published: the hidden simulation wheels are not part of the real robot. -->
+<robot name="gas_robot">
+
+  <link name="base_footprint"/>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://gas_robot_bringup/models/gas_robot/meshes/gas_robot.stl"/>
+      </geometry>
+      <material name="gas_robot_grey">
+        <color rgba="0.45 0.52 0.62 1.0"/>
+      </material>
+    </visual>
+  </link>
+
+  <link name="base_scan"/>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Track frames: the centre of each TS100 track (belt) as measured in the CAD file:
+       belts 288 mm long (x -0.144..+0.144), 25 mm wide, 83 mm high (z 0..0.083),
+       centre lines 241 mm apart. Same axes as base_link (x forward, y left, z up). -->
+  <link name="left_track_link"/>
+  <link name="right_track_link"/>
+
+  <joint name="left_track_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="left_track_link"/>
+    <origin xyz="0 0.1205 0.0415" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="right_track_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="right_track_link"/>
+    <origin xyz="0 -0.1205 0.0415" rpy="0 0 0"/>
+  </joint>
+
+  <!-- RPLIDAR C1 rotation centre and scan plane (scan plane height estimated, see model.sdf) -->
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_scan"/>
+    <origin xyz="0.226 0.001 0.116" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Arm camera (M5.9 N, D-016): where the SO-101 zero pose would hold the gripper camera,
+       looking straight ahead (ESTIMATED from the CAD file, see models/gas_robot/model.sdf).
+       camera_link: x forward, y left, z up. camera_optical_frame: the image frame used by
+       ROS camera topics (z forward, x right, y down). -->
+  <link name="camera_link"/>
+  <link name="camera_optical_frame"/>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.28 0 0.39" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+  </joint>
+
+</robot>

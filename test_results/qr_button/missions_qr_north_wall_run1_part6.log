@@ -1,0 +1,83 @@
+[INFO] [launch]: All log files can be found below /home/faysal/.ros/log/2026-12-04-00-40-22-611515-faysal-virtual-machine-23854
+[INFO] [launch]: Default logging verbosity is set to INFO
+[6_qr_button] target in the map frame: (2.000, 1.200)
+[INFO] [qr_detector-1]: process started with pid [23855]
+[INFO] [button_approach-2]: process started with pid [23857]
+[qr_detector-1] [INFO] [1796337623.212197036] [qr_detector]: OpenCV 4.7.0 (/home/faysal/.venvs/qr/lib/cv2), decoder wechat; target text "gas emergency button", code size 0.15 m
+[qr_detector-1] [INFO] [1796337623.237448127] [qr_detector]: 0 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796337623.495167488] [button_approach]: [WAITING] for TF map -> base_footprint, camera mounting, scan, Nav2
+[qr_detector-1] [INFO] [1796337630.058420592] [qr_detector]: 43 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337640.345742369] [qr_detector]: 68 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337650.635045323] [qr_detector]: 73 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337660.795907549] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337670.920601196] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337681.060040842] [qr_detector]: 68 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337691.326541747] [qr_detector]: 72 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337701.667473011] [qr_detector]: 73 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337711.835227305] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337722.134895427] [qr_detector]: 64 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337732.322583697] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337742.620268606] [qr_detector]: 73 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337752.977685857] [qr_detector]: 73 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337763.044883342] [qr_detector]: 70 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337773.505014939] [qr_detector]: 75 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337783.808514852] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337793.798018668] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337804.241224393] [qr_detector]: 72 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337815.434478115] [qr_detector]: 59 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337825.648054805] [qr_detector]: 68 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337835.801769837] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337846.056203377] [qr_detector]: 72 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337856.220885914] [qr_detector]: 74 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337866.456792250] [qr_detector]: 74 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337876.781270831] [qr_detector]: 75 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337886.985830799] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337897.293310199] [qr_detector]: 71 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337907.341107250] [qr_detector]: 65 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337917.647299082] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337927.782718188] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337938.055190990] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337948.285861221] [qr_detector]: 74 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337962.153570020] [qr_detector]: 46 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337975.024373621] [qr_detector]: 38 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337986.226176570] [qr_detector]: 38 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796337997.224599748] [qr_detector]: 39 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338008.019163325] [qr_detector]: 37 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338018.473737176] [qr_detector]: 44 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338028.645054384] [qr_detector]: 81 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338038.692495417] [qr_detector]: 73 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338048.956468840] [qr_detector]: 73 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338059.302713768] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338069.467188416] [qr_detector]: 76 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338079.638816586] [qr_detector]: 74 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338089.869220267] [qr_detector]: 76 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338100.044900298] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338110.332112848] [qr_detector]: 72 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338120.314843930] [qr_detector]: 72 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338130.619412521] [qr_detector]: 74 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338140.837992544] [qr_detector]: 75 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338151.009839489] [qr_detector]: 76 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338161.260998726] [qr_detector]: 74 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338171.500931145] [qr_detector]: 70 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338181.547828478] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338191.833582672] [qr_detector]: 75 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338201.877886811] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338212.201346473] [qr_detector]: 75 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338222.297389566] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338232.482508091] [qr_detector]: 75 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796338242.500204292] [qr_detector]: 71 images in 10 s, target read in 0
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [button_approach-2]: sending signal 'SIGINT' to process[button_approach-2]
+[INFO] [qr_detector-1]: sending signal 'SIGINT' to process[qr_detector-1]
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 668, in <module>
+[button_approach-2]     main()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 660, in main
+[button_approach-2]     node.stop()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 201, in stop
+[button_approach-2]     self.pub_cmd.publish(Twist())
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 70, in publish
+[button_approach-2]     self.__publisher.publish(msg)
+[button_approach-2] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:389
+[INFO] [qr_detector-1]: process has finished cleanly [pid 23855]
+[ERROR] [button_approach-2]: process has died [pid 23857, exit code 1, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach --ros-args -r __node:=button_approach --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml --params-file /tmp/launch_params_k7f3sw1_'].
