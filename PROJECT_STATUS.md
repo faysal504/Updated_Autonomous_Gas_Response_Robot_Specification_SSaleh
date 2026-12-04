@@ -23,8 +23,15 @@ code on its centre line, camera 0.30 m from the code. Part 6 `6_qr_button.launch
 - [x] Mission tests, every scenario passed at least once with the final code (see results):
       decoys in the same room, chairs on the way, given position 0.45 m wrong, no target
       (TARGET_NOT_FOUND), another wall direction, another room (12.8 m of driving)
+- [x] Hard tests (user, 2026-12-04): crowded wall with near-miss texts, corner, chair in front,
+      position 1.3 m wrong, sudden chair, big building (28 m) passed with the final node;
+      the 0.95 m corridor is beyond the robot (fails safely; once Nav2 climbed there, 27.8°).
+      Design after the user's input: Nav2 (LiDAR) drives, the camera corrects its goal; last
+      cm direct, Nav2 as fallback. Regression of all standard scenarios passed
 - [ ] Review with the user: the ASSUMED values (camera pose, webcam, plate size and height,
       final distance 0.30 m, tolerances) and the acceptance criteria below
+- [ ] Next (user, 2026-12-04, "M9.5"): phase 1 keyboard mapping that also records the code's
+      position; phase 2 the robot put somewhere on the saved map, localizes and goes to the code
 
 Proposed acceptance criteria (to agree in the review; rule 11):
 

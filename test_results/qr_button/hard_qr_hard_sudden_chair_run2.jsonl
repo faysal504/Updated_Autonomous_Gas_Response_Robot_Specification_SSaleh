@@ -1,0 +1,12 @@
+{"state": "WAITING", "detail": "for TF map -> base_footprint, camera mounting, scan, Nav2", "sim_time": 19.8}
+{"state": "APPROACH", "detail": "Nav2 goal (2.88, -1.00) heading 0 deg; wall side: map", "sim_time": 21.0}
+{"state": "APPROACH", "detail": "target code seen by the camera at (3.90, -0.99), 0.02 m from the given position: goals from the camera now", "sim_time": 29.0}
+{"state": "APPROACH", "detail": "approach pose reached", "sim_time": 78.7}
+{"state": "ALIGN", "detail": "step 1: pre-final pose (direct); errors +46.2 cm along, +1.9 cm across, +11.0 deg", "step": 1, "distance_error_m": 0.4621, "lateral_error_m": 0.0188, "yaw_error_deg": 10.97, "camera_to_code_m": 0.7621, "images": 4, "normal": "LiDAR wall line (87 points, rms 10 mm)", "sim_time": 80.9}
+{"state": "ALIGN", "detail": "code lost: looking again", "sim_time": 91.4}
+{"state": "SEARCH", "detail": "target code not in view: turning to look for it", "sim_time": 91.4}
+{"state": "SEARCH", "detail": "moving +0.7 m along the wall to look again", "sim_time": 93.8}
+{"state": "SEARCH", "detail": "moving -0.7 m along the wall to look again", "sim_time": 131.2}
+{"state": "SEARCH", "detail": "moving +1.4 m along the wall to look again", "sim_time": 243.5}
+{"state": "SEARCH", "detail": "moving -1.4 m along the wall to look again", "sim_time": 289.6}
+{"state": "TARGET_NOT_FOUND", "detail": "the target code was not seen near the given position", "time_s": 319.6, "sim_time": 340.6}

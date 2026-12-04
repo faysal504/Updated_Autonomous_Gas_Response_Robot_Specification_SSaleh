@@ -1,0 +1,17 @@
+material qr_gas_emergency/Code
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1 1
+      diffuse 1 1 1 1
+      specular 0 0 0 1 1
+      texture_unit
+      {
+        texture qr_gas_emergency.png
+        filtering none
+      }
+    }
+  }
+}

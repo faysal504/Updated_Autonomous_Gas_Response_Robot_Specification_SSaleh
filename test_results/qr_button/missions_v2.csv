@@ -1,0 +1,10 @@
+scenario,run,pass,state,expected,faced_plate,camera_to_code_m,distance_error_m,lateral_error_m,yaw_error_deg,robot_says_distance_error_m,robot_says_lateral_error_m,robot_says_yaw_error_deg,robot_says_step,time_s,distance_driven_m,max_tilt_deg,min_chair_clearance_m,hector_error_m,final_x,final_y,final_yaw_deg,detail
+qr_room_decoys,1,True,SUCCEEDED,succeed,qr_gas_button,0.3012,0.0012,0.0007,-0.39,-0.002,-0.0002,0.73,3,71.1,8.04,0.34,,0.0518,-0.711,2.999,-0.39,robot square in front of the code
+qr_room_decoys,2,True,SUCCEEDED,succeed,qr_gas_button,0.3181,0.0181,-0.0002,-0.13,0.0175,0.0055,-0.06,3,98.1,12.67,0.34,,0.0484,-0.728,3.0,-0.13,robot square in front of the code
+qr_room_decoys,3,True,SUCCEEDED,succeed,qr_gas_button,0.3012,0.0012,-0.0008,-0.3,-0.0004,0.0035,0.2,3,35.4,3.47,0.33,,0.0367,-0.711,3.001,-0.3,robot square in front of the code
+qr_room_obstacles,1,True,SUCCEEDED,succeed,qr_gas_button,0.3057,0.0057,0.0007,-0.1,0.0026,0.0057,-0.12,3,65.0,4.73,0.35,0.156,0.0472,-0.716,2.999,-0.1,robot square in front of the code
+qr_inaccurate,1,True,SUCCEEDED,succeed,qr_gas_button,0.3055,0.0055,0.0014,-0.11,0.0082,0.0024,0.18,3,34.6,3.5,0.35,,0.0401,-0.716,2.999,-0.11,robot square in front of the code
+qr_absent,1,True,TARGET_NOT_FOUND,not_found,qr_electrical_panel,,,,,,,,,270.9,24.14,0.34,,0.1503,-1.549,4.255,2.51,the target code was not seen near the given position
+qr_north_wall,1,True,SUCCEEDED,succeed,qr_gas_button,0.3064,0.0064,-0.0094,0.05,0.007,-0.0057,-0.32,3,43.6,3.24,0.33,,0.0359,-2.009,4.609,90.05,robot square in front of the code
+qr_other_room,1,True,SUCCEEDED,succeed,qr_gas_button,0.2982,-0.0018,-0.0008,0.14,0.0015,0.0012,-0.1,3,75.3,12.87,0.34,,0.0856,3.399,4.607,90.14,robot square in front of the code
+qr_demo,1,True,SUCCEEDED,succeed,qr_gas_button,0.3021,0.0021,-0.0033,-0.21,0.0022,-0.0009,0.25,3,37.2,3.49,0.33,,0.039,-0.712,3.003,-0.21,robot square in front of the code

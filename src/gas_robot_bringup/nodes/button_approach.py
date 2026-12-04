@@ -4,21 +4,29 @@
 M5.9 N, decision D-016. The robot is given the position of the button on the map (target_x,
 target_y; in the simulation: world coordinates minus the start pose, see Part 6). It:
 
-  1. APPROACH  Nav2 drives to an approach pose `approach_distance` in front of the button,
-               avoiding obstacles. "In front" = on the free side of the wall the button is on;
-               the wall direction comes from the SLAM map around the given position and is
-               updated while the map grows (until the wall is mapped: the side facing the robot).
+  1. APPROACH  Nav2 drives to an approach pose `approach_distance` in front of the button
+               (closer, down to `min_approach_distance`, where there is no room), avoiding
+               obstacles. "In front" = on the free side of the wall the button is on; the wall
+               direction comes from the SLAM map around the position. Goals further than
+               `far_goal_distance` (beyond Nav2's rolling costmap) are reached waypoint by
+               waypoint along an A* path on the SLAM map. The camera works all the time: as
+               soon as it reads the target code, its measured position replaces the given one
+               and Nav2 gets the corrected goal (LiDAR and camera together, Nav2 drives).
   2. SEARCH    if the camera does not see the target code, the robot turns in place (left,
-               right, then a full turn) until it does; otherwise TARGET_NOT_FOUND.
-  3. ALIGN     visual alignment without Nav2 (Nav2 keeps obstacles 0.50 m away; the robot must
-               come closer): stop, measure, move, measure again ... until the robot faces the
-               wall square, the code is straight ahead (on the robot's centre line) and the
-               camera is `final_distance` from the code.
+               right, then a full turn); then it moves along the wall (wall_search_offsets,
+               with Nav2) and looks again; otherwise TARGET_NOT_FOUND.
+  3. ALIGN     measure, move, measure again ... until the robot faces the wall square, the
+               code is straight ahead (on the robot's centre line) and the camera is
+               `final_distance` from the code.
                - code position: camera (qr_detector, about 1 cm accurate within 1.25 m)
-               - wall direction: LiDAR, a straight line fitted to the wall around the code (the
-                 code alone gives the facing direction only to 5-10 deg when seen head-on)
-               - moves: turn, drive straight, turn (slow; checked against the LiDAR: never
-                 closer than `safety_margin` to anything)
+               - wall direction: LiDAR, a straight line fitted (RANSAC) to the wall the code
+                 hangs on (the code alone gives the facing direction only to 5-10 deg when
+                 seen head-on)
+               - moves: direct and slow (turn - drive - turn, first to a pre-final pose
+                 `pre_final_extra` further out, then the final one), every move checked
+                 against the LiDAR. For big corrections (align_nav2_above_*), or when a direct
+                 move is blocked or has no room to turn, Nav2 (LiDAR planner: obstacle
+                 avoidance, replanning) brings the robot to the pre-final pose instead
   4. DONE      SUCCEEDED (within the tolerances) or FAILED / TARGET_NOT_FOUND, with the reason.
 
 Subscribes: /qr/target_pose (qr_detector), /scan, /map, TF map -> base_footprint
@@ -31,6 +39,7 @@ Uses:       Nav2 action navigate_to_pose
 Parameters: see declare_parameter calls below (defaults in config/qr_button.yaml).
 """
 
+import heapq
 import json
 import math
 import threading
@@ -41,6 +50,9 @@ import rclpy
 from action_msgs.msg import GoalStatus
 from geometry_msgs.msg import PoseStamped, Twist
 from nav2_msgs.action import NavigateToPose
+from rcl_interfaces.msg import Parameter as ParamMsg
+from rcl_interfaces.msg import ParameterType, ParameterValue
+from rcl_interfaces.srv import GetParameters, SetParameters
 from nav_msgs.msg import OccupancyGrid
 from rclpy.action import ActionClient
 from rclpy.executors import MultiThreadedExecutor
@@ -102,6 +114,20 @@ class ButtonApproach(Node):
         self.wall_window = float(p('wall_window', 0.6).value)
         self.free_radius = float(p('approach_free_radius', 0.45).value)
         self.nav_attempts = int(p('nav_attempts', 4).value)
+        self.min_approach_distance = float(p('min_approach_distance', 0.45).value)
+        self.no_progress_timeout = float(p('no_progress_timeout', 60.0).value)
+        self.far_goal_distance = float(p('far_goal_distance', 8.0).value)
+        self.waypoint_distance = float(p('waypoint_distance', 7.0).value)
+        self.coarse_cell = float(p('coarse_cell', 0.2).value)
+        self.coarse_inflation = float(p('coarse_inflation', 0.35).value)
+        self.align_xy_tol = float(p('align_nav_xy_tolerance', 0.05).value)
+        self.align_yaw_tol = float(p('align_nav_yaw_tolerance', 0.09).value)
+        self.nav2_lateral = float(p('align_nav2_above_lateral', 0.30).value)
+        self.nav2_yaw = math.radians(float(p('align_nav2_above_yaw_deg', 35.0).value))
+        self.goal_checker = p('goal_checker', 'general_goal_checker').value
+        offsets = p('wall_search_offsets', [0.7, -0.7, 1.4, -1.4]).value
+        self.wall_search = [float(v) for v in offsets]
+        self.wall_normal = None
         fp = p('footprint', '[[0.37, 0.2], [0.37, -0.2], [-0.18, -0.2], [-0.18, 0.2]]').value
         self.footprint = np.array(json.loads(fp), dtype=float)
         self.turn_radius = float(np.max(np.linalg.norm(self.footprint, axis=1)))
@@ -115,6 +141,8 @@ class ButtonApproach(Node):
         self.cam_rot = None           # base_footprint <- camera optical frame (fixed)
         self.cam_pos = None
         self.detections = []          # (sim time, position in base [3], normal in base [3])
+        self.map_detections = []      # (sim time, position on the map [2], normal [2])
+        self.camera_fix = None        # target position on the map measured by the camera
         self.lock = threading.Lock()
 
         self.create_subscription(PoseStamped, 'qr/target_pose', self.on_target, 10)
@@ -132,6 +160,9 @@ class ButtonApproach(Node):
                        durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.pub_markers = self.create_publisher(MarkerArray, 'button_approach/markers', 10)
         self.nav = ActionClient(self, NavigateToPose, 'navigate_to_pose')
+        # Nav2 goal tolerance is tightened during ALIGN only (and restored afterwards)
+        self.set_params = self.create_client(SetParameters, 'controller_server/set_parameters')
+        self.get_params = self.create_client(GetParameters, 'controller_server/get_parameters')
         self.result = {}
 
     # ------------------------------------------------------------------ inputs
@@ -163,9 +194,26 @@ class ButtonApproach(Node):
                                        msg.pose.position.z]) + self.cam_pos
         normal = self.cam_rot @ rot_of(msg.pose.orientation)[:, 0]
         stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        # the same detection on the map (TF at the image time: the robot may be driving)
+        on_map = None
+        try:
+            t = self.tf.lookup_transform('map', msg.header.frame_id,
+                                         Time.from_msg(msg.header.stamp))
+            rot = rot_of(t.transform.rotation)
+            p_map = rot @ np.array([msg.pose.position.x, msg.pose.position.y,
+                                    msg.pose.position.z]) + np.array(
+                [t.transform.translation.x, t.transform.translation.y,
+                 t.transform.translation.z])
+            n_map = rot @ rot_of(msg.pose.orientation)[:, 0]
+            on_map = (stamp, p_map[:2], n_map[:2])
+        except Exception:
+            pass
         with self.lock:
             self.detections.append((stamp, pos, normal))
             self.detections = self.detections[-50:]
+            if on_map is not None:
+                self.map_detections.append(on_map)
+                self.map_detections = self.map_detections[-30:]
 
     # ------------------------------------------------------------------ helpers
     def status(self, state, detail='', **extra):
@@ -226,15 +274,15 @@ class ButtonApproach(Node):
             out = np.minimum(out, d)
         return out
 
-    def blocked(self, direction):
-        """True when something is within safety_margin of the outline on the side we move to."""
+    def clearance(self, direction):
+        """Smallest distance from the outline to a LiDAR point on the side we move to."""
         pts = self.scan_xy
         if pts is None:
-            return True
+            return 0.0
         side = pts[:, 0] * direction > 0
         if not np.any(side):
-            return False
-        return bool(np.min(self.footprint_distance(pts[side])) < self.safety_margin)
+            return float('inf')
+        return float(np.min(self.footprint_distance(pts[side])))
 
     def turn_is_free(self, angle):
         """True when the robot outline, turning in place by `angle` [rad], stays turn_margin
@@ -301,10 +349,14 @@ class ButtonApproach(Node):
             along = dx * direction
             if along < 0.003:
                 break
-            if self.blocked(direction):
+            room = self.clearance(direction)
+            if room < self.safety_margin:
                 self.stop()
                 raise MissionError('FAILED', 'something too close while driving (LiDAR)')
-            v = direction * min(self.drive_speed, max(0.03, 0.6 * along))
+            # slow down near obstacles: at full speed the robot still moved 1-2 cm after the
+            # last scan (hard test "sudden chair": stopped 2.2 cm from a chair leg)
+            v = direction * min(self.drive_speed, max(0.03, 0.6 * along),
+                                max(0.02, room - self.safety_margin))
             heading_err = math.atan2(dy, dx) if direction > 0 else math.atan2(-dy, -dx)
             w = 1.5 * heading_err if along > 0.05 else 0.0
             self.cmd(v, max(-0.3, min(0.3, w)))
@@ -321,7 +373,7 @@ class ButtonApproach(Node):
         res, w, h = g.info.resolution, g.info.width, g.info.height
         ox, oy = g.info.origin.position.x, g.info.origin.position.y
         data = np.asarray(g.data, dtype=np.int16).reshape(h, w)
-        tx, ty = self.target
+        tx, ty = self.goal_position()
         c0, r0 = int((tx - ox) / res), int((ty - oy) / res)
         k = int(0.40 / res) + 1
         rs = slice(max(r0 - k, 0), min(r0 + k + 1, h))
@@ -370,23 +422,174 @@ class ButtonApproach(Node):
                     return False
         return True
 
+    def coarse_path(self, start, goal):
+        """Path (list of (x, y) map points) from start to goal on the SLAM map, coarsened to
+        `coarse_cell` cells: A* over free and unknown cells (unknown costs a little more),
+        occupied cells grown by `coarse_inflation`. None when there is no way.
+
+        Used for goals beyond Nav2's rolling global costmap (20 m x 20 m, D-010): Nav2 cannot
+        plan to them, so it gets intermediate goals along this path."""
+        g = self.grid
+        if g is None:
+            return None
+        res, w, h = g.info.resolution, g.info.width, g.info.height
+        ox, oy = g.info.origin.position.x, g.info.origin.position.y
+        f = max(1, int(round(self.coarse_cell / res)))
+        data = np.asarray(g.data, dtype=np.int16).reshape(h, w)
+        hc, wc = h // f, w // f
+        blocks = data[:hc * f, :wc * f].reshape(hc, f, wc, f)
+        occ = (blocks > 50).any(axis=(1, 3))
+        unknown = (blocks < 0).all(axis=(1, 3))
+        k = int(math.ceil(self.coarse_inflation / (res * f)))
+        grown = occ.copy()
+        for dr in range(-k, k + 1):
+            for dc in range(-k, k + 1):
+                if dr * dr + dc * dc <= k * k:
+                    grown |= np.roll(np.roll(occ, dr, axis=0), dc, axis=1)
+        cell = res * f
+
+        def to_cell(x, y):
+            return (min(max(int((y - oy) / cell), 0), hc - 1),
+                    min(max(int((x - ox) / cell), 0), wc - 1))
+
+        s, t = to_cell(*start), to_cell(*goal)
+        for r, c in (s, t):                 # the robot and the goal stand in free space
+            grown[max(r - 1, 0):r + 2, max(c - 1, 0):c + 2] = False
+        dist = {s: 0.0}
+        came = {}
+        heap = [(0.0, s)]
+        steps = [(-1, 0, 1.0), (1, 0, 1.0), (0, -1, 1.0), (0, 1, 1.0),
+                 (-1, -1, 1.414), (-1, 1, 1.414), (1, -1, 1.414), (1, 1, 1.414)]
+        while heap:
+            _, cur = heapq.heappop(heap)
+            if cur == t:
+                break
+            r, c = cur
+            for dr, dc, cost in steps:
+                nr, nc = r + dr, c + dc
+                if not (0 <= nr < hc and 0 <= nc < wc) or grown[nr, nc]:
+                    continue
+                nd = dist[cur] + cost * (1.3 if unknown[nr, nc] else 1.0)
+                if nd < dist.get((nr, nc), float('inf')):
+                    dist[(nr, nc)] = nd
+                    came[(nr, nc)] = cur
+                    heapq.heappush(heap, (nd + math.hypot(nr - t[0], nc - t[1]), (nr, nc)))
+        if t not in dist:
+            return None
+        path = [t]
+        while path[-1] != s:
+            path.append(came[path[-1]])
+        path.reverse()
+        return [(ox + (c + 0.5) * cell, oy + (r + 0.5) * cell) for r, c in path]
+
+    def waypoint_towards(self, pose, goal):
+        """Intermediate Nav2 goal (x, y, yaw) at most `waypoint_distance` from the robot on the
+        coarse path to goal, or None if there is no path."""
+        path = self.coarse_path((pose[0], pose[1]), (goal[0], goal[1]))
+        if path is None:
+            return None
+        best = 0
+        for i, (x, y) in enumerate(path):
+            if math.hypot(x - pose[0], y - pose[1]) <= self.waypoint_distance:
+                best = i
+        j = min(best + 3, len(path) - 1)
+        x, y = path[best]
+        yaw = math.atan2(path[j][1] - y, path[j][0] - x) if j > best else pose[2]
+        return (float(x), float(y), yaw, 'waypoint on the coarse map path')
+
+    def go_near(self, goal):
+        """While the goal is further than far_goal_distance: drive with Nav2 from waypoint to
+        waypoint along the coarse map path (replanned as the map grows)."""
+        while rclpy.ok():
+            pose = self.robot_pose()
+            if math.hypot(goal[0] - pose[0], goal[1] - pose[1]) <= self.far_goal_distance:
+                return
+            wp = self.waypoint_towards(pose, goal)
+            if wp is None:
+                raise MissionError('FAILED', 'no way to the button on the map')
+            self.publish_markers(approach=wp)
+            far = math.hypot(goal[0] - pose[0], goal[1] - pose[1])
+            self.status('APPROACH', f'far away ({far:.1f} m): waypoint ({wp[0]:.2f}, '
+                        f'{wp[1]:.2f}) on the coarse map path')
+            handle, result = self.nav_goal(wp)
+            if handle is None:
+                self.sleep(2.0)
+                continue
+            last = self.now_s()
+            moved_at, moved_from = self.now_s(), pose
+            while rclpy.ok() and not result.done():
+                time.sleep(0.05)
+                here = self.robot_pose()
+                if math.hypot(here[0] - moved_from[0], here[1] - moved_from[1]) > 0.10:
+                    moved_at, moved_from = self.now_s(), here
+                stuck = self.now_s() - moved_at > self.no_progress_timeout
+                near = math.hypot(goal[0] - here[0], goal[1] - here[1]) <= self.far_goal_distance
+                new = None
+                if self.now_s() - last > 4.0 and not stuck and not near:
+                    last = self.now_s()
+                    new = self.waypoint_towards(here, goal)
+                if stuck or near or (new and math.hypot(new[0] - wp[0], new[1] - wp[1]) > 1.0):
+                    handle.cancel_goal_async()
+                    end = time.time() + 10.0
+                    while rclpy.ok() and not result.done() and time.time() < end:
+                        time.sleep(0.02)
+                    break
+
+    def update_camera_fix(self, max_age=5.0, min_count=3):
+        """Target position on the map from the camera (median of recent readings), or None.
+        Once the camera has read the target, it replaces the given position."""
+        now = self.now_s()
+        with self.lock:
+            pts = [d[1] for d in self.map_detections if now - d[0] <= max_age]
+        if len(pts) < min_count:
+            return self.camera_fix
+        pts = np.array(pts[-10:])
+        med = np.median(pts, axis=0)
+        good = pts[np.linalg.norm(pts - med, axis=1) < 0.10]
+        if len(good) >= min_count:
+            first = self.camera_fix is None
+            self.camera_fix = good.mean(axis=0)
+            if first:
+                fx, fy = self.camera_fix
+                off = math.hypot(fx - self.target[0], fy - self.target[1])
+                self.status('APPROACH', f'target code seen by the camera at ({fx:.2f}, {fy:.2f}),'
+                            f' {off:.2f} m from the given position: goals from the camera now')
+        return self.camera_fix
+
+    def goal_position(self):
+        fix = self.update_camera_fix()
+        return (float(fix[0]), float(fix[1])) if fix is not None else self.target
+
     def approach_pose(self, pose, rejected):
         """(x, y, yaw, how the wall side was found) of the Nav2 goal in front of the target."""
-        tx, ty = self.target
+        tx, ty = self.goal_position()
         if not math.isnan(self.target_yaw):
             n, how = np.array([math.cos(self.target_yaw), math.sin(self.target_yaw)]), 'given'
         else:
             n = self.wall_normal_from_map(pose)
             how = 'map'
+            if n is None and self.camera_fix is not None:
+                with self.lock:
+                    normals = [d[2] for d in self.map_detections[-10:]]
+                v = np.mean(np.array(normals), axis=0)
+                if np.linalg.norm(v) > 0.5:
+                    n, how = v / np.linalg.norm(v), 'camera (wall not mapped yet)'
             if n is None:
                 v = np.array([pose[0] - tx, pose[1] - ty])
                 n, how = v / max(np.linalg.norm(v), 1e-6), 'towards robot (wall not mapped yet)'
+        self.wall_normal = n
         t = np.array([-n[1], n[0]])
+        # distances: the preferred one, further out, then closer (narrow places: a corridor
+        # narrower than 1 m + the robot needs a pose closer to the wall)
+        dists = [self.approach_distance + e for e in (0.0, 0.2, 0.4)]
+        d = self.approach_distance - 0.1
+        while d >= self.min_approach_distance - 1e-6:
+            dists.append(d)
+            d -= 0.05
         candidates = []
-        for extra in (0.0, 0.2, 0.4):
+        for dist in dists:
             for side in (0.0, 0.25, -0.25, 0.5, -0.5):
-                p = np.array([tx, ty]) + n * (self.approach_distance + extra) + t * side
-                candidates.append(p)
+                candidates.append(np.array([tx, ty]) + n * dist + t * side)
         for p in candidates:
             if any(math.hypot(p[0] - q[0], p[1] - q[1]) < 0.1 for q in rejected):
                 continue
@@ -459,8 +662,13 @@ class ButtonApproach(Node):
         msg.pose.pose.orientation.z = math.sin(goal[2] / 2)
         msg.pose.pose.orientation.w = math.cos(goal[2] / 2)
         fut = self.nav.send_goal_async(msg)
-        while rclpy.ok() and not fut.done():
+        end = time.time() + 10.0
+        while rclpy.ok() and not fut.done() and time.time() < end:
             time.sleep(0.02)
+        if not fut.done():
+            # seen once in about 30 runs: no answer at all (the robot never moved for 600 s)
+            self.get_logger().warn('Nav2 did not answer the goal request within 10 s')
+            return None, None
         handle = fut.result()
         if handle is None or not handle.accepted:
             return None, None
@@ -472,32 +680,76 @@ class ButtonApproach(Node):
         while attempts < self.nav_attempts:
             pose = self.robot_pose()
             goal = self.approach_pose(pose, rejected)
+            if math.hypot(goal[0] - pose[0], goal[1] - pose[1]) > self.far_goal_distance:
+                self.go_near(goal)
+                pose = self.robot_pose()
+                goal = self.approach_pose(pose, rejected)
             self.publish_markers(approach=goal)
             self.status('APPROACH', f'Nav2 goal ({goal[0]:.2f}, {goal[1]:.2f}) heading '
                         f'{math.degrees(goal[2]):.0f} deg; wall side: {goal[3]}')
             handle, result = self.nav_goal(goal)
             if handle is None:
                 attempts += 1
-                rejected.append(goal)
+                self.sleep(2.0)
                 continue
+            # what this goal was based on (hysteresis: it is kept while these hold)
+            basis_target = self.goal_position()
+            basis_normal = None if self.wall_normal is None else self.wall_normal.copy()
             last_check = self.now_s()
             replaced = False
+            moved_at, moved_from = self.now_s(), self.robot_pose()
             while rclpy.ok() and not result.done():
                 time.sleep(0.05)
+                here = self.robot_pose()
+                if math.hypot(here[0] - moved_from[0], here[1] - moved_from[1]) > 0.10 or \
+                        abs(wrap(here[2] - moved_from[2])) > 0.3:
+                    moved_at, moved_from = self.now_s(), here
+                elif self.now_s() - moved_at > self.no_progress_timeout:
+                    self.get_logger().warn(f'no progress for {self.no_progress_timeout:.0f} s: '
+                                           'cancelling the Nav2 goal')
+                    handle.cancel_goal_async()
+                    end = time.time() + 10.0
+                    while rclpy.ok() and not result.done() and time.time() < end:
+                        time.sleep(0.02)
+                    break
                 if self.now_s() - last_check < 2.0 or not math.isnan(self.target_yaw):
                     continue
                 last_check = self.now_s()
                 new = self.approach_pose(self.robot_pose(), rejected)
+                if new[3].startswith('towards robot'):
+                    # wall still not mapped: keep the first guess (it depends on where the
+                    # robot is, so re-guessing while driving made Nav2 restart every 2 s)
+                    continue
+                # Keep the current goal while it is still valid. Re-choosing the "best" pose
+                # every 2 s made the goal jump 1 m back and forth next to a chair (two poses
+                # on the edge of the free test as the map cells near its legs changed): 52 new
+                # Nav2 goals in 600 s and the robot oscillated (hard test "crowded", round 2).
+                tx, ty = self.goal_position()
+                target_moved = math.hypot(tx - basis_target[0], ty - basis_target[1]) > 0.25
+                normal_turned = (basis_normal is not None and self.wall_normal is not None
+                                 and float(basis_normal @ self.wall_normal)
+                                 < math.cos(math.radians(20)))
+                still_free = self.cell_free_around(goal[0], goal[1], self.free_radius - 0.05)
+                if still_free and not target_moved and not normal_turned and \
+                        not goal[3].startswith('towards robot'):
+                    continue
                 moved = math.hypot(new[0] - goal[0], new[1] - goal[1])
                 if moved > 0.25 or abs(wrap(new[2] - goal[2])) > math.radians(20):
-                    self.get_logger().info(f'approach pose changed by {moved:.2f} m '
-                                           f'(wall side: {new[3]}): new Nav2 goal')
+                    why = ('goal no longer free' if not still_free else
+                           'code position moved' if target_moved else
+                           'wall direction changed' if normal_turned else 'wall now mapped')
+                    self.get_logger().info(f'approach pose changed by {moved:.2f} m ({why}, '
+                                           f'wall side: {new[3]}): new Nav2 goal')
                     handle.cancel_goal_async()
-                    while rclpy.ok() and not result.done():
+                    end = time.time() + 10.0
+                    while rclpy.ok() and not result.done() and time.time() < end:
                         time.sleep(0.02)
                     replaced = True
                     break
             if replaced:
+                continue
+            if not result.done():
+                attempts += 1
                 continue
             status = result.result().status
             if status == GoalStatus.STATUS_SUCCEEDED:
@@ -513,13 +765,56 @@ class ButtonApproach(Node):
         raise MissionError('FAILED', f'approach pose not reachable ({self.nav_attempts} tries)')
 
     def search(self):
+        """Find the target code: turn and look; then, if the wall is known, move along it
+        (wall_search_offsets) and look again. The given position can be wrong by more than
+        the camera sees from the approach pose."""
         if self.seen_recently():
             return
         self.status('SEARCH', 'target code not in view: turning to look for it')
+        if self.look_around(full_turn=True):
+            return
+        if self.wall_normal is not None:
+            n = self.wall_normal
+            t = np.array([-n[1], n[0]])
+            base = np.array(self.goal_position()) + n * self.approach_distance
+            for off in self.wall_search:
+                p = base + t * off
+                if not self.cell_free_around(p[0], p[1], self.free_radius):
+                    continue
+                goal = (float(p[0]), float(p[1]), math.atan2(-n[1], -n[0]), 'along wall')
+                self.publish_markers(approach=goal)
+                self.status('SEARCH', f'moving {off:+.1f} m along the wall to look again')
+                handle, result = self.nav_goal(goal)
+                if handle is None:
+                    continue
+                while rclpy.ok() and not result.done():
+                    if self.seen_recently(0.5):
+                        handle.cancel_goal_async()
+                        end = time.time() + 10.0
+                        while rclpy.ok() and not result.done() and time.time() < end:
+                            time.sleep(0.02)
+                        self.stop()
+                        self.sleep(0.5)
+                        self.status('SEARCH', 'target code found while moving along the wall')
+                        return
+                    time.sleep(0.05)
+                if self.look_around(full_turn=False):
+                    return
+        raise MissionError('TARGET_NOT_FOUND', 'the target code was not seen near the given '
+                           'position')
+
+    def look_around(self, full_turn):
+        """Turn in place and look: towards the target / wall, 40 deg left and right, and with
+        full_turn once all the way round. True when the target code was seen."""
         pose = self.robot_pose()
-        to_target = math.atan2(self.target[1] - pose[1], self.target[0] - pose[0])
-        plan = [to_target, to_target + math.radians(40), to_target - math.radians(40)]
-        plan += [to_target + math.radians(a) for a in (90, 180, 270, 360)]
+        if self.wall_normal is not None:
+            ahead = math.atan2(-self.wall_normal[1], -self.wall_normal[0])
+        else:
+            gx, gy = self.goal_position()
+            ahead = math.atan2(gy - pose[1], gx - pose[0])
+        plan = [ahead, ahead + math.radians(40), ahead - math.radians(40), ahead]
+        if full_turn:
+            plan += [ahead + math.radians(a) for a in (90, 180, 270, 360)]
         for heading in plan:
             if not self.turn_is_free(wrap(heading - self.robot_pose()[2])):
                 self.get_logger().warn(f'no room to turn to {math.degrees(heading):.0f} deg: '
@@ -531,7 +826,7 @@ class ButtonApproach(Node):
                     self.stop()
                     self.sleep(0.5)
                     self.status('SEARCH', 'target code found')
-                    return
+                    return True
                 e = wrap(heading - self.robot_pose()[2])
                 if abs(e) < math.radians(2):
                     break
@@ -541,16 +836,15 @@ class ButtonApproach(Node):
             self.sleep(0.8)                 # look while standing still
             if self.seen_recently(0.8):
                 self.status('SEARCH', 'target code found')
-                return
-        raise MissionError('TARGET_NOT_FOUND', 'the target code was not seen near the given '
-                           'position')
+                return True
+        return False
 
     def measure(self):
         """Code position, wall normal (base frame) and how the normal was found."""
         self.stop()
         self.sleep(0.6)                      # let the robot settle; skip images taken moving
         t0 = self.now_s()
-        self.sleep(1.2)
+        self.sleep(1.5)                      # qr_detector reads about 4 images per second
         with self.lock:
             dets = [d for d in self.detections if d[0] >= t0]
         if len(dets) < 3:
@@ -560,44 +854,191 @@ class ButtonApproach(Node):
         cam_normal /= max(np.linalg.norm(cam_normal), 1e-9)
         q = pos[:2]
         normal, how, wall_offset = cam_normal, 'camera', 0.0
-        pts = self.scan_xy
-        if pts is not None:
-            near = pts[np.linalg.norm(pts - q, axis=1) < self.wall_window]
-            for _ in range(3):              # line fit, dropping far points twice
-                if len(near) < 10:
-                    break
-                c = near.mean(axis=0)
-                _, vecs = np.linalg.eigh((near - c).T @ (near - c))
-                n = np.array([-vecs[1, 1], vecs[0, 1]])
-                dist = (near - c) @ n
-                keep = np.abs(dist) < 0.03
-                if np.all(keep):
-                    break
-                near = near[keep]
-            if len(near) >= 10:
-                c = near.mean(axis=0)
-                _, vecs = np.linalg.eigh((near - c).T @ (near - c))
-                n = np.array([-vecs[1, 1], vecs[0, 1]])
-                if n @ cam_normal < 0:
-                    n = -n
-                rms = float(np.sqrt(np.mean(((near - c) @ n) ** 2)))
-                if rms < 0.02 and n @ cam_normal > math.cos(math.radians(30)):
-                    normal = n
-                    how = f'LiDAR wall line ({len(near)} points, rms {rms * 1000:.0f} mm)'
-                    # code plane = wall surface + plate thickness
-                    wall_offset = float((c - q) @ n) + self.plate_thickness
+        fit = self.wall_line(q, cam_normal)
+        if fit is not None:
+            c, n, count, rms = fit
+            normal = n
+            how = f'LiDAR wall line ({count} points, rms {rms * 1000:.0f} mm)'
+            # code plane = wall surface + plate thickness
+            wall_offset = float((c - q) @ n) + self.plate_thickness
         return q, normal, how, wall_offset, len(dets)
 
+    def wall_line(self, q, cam_normal):
+        """The wall the code hangs on, from the LiDAR (base frame): (point, unit normal towards
+        the robot, inlier count, rms) or None.
+
+        RANSAC: lines through pairs of LiDAR points near the code; only lines passing within
+        0.10 m of the code and within 30 deg of the camera's facing direction count; the one
+        with most points within 2 cm wins and is refined by a least-squares fit. In a corner the
+        other wall is near the code too - it does not pass through the code, so it loses (a
+        plain fit through all points gave a line between the two walls)."""
+        pts = self.scan_xy
+        if pts is None:
+            return None
+        near = pts[np.linalg.norm(pts - q, axis=1) < self.wall_window]
+        if len(near) < 10:
+            return None
+        rng = np.random.default_rng(0)
+        best = None
+        for _ in range(150):
+            i, j = rng.choice(len(near), 2, replace=False)
+            d = near[j] - near[i]
+            length = np.linalg.norm(d)
+            if length < 0.05:
+                continue
+            n = np.array([-d[1], d[0]]) / length
+            if n @ cam_normal < 0:
+                n = -n
+            if n @ cam_normal < math.cos(math.radians(30)):
+                continue
+            if abs((q - near[i]) @ n) > 0.10:
+                continue
+            inliers = np.abs((near - near[i]) @ n) < 0.02
+            if best is None or inliers.sum() > best.sum():
+                best = inliers
+        if best is None or best.sum() < 10:
+            return None
+        sel = near[best]
+        c = sel.mean(axis=0)
+        _, vecs = np.linalg.eigh((sel - c).T @ (sel - c))
+        n = np.array([-vecs[1, 1], vecs[0, 1]])
+        if n @ cam_normal < 0:
+            n = -n
+        rms = float(np.sqrt(np.mean(((sel - c) @ n) ** 2)))
+        if rms > 0.02 or n @ cam_normal < math.cos(math.radians(30)):
+            return None
+        return c, n, int(best.sum()), rms
+
+    def set_goal_tolerance(self, xy, yaw):
+        """Nav2 goal tolerance (controller_server goal checker), changed while running."""
+        if not self.set_params.wait_for_service(timeout_sec=2.0):
+            self.get_logger().warn('controller_server parameters not reachable')
+            return False
+        req = SetParameters.Request()
+        for name, value in (('xy_goal_tolerance', xy), ('yaw_goal_tolerance', yaw)):
+            req.parameters.append(ParamMsg(
+                name=f'{self.goal_checker}.{name}',
+                value=ParameterValue(type=ParameterType.PARAMETER_DOUBLE,
+                                     double_value=float(value))))
+        fut = self.set_params.call_async(req)
+        end = time.time() + 5.0
+        while rclpy.ok() and not fut.done() and time.time() < end:
+            time.sleep(0.02)
+        ok = fut.done() and fut.result() is not None and all(
+            r.successful for r in fut.result().results)
+        self.get_logger().info(f'Nav2 goal tolerance {xy:.3f} m / {math.degrees(yaw):.1f} deg: '
+                               f'{"set" if ok else "NOT set"}')
+        return ok
+
+    def get_goal_tolerance(self):
+        if not self.get_params.wait_for_service(timeout_sec=2.0):
+            return None
+        req = GetParameters.Request()
+        req.names = [f'{self.goal_checker}.xy_goal_tolerance',
+                     f'{self.goal_checker}.yaw_goal_tolerance']
+        fut = self.get_params.call_async(req)
+        end = time.time() + 5.0
+        while rclpy.ok() and not fut.done() and time.time() < end:
+            time.sleep(0.02)
+        if not fut.done() or fut.result() is None or len(fut.result().values) != 2:
+            return None
+        return tuple(v.double_value for v in fut.result().values)
+
+    def nav_to(self, goal):
+        """Nav2 to a pose and wait; True when Nav2 reports success. Cancelled when the robot
+        makes no progress for no_progress_timeout."""
+        handle, result = self.nav_goal(goal)
+        if handle is None:
+            return False
+        moved_at, moved_from = self.now_s(), self.robot_pose()
+        while rclpy.ok() and not result.done():
+            time.sleep(0.05)
+            here = self.robot_pose()
+            if math.hypot(here[0] - moved_from[0], here[1] - moved_from[1]) > 0.03 or \
+                    abs(wrap(here[2] - moved_from[2])) > 0.1:
+                moved_at, moved_from = self.now_s(), here
+            elif self.now_s() - moved_at > self.no_progress_timeout:
+                handle.cancel_goal_async()
+                end = time.time() + 10.0
+                while rclpy.ok() and not result.done() and time.time() < end:
+                    time.sleep(0.02)
+                return False
+        return result.result().status == GoalStatus.STATUS_SUCCEEDED
+
+    def back_off(self, distance):
+        """Straight back by distance (LiDAR-checked), so Nav2 has room to turn."""
+        pose = self.robot_pose()
+        gx, gy = self.to_map(pose, -distance, 0.0)
+        self.drive_to(gx, gy, -1)
+
+    def direct_move(self, q_plane, n, goal_dist, e_dist, pose, gyaw, label, errors, info):
+        """One direct correction: first to the pre-final pose when still far, then the final
+        pose; turn - drive - turn, slow, every move checked against the LiDAR. A mostly
+        sideways correction is done by backing off to the pre-final pose on a shallow slant
+        (a big turn next to a wall put the side wall in front of the robot in a corner)."""
+        extra = self.pre_final_extra if e_dist > self.pre_final_extra + 0.05 else 0.0
+        goal_b = q_plane + n * (goal_dist + extra)
+        if extra == 0.0 and math.hypot(goal_b[0], goal_b[1]) > 0.02:
+            bearing = abs(math.atan2(goal_b[1], goal_b[0]))
+            if min(bearing, math.pi - bearing) > math.radians(25):
+                extra = self.pre_final_extra
+                goal_b = q_plane + n * (goal_dist + extra)
+        gx, gy = self.to_map(pose, goal_b[0], goal_b[1])
+        self.publish_markers(final=(gx, gy, gyaw))
+        self.status('ALIGN', f'{label}: {"pre-final" if extra else "final"} pose (direct); '
+                    + errors, **info)
+        dist = math.hypot(goal_b[0], goal_b[1])
+        if dist > 0.008:
+            bearing = math.atan2(goal_b[1], goal_b[0])
+            direction = 1
+            if abs(bearing) > math.pi / 2:
+                direction, bearing = -1, wrap(bearing + math.pi)
+            if abs(bearing) > math.radians(1.0) and dist > 0.02:
+                self.turn_to(wrap(pose[2] + bearing))
+            self.drive_to(gx, gy, direction)
+        self.turn_to(gyaw)
+
     def align(self):
+        """Stand square in front of the code. Measure (camera + LiDAR wall), correct with
+        direct slow moves (LiDAR-checked); for big corrections, or when a direct move is
+        blocked / has no room to turn, Nav2 (LiDAR planner: obstacle avoidance, replanning)
+        brings the robot to the pre-final pose instead. The Nav2 goal tolerance is set to
+        align_nav_xy/yaw_tolerance meanwhile."""
+        before = self.get_goal_tolerance() or (0.25, 0.25)
+        self.set_goal_tolerance(self.align_xy_tol, self.align_yaw_tol)
+        try:
+            return self.align_steps()
+        finally:
+            try:
+                self.set_goal_tolerance(*before)
+            except Exception:
+                pass
+
+    def align_steps(self):
         cam_x = float(self.cam_pos[0])
+        nav_failures = 0
+        use_nav2 = False
+        reapproach = 0
         for step in range(1, self.max_align_steps + 1):
             m = self.measure()
             if m is None:
                 self.status('ALIGN', 'code lost: looking again')
                 self.search()
                 m = self.measure()
-                if m is None:
-                    raise MissionError('FAILED', 'the code was lost during alignment')
+            while m is None and reapproach < 2 and \
+                    self.update_camera_fix(max_age=30.0, min_count=2) is not None:
+                # seen only from the side / too far to measure (hard test "far error": the
+                # code 1.3 m beside the given position, read 2 times in 10 s): Nav2 goes in
+                # front of where the camera saw it, then look and measure again
+                reapproach += 1
+                fx, fy = self.camera_fix
+                self.status('ALIGN', f'code seen only from the side: Nav2 to a pose in front of '
+                            f'where the camera saw it ({fx:.2f}, {fy:.2f})')
+                self.approach()
+                self.search()
+                m = self.measure()
+            if m is None:
+                raise MissionError('FAILED', 'the code was lost during alignment')
             q, n, how, wall_offset, count = m
             q_plane = q + n * wall_offset             # code centre on the code plane
             goal_dist = cam_x + self.final_distance   # base_footprint to the code plane
@@ -618,26 +1059,39 @@ class ButtonApproach(Node):
             if (abs(e_dist) <= self.tol_distance and abs(e_lat) <= self.tol_lateral
                     and abs(e_yaw) <= self.tol_yaw):
                 return info
-            # next pose in base frame: first a pose further out when still far, then the final
-            extra = self.pre_final_extra if e_dist > self.pre_final_extra + 0.05 else 0.0
-            goal_b = q_plane + n * (goal_dist + extra)
+            errors = (f'errors {e_dist * 100:+.1f} cm along, {e_lat * 100:+.1f} cm across, '
+                      f'{math.degrees(e_yaw):+.1f} deg')
             pose = self.robot_pose()
-            gx, gy = self.to_map(pose, goal_b[0], goal_b[1])
             gyaw = wrap(pose[2] + yaw_goal)
+            big = abs(e_lat) > self.nav2_lateral or abs(e_yaw) > self.nav2_yaw
+            if not big and not use_nav2:
+                # direct, slow moves (the way that gave the best results), LiDAR-checked
+                try:
+                    self.direct_move(q_plane, n, goal_dist, e_dist, pose, gyaw,
+                                     f'step {step}', errors, info)
+                    continue
+                except MissionError as e:
+                    if e.state != 'FAILED':
+                        raise
+                    # blocked or no room to turn: the LiDAR-based planner finds another way
+                    self.get_logger().warn(f'direct move stopped ({e.detail}): Nav2 replans')
+                    use_nav2 = True
+                    continue
+            use_nav2 = False
+            # Nav2 (LiDAR: obstacle avoidance, replanning) to the pre-final pose on the code's
+            # centre line: for big corrections and when the direct way is blocked
+            goal_b = q_plane + n * (goal_dist + self.pre_final_extra)
+            gx, gy = self.to_map(pose, goal_b[0], goal_b[1])
             self.publish_markers(final=(gx, gy, gyaw))
-            self.status('ALIGN', f'step {step}: {"pre-final" if extra else "final"} pose; '
-                        f'errors {e_dist * 100:+.1f} cm along, {e_lat * 100:+.1f} cm across, '
-                        f'{math.degrees(e_yaw):+.1f} deg', **info)
-            dist = math.hypot(goal_b[0], goal_b[1])
-            if dist > 0.008:
-                bearing = math.atan2(goal_b[1], goal_b[0])
-                direction = 1
-                if abs(bearing) > math.pi / 2:
-                    direction, bearing = -1, wrap(bearing + math.pi)
-                if abs(bearing) > math.radians(1.0) and dist > 0.02:
-                    self.turn_to(wrap(pose[2] + bearing))
-                self.drive_to(gx, gy, direction)
-            self.turn_to(gyaw)
+            self.status('ALIGN', f'step {step}: Nav2 to the pose in front of the code; '
+                        + errors, **info)
+            if not self.nav_to((gx, gy, gyaw, 'pre-final')):
+                nav_failures += 1
+                self.get_logger().warn(f'Nav2 did not reach the pose in front of the code '
+                                       f'({nav_failures})')
+                if nav_failures >= 3:
+                    raise MissionError('FAILED', 'blocked: neither the direct way nor Nav2 '
+                                       'reached the pose in front of the code')
         raise MissionError('FAILED',
                            f'not within the tolerances after {self.max_align_steps} steps')
 

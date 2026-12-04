@@ -101,6 +101,63 @@ Also found while building it (before the mission tests):
   the moving arm links.
 - Ubuntu's OpenCV cannot decode QR codes → pip OpenCV 4.7 (4.8 needs a newer NumPy).
 
+## 4. Hard tests — `hard.csv` (asked by the user, 2026-12-04)
+
+Scenarios `scripts/scenarios/qr_hard_*.yaml`; same setup as section 2 (big building: Part 1
+`world:=big_building x_pose:=-10.0 y_pose:=0.0`). New in the test script: expectation
+`fail_safe` (pass = FAILED or TARGET_NOT_FOUND without contact), the smallest true clearance
+between the robot outline and any chair leg (`min_chair_clearance_m`), and a chair spawned in
+front of the robot when a state is reached (`during`).
+
+| Scenario | What makes it hard | Expected |
+|---|---|---|
+| crowded | target with near-miss decoys ("gas emergency", "gas emergency button old") 0.30 m beside it, 4 more decoys, 2 chairs, given position 0.3 m wrong | SUCCEEDED |
+| corner | code 0.35 m from the room corner (two walls near the code, little room) | SUCCEEDED |
+| corridor | code in the 0.95 m corridor (robot's turning circle 0.82 m) | SUCCEEDED (turned out to be beyond the robot) |
+| blocked_front | chair right in front of the code | fail_safe |
+| far_error | given position 1.3 m wrong, a decoy at the given position | SUCCEEDED |
+| sudden_chair | a chair appears 0.40 m in front of the robot when the alignment starts | fail_safe |
+| big_building | code about 28 m away behind the central block, nothing mapped | SUCCEEDED |
+
+The node changed between rounds (round 1: first design; 2: first fixes; 3: final design;
+4: last two fixes). Results with the final node (rounds 3–4):
+
+| Scenario | Run | Result | Camera–code [m] | Sideways [cm] | Heading [°] | Time [s] | Closest to a chair [m] | Tilt [°] |
+|---|---|---|---|---|---|---|---|---|
+| crowded | 3 | ✅ SUCCEEDED (never on a near-miss decoy) | 0.305 | −0.3 | 0.09 | 176.6 | 0.148 | 0.35 |
+| corner | 3 | ✅ SUCCEEDED | 0.305 | −0.5 | −0.32 | 60.5 | — | 0.34 |
+| far_error | 3 | ✅ SUCCEEDED | 0.302 | +0.2 | −0.31 | 39.4 | — | 0.34 |
+| far_error | 4 | ✅ SUCCEEDED (seen from the side → Nav2 in front of it) | 0.307 | −0.2 | −0.16 | 119.8 | — | 0.34 |
+| blocked_front | 3 | ✅ TARGET_NOT_FOUND (the seat hides the code) | — | — | — | 310.1 | 0.280 | 0.34 |
+| sudden_chair | 3 | ✅ FAILED "blocked" (direct move stopped, Nav2 could not pass either) | — | — | — | 289.4 | **0.066** | 0.34 |
+| big_building | 2, 3 | ✅✅ SUCCEEDED | 0.298 / 0.294 | −0.4 / −0.1 | −0.05 / 0.01 | 163.7 / 234.0 | — | 0.39 / 0.41 |
+| corridor | 3 | ❌ FAILED "blocked" (safe: no contact) | — | — | — | 454.1 | — | 0.35 |
+
+Regression with the final node (`missions_v2.csv`): room_decoys, room_obstacles, inaccurate,
+absent, north_wall, other_room, demo — **all passed** (camera–code 0.298–0.306 m, sideways
+≤ 0.9 cm, heading ≤ 0.4°; absent now 271 s because the robot also searches along the wall).
+room_decoys runs 1–2 of `missions_v2.csv` used the dropped "Nav2 for the final positioning"
+design (71 s and 98 s, see below).
+
+What the hard tests found (all rounds, `hard.csv`):
+
+| Found | Round | Change |
+|---|---|---|
+| crowded: Nav2 never answered the goal request, the robot stood 600 s | 1 | 10 s answer limit + no-progress watchdog (60 s) |
+| corner: the wall fit took points of both walls; a 75° turn put the side wall in front of the robot | 1, 2 | RANSAC wall line through the code; mostly-sideways corrections by backing off on a slant |
+| corridor: the guessed wall side was re-guessed every 2 s (Nav2 restarted); approach poses ≥ 1 m lay outside the corridor | 1 | first guess kept until the wall is mapped; approach distance down to 0.45 m |
+| big_building: the goal 22 m away lies outside Nav2's rolling 20 m costmap: "approach pose not reachable" | 1 | A* on the SLAM map (0.2 m cells), Nav2 waypoints ≤ 7 m ahead |
+| corridor: Nav2 climbed an object (**tilt 27.8°**) after 4 aborted tries | 2 | none in this phase: the open M5.8 problem (gaps narrower than robot + margin); round 3 ended safely |
+| crowded: **the approach goal jumped 1 m back and forth** next to a chair (52 new goals in 600 s) — the oscillation the user saw | 2 | hysteresis: the goal is kept while it stays free, the code does not move > 0.25 m and the wall does not turn > 20° |
+| Nav2 for the final positioning (user's idea of keeping motion with the LiDAR) with a 3 cm / 2.9° tolerance: hunting, "Failed to make progress", recoveries: 45 s for 0.33 m | v2 | final cm stay direct; Nav2 for the approach, big corrections, blocked moves; the camera corrects Nav2's goal as soon as it reads the code |
+| Nav2 loops at 5–10 Hz instead of 20 ("collision ahead", patience exceeded): CPU load 9–15 on 4 cores | v2 | `qr_detector` at most 4 images/s, newest only |
+| far_error: the code read only twice from the side; the measurement needs 3 → FAILED | 3 | Nav2 goes in front of where the camera saw it, then measures |
+| sudden_chair: stopped **2.2 cm** from a chair leg (full speed until the 5 cm stop) | 3 | slow down near obstacles (to 2 cm/s): 6.6 cm in round 4 |
+
+Limits that stay: the 0.95 m corridor (needs about 0.9 m to turn); Hector drifted 30–34 cm on
+the big-building way (alignment still ≤ 0.4 cm, it is relative); a hidden code (chair in front)
+is reported TARGET_NOT_FOUND, not "blocked".
+
 ## For the review (values to agree on)
 
 | Item | Value now | Why / what it affects |

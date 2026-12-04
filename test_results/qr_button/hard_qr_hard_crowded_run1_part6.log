@@ -1,0 +1,74 @@
+[INFO] [launch]: All log files can be found below /home/faysal/.ros/log/2026-12-04-01-19-16-686264-faysal-virtual-machine-38700
+[INFO] [launch]: Default logging verbosity is set to INFO
+[6_qr_button] target in the map frame: (3.700, -0.750)
+[INFO] [qr_detector-1]: process started with pid [38702]
+[INFO] [button_approach-2]: process started with pid [38704]
+[button_approach-2] [INFO] [1796339958.187731206] [button_approach]: [WAITING] for TF map -> base_footprint, camera mounting, scan, Nav2
+[qr_detector-1] [INFO] [1796339958.473704564] [qr_detector]: OpenCV 4.7.0 (/home/faysal/.venvs/qr/lib/cv2), decoder wechat; target text "gas emergency button", code size 0.15 m
+[button_approach-2] [INFO] [1796339958.950127235] [button_approach]: [APPROACH] Nav2 goal (2.72, -0.55) heading -11 deg; wall side: towards robot (wall not mapped yet)
+[qr_detector-1] [INFO] [1796339959.598511741] [qr_detector]: 2 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796339968.817605505] [qr_detector]: 50 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796339979.128763469] [qr_detector]: 68 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796339989.984008513] [qr_detector]: 68 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340000.655833792] [qr_detector]: 70 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340011.149686859] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340022.287500860] [qr_detector]: 70 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340033.138110744] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340044.148469278] [qr_detector]: 75 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340054.877603000] [qr_detector]: 70 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340065.642628827] [qr_detector]: 71 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340076.351771948] [qr_detector]: 74 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340087.217600982] [qr_detector]: 73 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340098.224189488] [qr_detector]: 74 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340108.637140349] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340119.316817222] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340129.865596075] [qr_detector]: 68 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340140.360326673] [qr_detector]: 72 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340151.149146296] [qr_detector]: 66 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340161.744969682] [qr_detector]: 71 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340172.113701999] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340182.917768636] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340193.594139873] [qr_detector]: 66 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340204.115995246] [qr_detector]: 68 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340214.678811813] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340225.646284576] [qr_detector]: 72 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340236.172647450] [qr_detector]: 74 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340246.837287281] [qr_detector]: 75 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340257.377538469] [qr_detector]: 73 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340267.764662909] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340278.188130154] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340288.560468112] [qr_detector]: 65 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340298.986916306] [qr_detector]: 64 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340309.391788511] [qr_detector]: 61 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340319.979263350] [qr_detector]: 68 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340330.246881603] [qr_detector]: 60 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340340.844714234] [qr_detector]: 64 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340351.200655398] [qr_detector]: 70 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340361.668859009] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340371.947615570] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340382.367267297] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340392.615371805] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340403.314352506] [qr_detector]: 71 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340413.693735166] [qr_detector]: 68 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340423.834122898] [qr_detector]: 61 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340434.333473907] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340444.636406372] [qr_detector]: 55 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340454.942540079] [qr_detector]: 60 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340465.508861625] [qr_detector]: 70 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340475.726962166] [qr_detector]: 66 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340486.216487698] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340496.899700308] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340507.217855333] [qr_detector]: 64 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340517.833331519] [qr_detector]: 71 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340528.439190822] [qr_detector]: 68 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340538.885336328] [qr_detector]: 68 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340549.256582811] [qr_detector]: 62 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340559.813332596] [qr_detector]: 71 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340570.222912772] [qr_detector]: 68 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340580.584598644] [qr_detector]: 66 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796340591.292497699] [qr_detector]: 71 images in 10 s, target read in 0
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [button_approach-2]: sending signal 'SIGINT' to process[button_approach-2]
+[INFO] [qr_detector-1]: sending signal 'SIGINT' to process[qr_detector-1]
+[ERROR] [button_approach-2]: process has died [pid 38704, exit code -2, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach --ros-args -r __node:=button_approach --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml --params-file /tmp/launch_params_ve0_t4oi'].
+[INFO] [qr_detector-1]: process has finished cleanly [pid 38702]

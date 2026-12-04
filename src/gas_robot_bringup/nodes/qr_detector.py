@@ -26,6 +26,7 @@ Parameters:
   qr_size       0.15     side of the black-and-white code without its white border [m]
   min_side_px   20.0     ignore codes smaller than this in the image (too far to measure)
   annotate      true     publish /qr/image_annotated
+  max_rate      4.0      images read per second at most (0 = every image)
   decoder       wechat   wechat = OpenCV's WeChat QR reader (without its optional CNN files);
                          opencv = OpenCV's QRCodeDetector. In the simulation at 640 x 480 the
                          WeChat reader read the 0.15 m code up to 2.0 m away, QRCodeDetector
@@ -43,6 +44,7 @@ import json
 import math
 import os
 import sys
+import time
 from collections import Counter
 
 _LIB = os.path.expanduser(os.environ.get('QR_PYTHON_LIB', '~/.venvs/qr/lib'))
@@ -53,7 +55,7 @@ import numpy as np  # noqa: E402
 import rclpy  # noqa: E402
 from geometry_msgs.msg import PoseStamped  # noqa: E402
 from rclpy.node import Node  # noqa: E402
-from rclpy.qos import qos_profile_sensor_data  # noqa: E402
+from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data  # noqa: E402
 from sensor_msgs.msg import CameraInfo, Image  # noqa: E402
 from std_msgs.msg import String  # noqa: E402
 from visualization_msgs.msg import Marker, MarkerArray  # noqa: E402
@@ -85,6 +87,8 @@ class QrDetector(Node):
         self.min_side_px = float(self.declare_parameter('min_side_px', 20.0).value)
         self.annotate = bool(self.declare_parameter('annotate', True).value)
         self.decoder_name = self.declare_parameter('decoder', 'wechat').value
+        self.max_rate = float(self.declare_parameter('max_rate', 4.0).value)
+        self.last_done = 0.0
         if self.decoder_name not in ('wechat', 'opencv'):
             raise ValueError(f'decoder "{self.decoder_name}": use wechat or opencv')
 
@@ -109,8 +113,9 @@ class QrDetector(Node):
         self.pub_image = self.create_publisher(Image, 'qr/image_annotated', 2)
         self.create_subscription(CameraInfo, 'camera/camera_info', self.on_info,
                                  qos_profile_sensor_data)
+        # depth 1: always the newest image (reading is slower than the camera)
         self.create_subscription(Image, 'camera/image_raw', self.on_image,
-                                 qos_profile_sensor_data)
+                                 QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
         self.frames = 0
         self.seen = 0
         self.create_timer(10.0, self.report)
@@ -182,6 +187,10 @@ class QrDetector(Node):
     def on_image(self, msg):
         if self.K is None:
             return
+        now = time.monotonic()
+        if self.max_rate > 0 and now - self.last_done < 1.0 / self.max_rate:
+            return
+        self.last_done = now
         self.frames += 1
         try:
             bgr = self.to_array(msg)

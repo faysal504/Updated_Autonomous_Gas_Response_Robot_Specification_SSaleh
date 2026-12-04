@@ -1,0 +1,94 @@
+[INFO] [launch]: All log files can be found below /home/faysal/.ros/log/2026-12-04-02-56-03-513325-faysal-virtual-machine-69102
+[INFO] [launch]: Default logging verbosity is set to INFO
+[6_qr_button] target in the map frame: (5.200, -3.150)
+[INFO] [qr_detector-1]: process started with pid [69104]
+[INFO] [button_approach-2]: process started with pid [69106]
+[qr_detector-1] [INFO] [1796345764.309793587] [qr_detector]: OpenCV 4.7.0 (/home/faysal/.venvs/qr/lib/cv2), decoder wechat; target text "gas emergency button", code size 0.15 m
+[button_approach-2] [INFO] [1796345765.608524498] [button_approach]: [WAITING] for TF map -> base_footprint, camera mounting, scan, Nav2
+[qr_detector-1] [INFO] [1796345767.642789240] [qr_detector]: 0 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796345768.388386538] [button_approach]: [APPROACH] Nav2 goal (4.47, -2.42) heading -45 deg; wall side: towards robot (wall not mapped yet)
+[qr_detector-1] [INFO] [1796345776.831800137] [qr_detector]: 22 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345787.871200950] [qr_detector]: 32 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796345794.511579895] [button_approach]: approach pose changed by 2.25 m (wall direction changed, wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796345794.583746093] [button_approach]: [APPROACH] Nav2 goal (5.20, -4.55) heading 90 deg; wall side: map
+[qr_detector-1] [INFO] [1796345798.350600530] [qr_detector]: 28 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345808.992183784] [qr_detector]: 31 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345819.481732237] [qr_detector]: 29 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345830.056196292] [qr_detector]: 31 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345841.083826555] [qr_detector]: 24 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345852.305922332] [qr_detector]: 30 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345863.339564564] [qr_detector]: 30 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345874.425855751] [qr_detector]: 31 images in 10 s, target read in 0
+[button_approach-2] [WARN] [1796345878.781222682] [button_approach]: Nav2 did not reach the approach pose (status 6), attempt 1 of 4
+[button_approach-2] [INFO] [1796345878.790521210] [button_approach]: [APPROACH] Nav2 goal (5.49, -4.54) heading 102 deg; wall side: map
+[qr_detector-1] [INFO] [1796345885.368385936] [qr_detector]: 27 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345896.095001045] [qr_detector]: 28 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345907.040565606] [qr_detector]: 29 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345918.019338967] [qr_detector]: 28 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345929.578708582] [qr_detector]: 28 images in 10 s, target read in 0
+[button_approach-2] [WARN] [1796345940.476263870] [button_approach]: Nav2 did not reach the approach pose (status 6), attempt 2 of 4
+[button_approach-2] [INFO] [1796345940.487192499] [button_approach]: [APPROACH] Nav2 goal (4.80, -4.58) heading 74 deg; wall side: map
+[qr_detector-1] [INFO] [1796345941.490286142] [qr_detector]: 31 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345952.461242985] [qr_detector]: 30 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345963.776918950] [qr_detector]: 28 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345974.626046642] [qr_detector]: 29 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345985.415737121] [qr_detector]: 28 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345996.364388041] [qr_detector]: 30 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346006.959931405] [qr_detector]: 31 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346017.686835291] [qr_detector]: 28 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346028.510032597] [qr_detector]: 31 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346039.290826878] [qr_detector]: 27 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346050.171496808] [qr_detector]: 33 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346061.071291626] [qr_detector]: 30 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346072.682674054] [qr_detector]: 32 images in 10 s, target read in 0
+[button_approach-2] [WARN] [1796346073.073564812] [button_approach]: Nav2 did not reach the approach pose (status 6), attempt 3 of 4
+[button_approach-2] [INFO] [1796346073.094888676] [button_approach]: [APPROACH] Nav2 goal (5.21, -3.60) heading 91 deg; wall side: map
+[qr_detector-1] [INFO] [1796346083.347428230] [qr_detector]: 30 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346094.068257458] [qr_detector]: 33 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346104.574036940] [qr_detector]: 29 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346115.111382342] [qr_detector]: 32 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346125.708491167] [qr_detector]: 32 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346136.500710506] [qr_detector]: 26 images in 10 s, target read in 4
+[button_approach-2] [INFO] [1796346136.983854055] [button_approach]: [APPROACH] target code seen by the camera at (5.22, -3.15), 0.02 m from the given position: goals from the camera now
+[qr_detector-1] [INFO] [1796346147.651122081] [qr_detector]: 31 images in 10 s, target read in 31
+[button_approach-2] [WARN] [1796346154.322299457] [button_approach]: Nav2 did not reach the approach pose (status 6), attempt 4 of 4
+[button_approach-2] [INFO] [1796346154.322788822] [button_approach]: [APPROACH] approach pose not reached, but the code is in view
+[button_approach-2] [INFO] [1796346154.366686109] [button_approach]: Nav2 goal tolerance 0.050 m / 5.2 deg: set
+[button_approach-2] [INFO] [1796346156.648430151] [button_approach]: align step 1: {'step': 1, 'distance_error_m': 0.0833, 'lateral_error_m': -0.3182, 'yaw_error_deg': 18.71, 'camera_to_code_m': 0.3833, 'images': 4, 'normal': 'LiDAR wall line (129 points, rms 9 mm)'}
+[button_approach-2] [INFO] [1796346156.650600605] [button_approach]: [ALIGN] step 1: Nav2 to the pose in front of the code; errors +8.3 cm along, -31.8 cm across, +18.7 deg {'step': 1, 'distance_error_m': 0.0833, 'lateral_error_m': -0.3182, 'yaw_error_deg': 18.71, 'camera_to_code_m': 0.3833, 'images': 4, 'normal': 'LiDAR wall line (129 points, rms 9 mm)'}
+[qr_detector-1] [INFO] [1796346158.212424246] [qr_detector]: 34 images in 10 s, target read in 34
+[qr_detector-1] [INFO] [1796346168.657633235] [qr_detector]: 31 images in 10 s, target read in 31
+[qr_detector-1] [INFO] [1796346179.387702826] [qr_detector]: 28 images in 10 s, target read in 28
+[button_approach-2] [WARN] [1796346186.316979955] [button_approach]: Nav2 did not reach the pose in front of the code (1)
+[button_approach-2] [INFO] [1796346188.538456901] [button_approach]: align step 2: {'step': 2, 'distance_error_m': 0.1074, 'lateral_error_m': -0.3321, 'yaw_error_deg': 12.37, 'camera_to_code_m': 0.4074, 'images': 6, 'normal': 'LiDAR wall line (124 points, rms 9 mm)'}
+[button_approach-2] [INFO] [1796346188.539835198] [button_approach]: [ALIGN] step 2: Nav2 to the pose in front of the code; errors +10.7 cm along, -33.2 cm across, +12.4 deg {'step': 2, 'distance_error_m': 0.1074, 'lateral_error_m': -0.3321, 'yaw_error_deg': 12.37, 'camera_to_code_m': 0.4074, 'images': 6, 'normal': 'LiDAR wall line (124 points, rms 9 mm)'}
+[qr_detector-1] [INFO] [1796346190.047772764] [qr_detector]: 28 images in 10 s, target read in 28
+[qr_detector-1] [INFO] [1796346201.339861864] [qr_detector]: 29 images in 10 s, target read in 10
+[qr_detector-1] [INFO] [1796346212.131844042] [qr_detector]: 27 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796346222.740952219] [qr_detector]: 30 images in 10 s, target read in 0
+[button_approach-2] [WARN] [1796346225.625983909] [button_approach]: Nav2 did not reach the pose in front of the code (2)
+[button_approach-2] [INFO] [1796346227.800757954] [button_approach]: [ALIGN] code lost: looking again
+[button_approach-2] [INFO] [1796346227.801313364] [button_approach]: [SEARCH] target code not in view: turning to look for it
+[button_approach-2] [WARN] [1796346227.803242181] [button_approach]: no room to turn to 91 deg: skipped
+[qr_detector-1] [INFO] [1796346233.167263886] [qr_detector]: 30 images in 10 s, target read in 1
+[button_approach-2] [INFO] [1796346233.652723657] [button_approach]: [SEARCH] target code found
+[button_approach-2] [INFO] [1796346235.831815853] [button_approach]: align step 3: {'step': 3, 'distance_error_m': 0.1118, 'lateral_error_m': -0.3263, 'yaw_error_deg': 13.78, 'camera_to_code_m': 0.4118, 'images': 4, 'normal': 'LiDAR wall line (118 points, rms 10 mm)'}
+[button_approach-2] [INFO] [1796346235.836668684] [button_approach]: [ALIGN] step 3: Nav2 to the pose in front of the code; errors +11.2 cm along, -32.6 cm across, +13.8 deg {'step': 3, 'distance_error_m': 0.1118, 'lateral_error_m': -0.3263, 'yaw_error_deg': 13.78, 'camera_to_code_m': 0.4118, 'images': 4, 'normal': 'LiDAR wall line (118 points, rms 10 mm)'}
+[qr_detector-1] [INFO] [1796346243.483389385] [qr_detector]: 31 images in 10 s, target read in 18
+[qr_detector-1] [INFO] [1796346254.290355505] [qr_detector]: 27 images in 10 s, target read in 0
+[button_approach-2] [WARN] [1796346259.475115808] [button_approach]: Nav2 did not reach the pose in front of the code (3)
+[button_approach-2] [INFO] [1796346259.496772123] [button_approach]: Nav2 goal tolerance 0.250 m / 14.3 deg: set
+[button_approach-2] [INFO] [1796346259.559880713] [button_approach]: [FAILED] blocked: neither the direct way nor Nav2 reached the pose in front of the code {'time_s': 452.6}
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [button_approach-2]: sending signal 'SIGINT' to process[button_approach-2]
+[INFO] [qr_detector-1]: sending signal 'SIGINT' to process[qr_detector-1]
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 1125, in <module>
+[button_approach-2]     main()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 1117, in main
+[button_approach-2]     node.stop()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 253, in stop
+[button_approach-2]     time.sleep(0.02)
+[button_approach-2] KeyboardInterrupt
+[ERROR] [button_approach-2]: process has died [pid 69106, exit code -2, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach --ros-args -r __node:=button_approach --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml --params-file /tmp/launch_params_ybhbt0qo'].
+[INFO] [qr_detector-1]: process has finished cleanly [pid 69104]

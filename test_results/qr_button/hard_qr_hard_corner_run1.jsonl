@@ -1,0 +1,9 @@
+{"state": "WAITING", "detail": "for TF map -> base_footprint, camera mounting, scan, Nav2", "sim_time": 22.3}
+{"state": "APPROACH", "detail": "Nav2 goal (2.58, 0.88) heading 19 deg; wall side: towards robot (wall not mapped yet)", "sim_time": 23.3}
+{"state": "APPROACH", "detail": "Nav2 goal (3.40, 0.21) heading 83 deg; wall side: map", "sim_time": 25.3}
+{"state": "APPROACH", "detail": "approach pose reached", "sim_time": 53.3}
+{"state": "ALIGN", "detail": "step 1: pre-final pose; errors +52.9 cm along, +23.5 cm across, -22.0 deg", "step": 1, "distance_error_m": 0.5291, "lateral_error_m": 0.2345, "yaw_error_deg": -21.97, "camera_to_code_m": 0.8291, "images": 5, "normal": "LiDAR wall line (20 points, rms 17 mm)", "sim_time": 55.2}
+{"state": "ALIGN", "detail": "step 2: final pose; errors +24.1 cm along, +0.3 cm across, -0.0 deg", "step": 2, "distance_error_m": 0.2407, "lateral_error_m": 0.0034, "yaw_error_deg": -0.01, "camera_to_code_m": 0.5407, "images": 5, "normal": "LiDAR wall line (24 points, rms 15 mm)", "sim_time": 69.7}
+{"state": "ALIGN", "detail": "step 3: final pose; errors +2.6 cm along, -1.4 cm across, +1.9 deg", "step": 3, "distance_error_m": 0.026, "lateral_error_m": -0.0135, "yaw_error_deg": 1.85, "camera_to_code_m": 0.326, "images": 6, "normal": "LiDAR wall line (43 points, rms 15 mm)", "sim_time": 75.9}
+{"state": "ALIGN", "detail": "step 4: final pose; errors +2.0 cm along, -7.7 cm across, +6.7 deg", "step": 4, "distance_error_m": 0.0195, "lateral_error_m": -0.0771, "yaw_error_deg": 6.75, "camera_to_code_m": 0.3195, "images": 7, "normal": "LiDAR wall line (48 points, rms 14 mm)", "sim_time": 85.4}
+{"state": "FAILED", "detail": "something too close while driving (LiDAR)", "time_s": 69.6, "sim_time": 92.9}

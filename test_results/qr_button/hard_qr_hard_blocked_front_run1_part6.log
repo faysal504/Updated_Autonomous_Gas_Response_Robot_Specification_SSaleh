@@ -1,0 +1,35 @@
+[INFO] [launch]: All log files can be found below /home/faysal/.ros/log/2026-12-04-01-38-01-367334-faysal-virtual-machine-43207
+[INFO] [launch]: Default logging verbosity is set to INFO
+[6_qr_button] target in the map frame: (3.875, -1.000)
+[INFO] [qr_detector-1]: process started with pid [43209]
+[INFO] [button_approach-2]: process started with pid [43211]
+[qr_detector-1] [INFO] [1796341082.688901458] [qr_detector]: OpenCV 4.7.0 (/home/faysal/.venvs/qr/lib/cv2), decoder wechat; target text "gas emergency button", code size 0.15 m
+[button_approach-2] [INFO] [1796341082.832421740] [button_approach]: [WAITING] for TF map -> base_footprint, camera mounting, scan, Nav2
+[qr_detector-1] [INFO] [1796341083.159093191] [qr_detector]: 0 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796341084.096104627] [button_approach]: [APPROACH] Nav2 goal (2.88, -0.98) heading -1 deg; wall side: map
+[qr_detector-1] [INFO] [1796341093.471333991] [qr_detector]: 62 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796341104.043879243] [qr_detector]: 60 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796341114.442477467] [qr_detector]: 47 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796341125.075665935] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796341135.556940407] [qr_detector]: 57 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796341146.036576388] [qr_detector]: 61 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796341149.002278586] [button_approach]: [APPROACH] approach pose reached
+[button_approach-2] [INFO] [1796341149.002658871] [button_approach]: [SEARCH] target code not in view: turning to look for it
+[qr_detector-1] [INFO] [1796341156.787795721] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796341167.345501633] [qr_detector]: 69 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796341177.900826792] [qr_detector]: 74 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796341188.340097949] [qr_detector]: 74 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796341194.693822639] [button_approach]: [TARGET_NOT_FOUND] the target code was not seen near the given position {'time_s': 105.0}
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [button_approach-2]: sending signal 'SIGINT' to process[button_approach-2]
+[INFO] [qr_detector-1]: sending signal 'SIGINT' to process[qr_detector-1]
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 688, in <module>
+[button_approach-2]     main()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 680, in main
+[button_approach-2]     node.stop()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 205, in stop
+[button_approach-2]     time.sleep(0.02)
+[button_approach-2] KeyboardInterrupt
+[ERROR] [button_approach-2]: process has died [pid 43211, exit code -2, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach --ros-args -r __node:=button_approach --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml --params-file /tmp/launch_params_dyq822jr'].
+[INFO] [qr_detector-1]: process has finished cleanly [pid 43209]

@@ -50,16 +50,18 @@ three decoys, one only 0.55 m beside it.
 | State (`/button_approach/status`) | What the robot does |
 |---|---|
 | `WAITING` | waits for Hector's pose, the camera mounting, the LiDAR and Nav2 |
-| `APPROACH` | Nav2 drives to a pose 1.0 m in front of the given position. Which side of the wall is "in front" comes from the SLAM map and is updated while the map grows |
-| `SEARCH` | only if the code is not in view: turns left and right, then a full turn, while reading the codes |
-| `ALIGN` | without Nav2: stop, measure, turn–drive–turn, measure again. First stop 0.25 m further out, then the final pose |
+| `APPROACH` | Nav2 (LiDAR: obstacle avoidance, replanning) drives to a pose 1.0 m in front of the given position (closer, down to 0.45 m, where there is no room). Which side of the wall is "in front" comes from the SLAM map. Positions further than 8 m (beyond Nav2's 20 m × 20 m rolling map) are reached waypoint by waypoint along an A* path on the SLAM map. **The camera works at the same time:** as soon as it reads the target code, its measured position replaces the given one and Nav2 gets the corrected goal. A goal is kept while it stays valid (no jumping between candidates) |
+| `SEARCH` | only if the code is not in view: turns left and right, then a full turn; then moves along the wall (±0.7 m, ±1.4 m, with Nav2) and looks again |
+| `ALIGN` | measure (camera: code position; LiDAR: wall direction), then slow direct moves: first a pose 0.25 m further out, then the final pose. Big corrections (> 0.30 m or > 35°), or a direct move that is blocked / has no room to turn, go through Nav2 instead (it replans around the obstacle) |
 | `SUCCEEDED` | square to the wall, code on the robot's centre line, camera 0.30 m from the code (within 2 cm, 2 cm, 2°) |
 | `TARGET_NOT_FOUND` | the target code was not seen near the given position (decoys are never accepted) |
 | `FAILED` | with the reason: approach pose not reachable, no room to turn, something too close, code lost, not within the tolerances |
 
-Why the alignment does not use Nav2: Nav2 keeps the robot 0.50 m away from walls (inflation),
-and the final pose is closer. The alignment moves slowly (0.10 m/s, 0.35 rad/s) and stops if the
-LiDAR sees anything within 5 cm of the robot's outline.
+Why the last centimetres are not driven by Nav2: Nav2 keeps the robot 0.50 m away from walls
+(inflation) and, with a goal tolerance of a few centimetres, its controller hunted round the goal
+(tested: 45 s for 0.33 m, with recoveries). The direct moves are slow (0.10 m/s, 0.35 rad/s),
+stop if the LiDAR sees anything within 5 cm of the robot's outline, and turn only where the
+swept outline stays clear; when they cannot continue, Nav2 takes over to find another way.
 
 Where the measurements come from:
 
@@ -98,6 +100,10 @@ Where the measurements come from:
 | `tolerance_lateral` / `_distance` / `_yaw_deg` | 0.02 / 0.02 / 2.0 | when the alignment is done |
 | `safety_margin` | 0.05 | stop if anything is this close to the outline [m] |
 | `turn_speed` / `drive_speed` | 0.35 / 0.10 | alignment speeds |
+| `align_nav2_above_lateral` / `_yaw_deg` | 0.30 / 35 | bigger corrections go through Nav2 |
+| `far_goal_distance` | 8.0 | beyond this: waypoints along an A* path on the SLAM map |
+| `wall_search_offsets` | ±0.7, ±1.4 | where to look again along the wall |
+| `max_rate` (qr_detector) | 4.0 | images read per second (CPU) |
 
 ## Needed once on a new PC
 
@@ -121,5 +127,10 @@ colcon build --symlink-install
   `python3 scripts/qr_detection_test.py test_results/qr_button/detection.csv`
 - Whole mission, one scenario per fresh start (`scripts/scenarios/qr_*.yaml`):
   `python3 scripts/qr_button_test.py scripts/scenarios/qr_room_decoys.yaml test_results/qr_button/missions.csv`
+
+- Hard tests (`scripts/scenarios/qr_hard_*.yaml`, results in `hard.csv`): crowded wall with
+  near-miss texts, corner, narrow corridor, chair in front of the code, position 1.3 m wrong,
+  a chair appearing during the alignment, the big building (about 28 m):
+  `python3 scripts/qr_button_test.py scripts/scenarios/qr_hard_crowded.yaml test_results/qr_button/hard.csv`
 
 Results: `test_results/qr_button/README.md`.

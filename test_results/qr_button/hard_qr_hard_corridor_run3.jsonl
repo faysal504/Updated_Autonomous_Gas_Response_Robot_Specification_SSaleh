@@ -1,0 +1,15 @@
+{"state": "WAITING", "detail": "for TF map -> base_footprint, camera mounting, scan, Nav2", "sim_time": 21.5}
+{"state": "APPROACH", "detail": "Nav2 goal (4.47, -2.42) heading -45 deg; wall side: towards robot (wall not mapped yet)", "sim_time": 22.3}
+{"state": "APPROACH", "detail": "Nav2 goal (5.20, -4.55) heading 90 deg; wall side: map", "sim_time": 46.4}
+{"state": "APPROACH", "detail": "Nav2 goal (5.49, -4.54) heading 102 deg; wall side: map", "sim_time": 123.9}
+{"state": "APPROACH", "detail": "Nav2 goal (4.80, -4.58) heading 74 deg; wall side: map", "sim_time": 179.5}
+{"state": "APPROACH", "detail": "Nav2 goal (5.21, -3.60) heading 91 deg; wall side: map", "sim_time": 300.4}
+{"state": "APPROACH", "detail": "target code seen by the camera at (5.22, -3.15), 0.02 m from the given position: goals from the camera now", "sim_time": 360.4}
+{"state": "APPROACH", "detail": "approach pose not reached, but the code is in view", "sim_time": 376.3}
+{"state": "ALIGN", "detail": "step 1: Nav2 to the pose in front of the code; errors +8.3 cm along, -31.8 cm across, +18.7 deg", "step": 1, "distance_error_m": 0.0833, "lateral_error_m": -0.3182, "yaw_error_deg": 18.71, "camera_to_code_m": 0.3833, "images": 4, "normal": "LiDAR wall line (129 points, rms 9 mm)", "sim_time": 378.6}
+{"state": "ALIGN", "detail": "step 2: Nav2 to the pose in front of the code; errors +10.7 cm along, -33.2 cm across, +12.4 deg", "step": 2, "distance_error_m": 0.1074, "lateral_error_m": -0.3321, "yaw_error_deg": 12.37, "camera_to_code_m": 0.4074, "images": 6, "normal": "LiDAR wall line (124 points, rms 9 mm)", "sim_time": 408.6}
+{"state": "ALIGN", "detail": "code lost: looking again", "sim_time": 444.9}
+{"state": "SEARCH", "detail": "target code not in view: turning to look for it", "sim_time": 444.9}
+{"state": "SEARCH", "detail": "target code found", "sim_time": 450.6}
+{"state": "ALIGN", "detail": "step 3: Nav2 to the pose in front of the code; errors +11.2 cm along, -32.6 cm across, +13.8 deg", "step": 3, "distance_error_m": 0.1118, "lateral_error_m": -0.3263, "yaw_error_deg": 13.78, "camera_to_code_m": 0.4118, "images": 4, "normal": "LiDAR wall line (118 points, rms 10 mm)", "sim_time": 452.7}
+{"state": "FAILED", "detail": "blocked: neither the direct way nor Nav2 reached the pose in front of the code", "time_s": 452.6, "sim_time": 474.9}

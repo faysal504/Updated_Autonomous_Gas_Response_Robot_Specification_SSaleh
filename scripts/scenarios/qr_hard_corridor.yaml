@@ -1,0 +1,11 @@
+# M5.9 N hard test H3: narrow corridor. Code on the north wall of the 0.95 m wide corridor south
+# of the house's middle rooms (y -0.10 .. 0.85), facing into the corridor. An approach pose 1 m
+# in front of the code would be outside the corridor; the robot (0.82 m turning circle) can
+# only just turn in place in the middle of it.
+world: turtlebot3_house_closed
+start: [-4.0, 4.0]
+target: [1.2, 0.85]
+expect: succeed
+true_target: qr_gas_button
+plates:
+  - {name: qr_gas_button, at: [1.2, 0.85], yaw_deg: -90}

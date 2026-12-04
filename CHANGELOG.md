@@ -251,3 +251,16 @@
 - `scripts/get_dependencies.sh` installs the pip OpenCV into `~/.venvs/qr/lib`;
   `docs/development_environment.md` lists the packages kept outside the system.
 - Decision D-016; guide `src/gas_robot_bringup/docs/6_qr_button.md`.
+
+## 2026-12-04 — M5.9 N: hard tests and the final approach design
+
+- Hard scenarios `scripts/scenarios/qr_hard_*` (crowded/near-miss texts, corner, corridor,
+  chair in front, position 1.3 m wrong, sudden chair, big building); two near-miss plates
+  `qr_gas_emergency`, `qr_gas_button_old`; test script: `fail_safe`, chair clearance, `during`.
+- `button_approach`: camera readings on the map steer Nav2's goal; hysteresis for the approach
+  goal; A* waypoints for far goals; approach distance down to 0.45 m; search along the wall;
+  RANSAC wall line; direct alignment with Nav2 fallback (blocked / no room / big corrections);
+  re-approach in front of a code seen from the side; Nav2 answer timeout and no-progress
+  watchdog; slow down near obstacles; Nav2 goal tolerance set during ALIGN and restored.
+- `qr_detector`: at most 4 images per second, newest only (CPU).
+- Results `test_results/qr_button/README.md` section 4, `hard.csv`, `missions_v2.csv`.

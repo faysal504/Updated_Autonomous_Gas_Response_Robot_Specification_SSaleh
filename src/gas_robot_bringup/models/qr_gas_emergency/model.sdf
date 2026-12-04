@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- QR-code plate "gas emergency" (M5.9 N, D-016), made by scripts/qr/make_qr_models.py: do not
+     edit by hand. Model frame: x out of the wall, y left, z up; origin = centre of the code on
+     the back face (place the model on the wall surface, x pointing into the room). -->
+<sdf version="1.6">
+  <model name="qr_gas_emergency">
+    <static>true</static>
+    <link name="plate">
+      <pose>0.0025 0 0 0 0 0</pose>
+      <collision name="collision">
+        <geometry><box><size>0.0050 0.1980 0.1980</size></box></geometry>
+      </collision>
+      <visual name="code">
+        <geometry><box><size>0.0050 0.1980 0.1980</size></box></geometry>
+        <material>
+          <script>
+            <uri>model://qr_gas_emergency/materials/scripts</uri>
+            <uri>model://qr_gas_emergency/materials/textures</uri>
+            <name>qr_gas_emergency/Code</name>
+          </script>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

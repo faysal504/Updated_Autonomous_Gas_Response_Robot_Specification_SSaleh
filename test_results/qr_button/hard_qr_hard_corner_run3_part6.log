@@ -1,0 +1,41 @@
+[INFO] [launch]: All log files can be found below /home/faysal/.ros/log/2026-12-04-02-34-47-163716-faysal-virtual-machine-62020
+[INFO] [launch]: Default logging verbosity is set to INFO
+[6_qr_button] target in the map frame: (3.525, 1.200)
+[INFO] [qr_detector-1]: process started with pid [62023]
+[INFO] [button_approach-2]: process started with pid [62025]
+[button_approach-2] [INFO] [1796344488.978501670] [button_approach]: [WAITING] for TF map -> base_footprint, camera mounting, scan, Nav2
+[qr_detector-1] [INFO] [1796344489.220870516] [qr_detector]: OpenCV 4.7.0 (/home/faysal/.venvs/qr/lib/cv2), decoder wechat; target text "gas emergency button", code size 0.15 m
+[qr_detector-1] [INFO] [1796344490.132949672] [qr_detector]: 0 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796344491.499603115] [button_approach]: [APPROACH] Nav2 goal (3.37, 0.21) heading 81 deg; wall side: map
+[qr_detector-1] [INFO] [1796344499.550547486] [qr_detector]: 26 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796344508.076685386] [button_approach]: [APPROACH] target code seen by the camera at (3.55, 1.21), 0.03 m from the given position: goals from the camera now
+[button_approach-2] [INFO] [1796344509.652176341] [button_approach]: [APPROACH] approach pose reached
+[button_approach-2] [INFO] [1796344509.698389985] [button_approach]: Nav2 goal tolerance 0.050 m / 5.2 deg: set
+[qr_detector-1] [INFO] [1796344510.010281787] [qr_detector]: 34 images in 10 s, target read in 15
+[button_approach-2] [INFO] [1796344511.874530670] [button_approach]: align step 1: {'step': 1, 'distance_error_m': 0.5449, 'lateral_error_m': -0.3297, 'yaw_error_deg': 8.34, 'camera_to_code_m': 0.8449, 'images': 5, 'normal': 'LiDAR wall line (66 points, rms 10 mm)'}
+[button_approach-2] [INFO] [1796344511.875814785] [button_approach]: [ALIGN] step 1: Nav2 to the pose in front of the code; errors +54.5 cm along, -33.0 cm across, +8.3 deg {'step': 1, 'distance_error_m': 0.5449, 'lateral_error_m': -0.3297, 'yaw_error_deg': 8.34, 'camera_to_code_m': 0.8449, 'images': 5, 'normal': 'LiDAR wall line (66 points, rms 10 mm)'}
+[qr_detector-1] [INFO] [1796344520.204520441] [qr_detector]: 30 images in 10 s, target read in 9
+[qr_detector-1] [INFO] [1796344530.542430251] [qr_detector]: 32 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344540.835726563] [qr_detector]: 28 images in 10 s, target read in 21
+[button_approach-2] [INFO] [1796344541.768851072] [button_approach]: align step 2: {'step': 2, 'distance_error_m': 0.2954, 'lateral_error_m': -0.0253, 'yaw_error_deg': 3.24, 'camera_to_code_m': 0.5954, 'images': 4, 'normal': 'LiDAR wall line (88 points, rms 10 mm)'}
+[button_approach-2] [INFO] [1796344541.770195019] [button_approach]: [ALIGN] step 2: final pose (direct); errors +29.5 cm along, -2.5 cm across, +3.2 deg {'step': 2, 'distance_error_m': 0.2954, 'lateral_error_m': -0.0253, 'yaw_error_deg': 3.24, 'camera_to_code_m': 0.5954, 'images': 4, 'normal': 'LiDAR wall line (88 points, rms 10 mm)'}
+[qr_detector-1] [INFO] [1796344551.081225250] [qr_detector]: 32 images in 10 s, target read in 32
+[button_approach-2] [INFO] [1796344552.128682135] [button_approach]: align step 3: {'step': 3, 'distance_error_m': 0.0016, 'lateral_error_m': 0.0035, 'yaw_error_deg': -0.38, 'camera_to_code_m': 0.3016, 'images': 5, 'normal': 'LiDAR wall line (124 points, rms 9 mm)'}
+[button_approach-2] [INFO] [1796344552.150676346] [button_approach]: Nav2 goal tolerance 0.250 m / 14.3 deg: set
+[button_approach-2] [INFO] [1796344552.152169822] [button_approach]: [SUCCEEDED] robot square in front of the code {'time_s': 58.9, 'step': 3, 'distance_error_m': 0.0016, 'lateral_error_m': 0.0035, 'yaw_error_deg': -0.38, 'camera_to_code_m': 0.3016, 'images': 5, 'normal': 'LiDAR wall line (124 points, rms 9 mm)'}
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [button_approach-2]: sending signal 'SIGINT' to process[button_approach-2]
+[INFO] [qr_detector-1]: sending signal 'SIGINT' to process[qr_detector-1]
+[button_approach-2] Exception ignored in: <module 'threading' from '/usr/lib/python3.10/threading.py'>
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/usr/lib/python3.10/threading.py", line 1537, in _shutdown
+[button_approach-2]     atexit_call()
+[button_approach-2]   File "/usr/lib/python3.10/concurrent/futures/thread.py", line 31, in _python_exit
+[button_approach-2]     t.join()
+[button_approach-2]   File "/usr/lib/python3.10/threading.py", line 1096, in join
+[button_approach-2]     self._wait_for_tstate_lock()
+[button_approach-2]   File "/usr/lib/python3.10/threading.py", line 1116, in _wait_for_tstate_lock
+[button_approach-2]     if lock.acquire(block, timeout):
+[button_approach-2] KeyboardInterrupt: 
+[INFO] [button_approach-2]: process has finished cleanly [pid 62025]
+[INFO] [qr_detector-1]: process has finished cleanly [pid 62023]

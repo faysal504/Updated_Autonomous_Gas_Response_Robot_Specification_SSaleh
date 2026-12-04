@@ -1,0 +1,7 @@
+{"state": "WAITING", "detail": "for TF map -> base_footprint, camera mounting, scan, Nav2", "sim_time": 19.8}
+{"state": "APPROACH", "detail": "Nav2 goal (3.41, 0.21) heading 84 deg; wall side: map", "sim_time": 20.5}
+{"state": "APPROACH", "detail": "approach pose reached", "sim_time": 36.8}
+{"state": "SEARCH", "detail": "target code not in view: turning to look for it", "sim_time": 36.8}
+{"state": "SEARCH", "detail": "target code found", "sim_time": 44.9}
+{"state": "ALIGN", "detail": "step 1: pre-final pose; errors +57.7 cm along, -27.5 cm across, -3.5 deg", "step": 1, "distance_error_m": 0.5772, "lateral_error_m": -0.2747, "yaw_error_deg": -3.47, "camera_to_code_m": 0.8772, "images": 6, "normal": "LiDAR wall line (65 points, rms 10 mm)", "sim_time": 46.8}
+{"state": "FAILED", "detail": "something too close while driving (LiDAR)", "time_s": 33.2, "sim_time": 53.7}

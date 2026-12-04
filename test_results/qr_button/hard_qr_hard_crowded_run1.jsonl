@@ -1,0 +1,2 @@
+{"state": "WAITING", "detail": "for TF map -> base_footprint, camera mounting, scan, Nav2", "sim_time": 20.9}
+{"state": "APPROACH", "detail": "Nav2 goal (2.72, -0.55) heading -11 deg; wall side: towards robot (wall not mapped yet)", "sim_time": 21.1}

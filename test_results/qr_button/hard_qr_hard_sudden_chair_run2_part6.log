@@ -1,0 +1,76 @@
+[INFO] [launch]: All log files can be found below /home/faysal/.ros/log/2026-12-04-02-38-06-990090-faysal-virtual-machine-63774
+[INFO] [launch]: Default logging verbosity is set to INFO
+[6_qr_button] target in the map frame: (3.875, -1.000)
+[INFO] [qr_detector-1]: process started with pid [63775]
+[INFO] [button_approach-2]: process started with pid [63777]
+[qr_detector-1] [INFO] [1796344688.082988984] [qr_detector]: OpenCV 4.7.0 (/home/faysal/.venvs/qr/lib/cv2), decoder wechat; target text "gas emergency button", code size 0.15 m
+[button_approach-2] [INFO] [1796344689.002108306] [button_approach]: [WAITING] for TF map -> base_footprint, camera mounting, scan, Nav2
+[qr_detector-1] [INFO] [1796344690.052250395] [qr_detector]: 0 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344690.057262369] [qr_detector]: 0 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796344692.321700671] [button_approach]: [APPROACH] Nav2 goal (2.88, -1.00) heading 0 deg; wall side: map
+[button_approach-2] [INFO] [1796344700.874591988] [button_approach]: [APPROACH] target code seen by the camera at (3.90, -0.99), 0.02 m from the given position: goals from the camera now
+[qr_detector-1] [INFO] [1796344701.902557434] [qr_detector]: 28 images in 10 s, target read in 8
+[qr_detector-1] [INFO] [1796344712.584356639] [qr_detector]: 28 images in 10 s, target read in 10
+[qr_detector-1] [INFO] [1796344723.375935434] [qr_detector]: 32 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344733.936898387] [qr_detector]: 27 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344744.573525367] [qr_detector]: 30 images in 10 s, target read in 10
+[button_approach-2] [INFO] [1796344753.860520280] [button_approach]: [APPROACH] approach pose reached
+[button_approach-2] [INFO] [1796344753.903761184] [button_approach]: Nav2 goal tolerance 0.050 m / 5.2 deg: set
+[qr_detector-1] [INFO] [1796344755.157916267] [qr_detector]: 31 images in 10 s, target read in 8
+[button_approach-2] [INFO] [1796344756.109257172] [button_approach]: align step 1: {'step': 1, 'distance_error_m': 0.4621, 'lateral_error_m': 0.0188, 'yaw_error_deg': 10.97, 'camera_to_code_m': 0.7621, 'images': 4, 'normal': 'LiDAR wall line (87 points, rms 10 mm)'}
+[button_approach-2] [INFO] [1796344756.110509869] [button_approach]: [ALIGN] step 1: pre-final pose (direct); errors +46.2 cm along, +1.9 cm across, +11.0 deg {'step': 1, 'distance_error_m': 0.4621, 'lateral_error_m': 0.0188, 'yaw_error_deg': 10.97, 'camera_to_code_m': 0.7621, 'images': 4, 'normal': 'LiDAR wall line (87 points, rms 10 mm)'}
+[qr_detector-1] [INFO] [1796344765.674393607] [qr_detector]: 31 images in 10 s, target read in 3
+[button_approach-2] [INFO] [1796344767.145060992] [button_approach]: [ALIGN] code lost: looking again
+[button_approach-2] [INFO] [1796344767.145575381] [button_approach]: [SEARCH] target code not in view: turning to look for it
+[button_approach-2] [WARN] [1796344767.977210249] [button_approach]: no room to turn to 40 deg: skipped
+[button_approach-2] [WARN] [1796344767.978941110] [button_approach]: no room to turn to -40 deg: skipped
+[button_approach-2] [WARN] [1796344768.815789196] [button_approach]: no room to turn to 90 deg: skipped
+[button_approach-2] [WARN] [1796344768.820311881] [button_approach]: no room to turn to 180 deg: skipped
+[button_approach-2] [WARN] [1796344768.823552388] [button_approach]: no room to turn to 270 deg: skipped
+[button_approach-2] [INFO] [1796344769.654947048] [button_approach]: [SEARCH] moving +0.7 m along the wall to look again
+[qr_detector-1] [INFO] [1796344776.154037272] [qr_detector]: 33 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344786.679815753] [qr_detector]: 30 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344797.267271382] [qr_detector]: 30 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344807.610215613] [qr_detector]: 30 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796344808.854161795] [button_approach]: [SEARCH] moving -0.7 m along the wall to look again
+[qr_detector-1] [INFO] [1796344818.035502420] [qr_detector]: 33 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344828.323922951] [qr_detector]: 30 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344838.678821335] [qr_detector]: 30 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344849.055861095] [qr_detector]: 33 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344859.534688082] [qr_detector]: 33 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344869.947546123] [qr_detector]: 32 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344880.232130213] [qr_detector]: 32 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344890.631026316] [qr_detector]: 33 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344901.143777033] [qr_detector]: 31 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344911.415855729] [qr_detector]: 36 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344921.696994308] [qr_detector]: 33 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796344925.304407694] [button_approach]: [SEARCH] moving +1.4 m along the wall to look again
+[qr_detector-1] [INFO] [1796344932.037232378] [qr_detector]: 33 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344942.403182335] [qr_detector]: 32 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344952.818383560] [qr_detector]: 33 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344963.231369376] [qr_detector]: 32 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796344973.062993113] [button_approach]: [SEARCH] moving -1.4 m along the wall to look again
+[qr_detector-1] [INFO] [1796344973.469876254] [qr_detector]: 30 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344983.886547036] [qr_detector]: 32 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796344994.417600810] [qr_detector]: 30 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345004.650492135] [qr_detector]: 31 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345015.037082819] [qr_detector]: 34 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796345025.248128115] [qr_detector]: 34 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796345025.888400804] [button_approach]: Nav2 goal tolerance 0.250 m / 14.3 deg: set
+[button_approach-2] [INFO] [1796345025.950302628] [button_approach]: [TARGET_NOT_FOUND] the target code was not seen near the given position {'time_s': 319.6}
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [button_approach-2]: sending signal 'SIGINT' to process[button_approach-2]
+[INFO] [qr_detector-1]: sending signal 'SIGINT' to process[qr_detector-1]
+[button_approach-2] Exception ignored in: <module 'threading' from '/usr/lib/python3.10/threading.py'>
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/usr/lib/python3.10/threading.py", line 1537, in _shutdown
+[button_approach-2]     atexit_call()
+[button_approach-2]   File "/usr/lib/python3.10/concurrent/futures/thread.py", line 31, in _python_exit
+[button_approach-2]     t.join()
+[button_approach-2]   File "/usr/lib/python3.10/threading.py", line 1096, in join
+[button_approach-2]     self._wait_for_tstate_lock()
+[button_approach-2]   File "/usr/lib/python3.10/threading.py", line 1116, in _wait_for_tstate_lock
+[button_approach-2]     if lock.acquire(block, timeout):
+[button_approach-2] KeyboardInterrupt: 
+[INFO] [button_approach-2]: process has finished cleanly [pid 63777]
+[INFO] [qr_detector-1]: process has finished cleanly [pid 63775]

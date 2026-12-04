@@ -395,6 +395,36 @@ specification v1.0 PDF, **this log takes precedence**.
   `house_qr` demo world); SUCCEEDED runs: camera-to-code 0.294–0.315 m, sideways ≤ 0.4 cm,
   heading ≤ 0.8°, no contact; never aligned on a decoy. Nav2 start-up hung twice in about 20
   starts (not a mission result). `test_results/qr_button/README.md`.
+- **Hard tests (asked by the user, 2026-12-04)** — 7 scenarios in `scripts/scenarios/qr_hard_*`:
+  crowded wall with near-miss texts ("gas emergency", "gas emergency button old") 0.30 m from
+  the target + chairs + position 0.3 m wrong; code 0.35 m from a corner; 0.95 m corridor; chair
+  in front of the code; position 1.3 m wrong; a chair appearing during the alignment; the big
+  building (about 28 m). They found, and the node now has:
+  RANSAC wall line (a corner mixed two walls); approach distance down to 0.45 m where 1 m is not
+  free; search along the wall (±0.7, ±1.4 m); 10 s limit for Nav2 to accept a goal and a
+  no-progress watchdog (once Nav2 never answered: 600 s standing); the first wall-side guess kept
+  until the wall is mapped; A* waypoints on the SLAM map for goals beyond Nav2's rolling 20 m
+  window (big building: "approach pose not reachable"); **hysteresis** for the approach goal
+  (it jumped 1 m back and forth next to a chair, 52 new goals in 600 s — the oscillation the
+  user saw); backing off instead of big turns next to a wall; slowing down near obstacles
+  (stopped 2.2 cm from a chair leg at full speed).
+- **LiDAR and camera together (user, 2026-12-04):** "the robot uses the LiDAR for navigation and
+  obstacle avoidance until the camera detects the code; motion control stays with the LiDAR so
+  it can re-plan another path". Implemented: Nav2 drives the whole approach; every camera
+  reading of the target is put on the map, and once read its position replaces the given one
+  (Nav2 gets the corrected goal); in ALIGN, big corrections, blocked direct moves and moves
+  without room to turn go to Nav2; a code seen only from the side makes Nav2 go in front of it.
+  **Tried and dropped:** Nav2 also for the final positioning with a 3 cm / 2.9° goal tolerance:
+  the controller hunted round the goal and Nav2's progress check failed (45 s for 0.33 m,
+  recoveries); the user saw it oscillate and said the previous way was better. The last
+  centimetres stay direct (slow, LiDAR-checked), with Nav2 as the fallback.
+- **CPU:** with Gazebo + window, RViz, Nav2, Hector and the QR reader (and Firefox in the VM) the
+  load reached 9–15 on 4 cores; Nav2's loops fell to 5–10 Hz ("collision ahead", patience
+  exceeded). `qr_detector` now reads at most 4 images per second, always the newest.
+- **Known limits:** the 0.95 m corridor is beyond the robot (0.82 m turning circle + margins):
+  it ends FAILED (blocked) — and once Nav2 climbed an object there (tilt 27.8°, the open M5.8
+  problem of gaps narrower than the robot); Hector drifted 30–34 cm over the 28 m big-building
+  way (the alignment is relative and was still within 0.4 cm).
 
 ---
 

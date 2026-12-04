@@ -1,0 +1,222 @@
+[INFO] [launch]: All log files can be found below /home/faysal/.ros/log/2026-12-04-02-01-45-421242-faysal-virtual-machine-51306
+[INFO] [launch]: Default logging verbosity is set to INFO
+[6_qr_button] target in the map frame: (3.700, -0.750)
+[INFO] [qr_detector-1]: process started with pid [51309]
+[INFO] [button_approach-2]: process started with pid [51311]
+[qr_detector-1] [INFO] [1796342506.188838231] [qr_detector]: OpenCV 4.7.0 (/home/faysal/.venvs/qr/lib/cv2), decoder wechat; target text "gas emergency button", code size 0.15 m
+[button_approach-2] [INFO] [1796342507.329303178] [button_approach]: [WAITING] for TF map -> base_footprint, camera mounting, scan, Nav2
+[qr_detector-1] [INFO] [1796342507.856294750] [qr_detector]: 0 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342508.606887007] [button_approach]: [APPROACH] Nav2 goal (2.70, -0.77) heading 1 deg; wall side: map
+[button_approach-2] [INFO] [1796342513.136468446] [button_approach]: approach pose changed by 0.57 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342513.218927433] [button_approach]: [APPROACH] Nav2 goal (2.95, -0.26) heading -33 deg; wall side: map
+[qr_detector-1] [INFO] [1796342515.444609186] [qr_detector]: 37 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342515.512321347] [button_approach]: approach pose changed by 0.98 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342515.580683586] [button_approach]: [APPROACH] Nav2 goal (2.99, -1.24) heading 35 deg; wall side: map
+[button_approach-2] [INFO] [1796342522.033569992] [button_approach]: approach pose changed by 0.99 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342522.101522145] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -35 deg; wall side: map
+[button_approach-2] [INFO] [1796342524.225291185] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342524.285817087] [button_approach]: [APPROACH] Nav2 goal (3.06, -1.26) heading 39 deg; wall side: map
+[qr_detector-1] [INFO] [1796342525.984695569] [qr_detector]: 53 images in 10 s, target read in 25
+[button_approach-2] [INFO] [1796342530.732197151] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342530.794177280] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796342536.503061034] [qr_detector]: 64 images in 10 s, target read in 8
+[button_approach-2] [INFO] [1796342545.526289446] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342545.578926706] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342546.958085453] [qr_detector]: 59 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342556.230250973] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342556.267574580] [button_approach]: [APPROACH] Nav2 goal (3.05, -0.25) heading -38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342557.717031461] [qr_detector]: 58 images in 10 s, target read in 11
+[button_approach-2] [INFO] [1796342558.458406203] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342558.545922463] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 37 deg; wall side: map
+[button_approach-2] [INFO] [1796342560.666437431] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342560.729190643] [button_approach]: [APPROACH] Nav2 goal (3.01, -0.24) heading -37 deg; wall side: map
+[qr_detector-1] [INFO] [1796342568.200420227] [qr_detector]: 60 images in 10 s, target read in 7
+[qr_detector-1] [INFO] [1796342578.348824671] [qr_detector]: 59 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342581.627732069] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342581.665651688] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342589.078983915] [qr_detector]: 57 images in 10 s, target read in 4
+[button_approach-2] [INFO] [1796342590.028079344] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342590.084330670] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796342599.654437633] [qr_detector]: 70 images in 10 s, target read in 4
+[button_approach-2] [INFO] [1796342602.762476821] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342602.831773874] [button_approach]: [APPROACH] Nav2 goal (3.06, -1.26) heading 39 deg; wall side: map
+[qr_detector-1] [INFO] [1796342610.219771935] [qr_detector]: 61 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342613.369040335] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342613.427672575] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -35 deg; wall side: map
+[qr_detector-1] [INFO] [1796342620.751396605] [qr_detector]: 65 images in 10 s, target read in 15
+[button_approach-2] [INFO] [1796342628.234124287] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342628.293218720] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342631.320564979] [qr_detector]: 58 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342641.082595527] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342641.141207879] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796342641.773116714] [qr_detector]: 56 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342651.724455471] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342651.790364596] [button_approach]: [APPROACH] Nav2 goal (3.06, -1.26) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342652.412003104] [qr_detector]: 63 images in 10 s, target read in 11
+[button_approach-2] [INFO] [1796342658.326432489] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342658.369023093] [button_approach]: [APPROACH] Nav2 goal (3.04, -0.26) heading -37 deg; wall side: map
+[button_approach-2] [INFO] [1796342662.842973993] [button_approach]: approach pose changed by 0.34 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342662.889999496] [button_approach]: [APPROACH] Nav2 goal (2.70, -0.25) heading -27 deg; wall side: map
+[qr_detector-1] [INFO] [1796342663.494737303] [qr_detector]: 62 images in 10 s, target read in 9
+[button_approach-2] [INFO] [1796342667.260441257] [button_approach]: approach pose changed by 0.30 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342667.323058750] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[button_approach-2] [INFO] [1796342671.698288089] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342671.734090318] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342674.614646088] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342685.289122173] [qr_detector]: 53 images in 10 s, target read in 11
+[button_approach-2] [INFO] [1796342691.585089614] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342691.650175579] [button_approach]: [APPROACH] Nav2 goal (3.05, -0.25) heading -38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342696.802780592] [qr_detector]: 54 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342710.173259187] [button_approach]: approach pose changed by 0.35 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342710.228532714] [button_approach]: [APPROACH] Nav2 goal (2.70, -0.25) heading -27 deg; wall side: map
+[qr_detector-1] [INFO] [1796342710.734387976] [qr_detector]: 52 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342716.066572487] [button_approach]: approach pose changed by 0.30 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342716.161204347] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[button_approach-2] [INFO] [1796342723.930727791] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342724.035858695] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342724.474348059] [qr_detector]: 53 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342735.344786968] [qr_detector]: 56 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342737.599311589] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342737.661762524] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[button_approach-2] [INFO] [1796342746.417622431] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342746.484716870] [button_approach]: [APPROACH] Nav2 goal (3.06, -1.26) heading 39 deg; wall side: map
+[qr_detector-1] [INFO] [1796342746.686279106] [qr_detector]: 65 images in 10 s, target read in 5
+[button_approach-2] [INFO] [1796342748.791546555] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342748.889258999] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -35 deg; wall side: map
+[button_approach-2] [INFO] [1796342755.726186162] [button_approach]: approach pose changed by 1.02 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342755.804837658] [button_approach]: [APPROACH] Nav2 goal (3.06, -1.26) heading 39 deg; wall side: map
+[qr_detector-1] [INFO] [1796342758.114272586] [qr_detector]: 61 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342762.778604156] [button_approach]: approach pose changed by 1.02 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342762.841342582] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[button_approach-2] [INFO] [1796342765.028136936] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342765.102550805] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342769.035804590] [qr_detector]: 60 images in 10 s, target read in 22
+[button_approach-2] [INFO] [1796342771.479523809] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342771.518689726] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796342779.732044347] [qr_detector]: 63 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342788.513383783] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342788.581130161] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342790.198630793] [qr_detector]: 64 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342801.020619759] [qr_detector]: 62 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342803.627348049] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342803.697465215] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796342811.828015693] [qr_detector]: 58 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342821.322531180] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342821.393376112] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342822.863458972] [qr_detector]: 55 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342828.150680494] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342828.220377400] [button_approach]: [APPROACH] Nav2 goal (3.05, -0.25) heading -38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342834.207059763] [qr_detector]: 55 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342835.092335737] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342835.134147339] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 37 deg; wall side: map
+[button_approach-2] [INFO] [1796342839.528886419] [button_approach]: approach pose changed by 0.99 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342839.607033172] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[button_approach-2] [INFO] [1796342844.115179283] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342844.181237840] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796342845.309302539] [qr_detector]: 64 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342856.224552348] [qr_detector]: 62 images in 10 s, target read in 4
+[button_approach-2] [INFO] [1796342857.530429233] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342857.585920530] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342867.555186187] [qr_detector]: 58 images in 10 s, target read in 3
+[button_approach-2] [INFO] [1796342870.800002147] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342870.862354122] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796342878.399392656] [qr_detector]: 60 images in 10 s, target read in 9
+[button_approach-2] [INFO] [1796342886.549577619] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342886.620182080] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342889.462386135] [qr_detector]: 54 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342897.720345995] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342897.777126356] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796342900.779537757] [qr_detector]: 65 images in 10 s, target read in 1
+[button_approach-2] [INFO] [1796342908.802563070] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342908.867045715] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.26) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342911.683398540] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342923.185841606] [qr_detector]: 63 images in 10 s, target read in 2
+[button_approach-2] [INFO] [1796342924.535762090] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342924.588573631] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796342934.173837366] [qr_detector]: 54 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342938.011433196] [button_approach]: approach pose changed by 0.99 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342938.059034653] [button_approach]: [APPROACH] Nav2 goal (3.04, -1.24) heading 37 deg; wall side: map
+[qr_detector-1] [INFO] [1796342945.075878831] [qr_detector]: 59 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342951.387990029] [button_approach]: approach pose changed by 0.99 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342951.434004159] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796342956.095495904] [qr_detector]: 55 images in 10 s, target read in 2
+[button_approach-2] [INFO] [1796342964.268353450] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342964.328306811] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796342966.901619333] [qr_detector]: 54 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796342977.607896465] [qr_detector]: 61 images in 10 s, target read in 19
+[button_approach-2] [INFO] [1796342981.415855503] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342981.472958908] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796342988.191055024] [qr_detector]: 65 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796342994.313780186] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342994.358484454] [button_approach]: [APPROACH] Nav2 goal (3.06, -1.26) heading 38 deg; wall side: map
+[button_approach-2] [INFO] [1796342996.494225646] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796342996.555634336] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796342999.141138252] [qr_detector]: 63 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343001.162458177] [button_approach]: approach pose changed by 1.02 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343001.234366358] [button_approach]: [APPROACH] Nav2 goal (3.06, -1.26) heading 39 deg; wall side: map
+[qr_detector-1] [INFO] [1796343010.490541496] [qr_detector]: 64 images in 10 s, target read in 4
+[button_approach-2] [INFO] [1796343014.462882392] [button_approach]: approach pose changed by 1.02 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343014.529520467] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796343021.031692274] [qr_detector]: 62 images in 10 s, target read in 4
+[button_approach-2] [INFO] [1796343023.019161309] [button_approach]: approach pose changed by 1.02 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343023.082420819] [button_approach]: [APPROACH] Nav2 goal (3.06, -1.27) heading 39 deg; wall side: map
+[button_approach-2] [INFO] [1796343025.258550023] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343025.342176649] [button_approach]: [APPROACH] Nav2 goal (2.99, -0.26) heading -35 deg; wall side: map
+[button_approach-2] [INFO] [1796343027.506512055] [button_approach]: approach pose changed by 0.31 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343027.556034627] [button_approach]: [APPROACH] Nav2 goal (2.68, -0.28) heading -25 deg; wall side: map
+[button_approach-2] [INFO] [1796343029.688386456] [button_approach]: approach pose changed by 1.05 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343029.778401816] [button_approach]: [APPROACH] Nav2 goal (3.06, -1.26) heading 39 deg; wall side: map
+[qr_detector-1] [INFO] [1796343032.019152072] [qr_detector]: 54 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343043.413241855] [qr_detector]: 60 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343045.928532271] [button_approach]: approach pose changed by 1.02 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343045.984949442] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796343054.302271737] [qr_detector]: 49 images in 10 s, target read in 8
+[button_approach-2] [INFO] [1796343056.979113579] [button_approach]: approach pose changed by 1.02 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343057.047441190] [button_approach]: [APPROACH] Nav2 goal (3.02, -1.27) heading 37 deg; wall side: map
+[button_approach-2] [INFO] [1796343063.817373503] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343063.881324388] [button_approach]: [APPROACH] Nav2 goal (3.04, -0.26) heading -37 deg; wall side: map
+[qr_detector-1] [INFO] [1796343065.290362868] [qr_detector]: 59 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343075.077165707] [button_approach]: approach pose changed by 0.99 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343075.166788147] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796343076.668095715] [qr_detector]: 67 images in 10 s, target read in 9
+[button_approach-2] [INFO] [1796343084.100758233] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343084.137942238] [button_approach]: [APPROACH] Nav2 goal (3.05, -0.25) heading -38 deg; wall side: map
+[qr_detector-1] [INFO] [1796343087.551798629] [qr_detector]: 62 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343098.239704237] [qr_detector]: 65 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343103.088755693] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343103.156839104] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796343108.835739894] [qr_detector]: 58 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343111.821486078] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343111.882624083] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796343119.612576845] [qr_detector]: 60 images in 10 s, target read in 2
+[button_approach-2] [INFO] [1796343122.784524857] [button_approach]: approach pose changed by 1.02 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343122.843957095] [button_approach]: [APPROACH] Nav2 goal (3.06, -1.26) heading 39 deg; wall side: map
+[qr_detector-1] [INFO] [1796343130.367517922] [qr_detector]: 58 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343136.118662660] [button_approach]: approach pose changed by 1.02 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343136.181982278] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796343141.761190008] [qr_detector]: 62 images in 10 s, target read in 1
+[button_approach-2] [INFO] [1796343143.013323360] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343143.089471085] [button_approach]: [APPROACH] Nav2 goal (3.06, -1.26) heading 38 deg; wall side: map
+[button_approach-2] [INFO] [1796343149.804548143] [button_approach]: approach pose changed by 1.01 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343149.873881945] [button_approach]: [APPROACH] Nav2 goal (3.00, -0.25) heading -36 deg; wall side: map
+[qr_detector-1] [INFO] [1796343152.716757903] [qr_detector]: 60 images in 10 s, target read in 14
+[button_approach-2] [INFO] [1796343158.535117082] [button_approach]: approach pose changed by 1.00 m (wall side: map): new Nav2 goal
+[button_approach-2] [INFO] [1796343158.596415658] [button_approach]: [APPROACH] Nav2 goal (3.05, -1.25) heading 38 deg; wall side: map
+[qr_detector-1] [INFO] [1796343163.705548901] [qr_detector]: 59 images in 10 s, target read in 2
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [button_approach-2]: sending signal 'SIGINT' to process[button_approach-2]
+[INFO] [qr_detector-1]: sending signal 'SIGINT' to process[qr_detector-1]
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 927, in <module>
+[button_approach-2]     main()
+[button_approach-2]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach", line 921, in main
+[button_approach-2]     node.destroy_node()
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1685, in destroy_node
+[button_approach-2]     self.destroy_publisher(self._publishers[0])
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1565, in destroy_publisher
+[button_approach-2]     publisher.destroy()
+[button_approach-2]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 99, in destroy
+[button_approach-2]     self.__publisher.destroy_when_not_in_use()
+[button_approach-2] KeyboardInterrupt
+[ERROR] [button_approach-2]: process has died [pid 51311, exit code -2, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/button_approach --ros-args -r __node:=button_approach --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml --params-file /tmp/launch_params_k61hby20'].
+[INFO] [qr_detector-1]: process has finished cleanly [pid 51309]

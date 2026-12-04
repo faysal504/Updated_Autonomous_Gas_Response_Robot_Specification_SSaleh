@@ -40,6 +40,9 @@ PLATES = {
     'qr_electrical_panel': 'electrical panel',
     'qr_water_valve': 'water valve',
     'qr_gas_meter': 'gas meter',
+    # near-misses for the hard tests: start like the target text but are not it
+    'qr_gas_emergency': 'gas emergency',
+    'qr_gas_button_old': 'gas emergency button old',
 }
 
 VERSION = 2            # 25 x 25 modules

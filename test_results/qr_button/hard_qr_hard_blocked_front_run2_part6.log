@@ -1,0 +1,72 @@
+[INFO] [launch]: All log files can be found below /home/faysal/.ros/log/2026-12-04-02-13-30-714648-faysal-virtual-machine-54526
+[INFO] [launch]: Default logging verbosity is set to INFO
+[6_qr_button] target in the map frame: (3.875, -1.000)
+[INFO] [qr_detector-1]: process started with pid [54527]
+[INFO] [button_approach-2]: process started with pid [54529]
+[qr_detector-1] [INFO] [1796343212.616960344] [qr_detector]: OpenCV 4.7.0 (/home/faysal/.venvs/qr/lib/cv2), decoder wechat; target text "gas emergency button", code size 0.15 m
+[button_approach-2] [INFO] [1796343212.620214249] [button_approach]: [WAITING] for TF map -> base_footprint, camera mounting, scan, Nav2
+[qr_detector-1] [INFO] [1796343213.886231896] [qr_detector]: 0 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343215.405737056] [button_approach]: [APPROACH] Nav2 goal (2.88, -1.01) heading 1 deg; wall side: map
+[qr_detector-1] [INFO] [1796343222.625596976] [qr_detector]: 45 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343232.964774057] [qr_detector]: 59 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343243.200520921] [qr_detector]: 52 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343253.863730088] [qr_detector]: 62 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343257.916469824] [button_approach]: [APPROACH] approach pose reached
+[button_approach-2] [INFO] [1796343257.917302594] [button_approach]: [SEARCH] target code not in view: turning to look for it
+[qr_detector-1] [INFO] [1796343264.056375514] [qr_detector]: 63 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343274.758645513] [qr_detector]: 62 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343285.521654827] [qr_detector]: 59 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343295.930665219] [qr_detector]: 55 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343305.929306677] [button_approach]: [SEARCH] moving +0.7 m along the wall to look again
+[qr_detector-1] [INFO] [1796343306.588212563] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343317.118581031] [qr_detector]: 57 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343327.692920226] [qr_detector]: 61 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343338.209156883] [qr_detector]: 52 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343348.526582191] [qr_detector]: 64 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343358.029154747] [button_approach]: [SEARCH] moving -0.7 m along the wall to look again
+[qr_detector-1] [INFO] [1796343359.055462053] [qr_detector]: 60 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343369.383697661] [qr_detector]: 60 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343379.787594359] [qr_detector]: 59 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343389.963479767] [qr_detector]: 71 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343399.998166445] [button_approach]: [SEARCH] moving +1.4 m along the wall to look again
+[qr_detector-1] [INFO] [1796343400.547115331] [qr_detector]: 67 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343411.061080917] [qr_detector]: 61 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343421.580203101] [qr_detector]: 60 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343432.089215099] [qr_detector]: 57 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343443.068034491] [qr_detector]: 66 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343453.487656379] [qr_detector]: 69 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343458.532920015] [button_approach]: [SEARCH] moving -1.4 m along the wall to look again
+[qr_detector-1] [INFO] [1796343463.952897665] [qr_detector]: 65 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343474.668887802] [qr_detector]: 61 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343485.329025155] [qr_detector]: 57 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343495.716307757] [qr_detector]: 62 images in 10 s, target read in 0
+[qr_detector-1] [INFO] [1796343505.942855868] [qr_detector]: 63 images in 10 s, target read in 0
+[button_approach-2] [INFO] [1796343512.285656292] [button_approach]: [TARGET_NOT_FOUND] the target code was not seen near the given position {'time_s': 282.7}
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [button_approach-2]: sending signal 'SIGINT' to process[button_approach-2]
+[INFO] [qr_detector-1]: sending signal 'SIGINT' to process[qr_detector-1]
+[qr_detector-1] Traceback (most recent call last):
+[qr_detector-1]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector", line 301, in <module>
+[qr_detector-1]     main()
+[qr_detector-1]   File "/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector", line 295, in main
+[qr_detector-1]     node.destroy_node()
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1685, in destroy_node
+[qr_detector-1]     self.destroy_publisher(self._publishers[0])
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/node.py", line 1565, in destroy_publisher
+[qr_detector-1]     publisher.destroy()
+[qr_detector-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/publisher.py", line 99, in destroy
+[qr_detector-1]     self.__publisher.destroy_when_not_in_use()
+[qr_detector-1] KeyboardInterrupt
+[button_approach-2] Exception ignored in: <module 'threading' from '/usr/lib/python3.10/threading.py'>
+[button_approach-2] Traceback (most recent call last):
+[button_approach-2]   File "/usr/lib/python3.10/threading.py", line 1537, in _shutdown
+[button_approach-2]     atexit_call()
+[button_approach-2]   File "/usr/lib/python3.10/concurrent/futures/thread.py", line 31, in _python_exit
+[button_approach-2]     t.join()
+[button_approach-2]   File "/usr/lib/python3.10/threading.py", line 1096, in join
+[button_approach-2]     self._wait_for_tstate_lock()
+[button_approach-2]   File "/usr/lib/python3.10/threading.py", line 1116, in _wait_for_tstate_lock
+[button_approach-2]     if lock.acquire(block, timeout):
+[button_approach-2] KeyboardInterrupt: 
+[ERROR] [qr_detector-1]: process has died [pid 54527, exit code -2, cmd '/home/faysal/gas_response_robot/install/gas_robot_bringup/lib/gas_robot_bringup/qr_detector --ros-args -r __node:=qr_detector --params-file /home/faysal/gas_response_robot/install/gas_robot_bringup/share/gas_robot_bringup/config/qr_button.yaml'].
+[INFO] [button_approach-2]: process has finished cleanly [pid 54529]

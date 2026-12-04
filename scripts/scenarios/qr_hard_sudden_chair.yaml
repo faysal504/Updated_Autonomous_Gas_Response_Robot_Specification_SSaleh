@@ -1,0 +1,12 @@
+# M5.9 N hard test H6: a chair appears between the robot and the wall as soon as the
+# alignment starts (centre 0.40 m in front of the robot's front). The robot must stop without
+# touching it: FAILED (something too close) or, if it can, still finish safely.
+world: turtlebot3_house_closed
+start: [-4.0, 4.0]
+target: [-0.125, 3.0]
+expect: fail_safe
+true_target: qr_gas_button
+plates:
+  - {name: qr_gas_button, at: [-0.125, 3.00], yaw_deg: 180}
+during:
+  - {when_state: ALIGN, spawn: chair_sudden, ahead_m: 0.40}

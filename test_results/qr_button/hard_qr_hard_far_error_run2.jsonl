@@ -1,0 +1,7 @@
+{"state": "WAITING", "detail": "for TF map -> base_footprint, camera mounting, scan, Nav2", "sim_time": 22.0}
+{"state": "APPROACH", "detail": "Nav2 goal (2.88, 0.26) heading 2 deg; wall side: map", "sim_time": 22.4}
+{"state": "APPROACH", "detail": "approach pose reached", "sim_time": 33.3}
+{"state": "SEARCH", "detail": "target code not in view: turning to look for it", "sim_time": 33.3}
+{"state": "SEARCH", "detail": "target code found", "sim_time": 42.7}
+{"state": "ALIGN", "detail": "code lost: looking again", "sim_time": 44.9}
+{"state": "FAILED", "detail": "the code was lost during alignment", "time_s": 24.7, "sim_time": 47.1}

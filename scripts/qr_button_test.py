@@ -8,9 +8,17 @@ For one scenario file (scripts/scenarios/qr_*.yaml) the script:
   4. waits for the end state on /button_approach/status (SUCCEEDED, FAILED, TARGET_NOT_FOUND),
   5. measures the TRUE result from Gazebo: camera-to-code distance error, sideways error of the
      code from the robot's centre line, heading error to the wall, which plate the robot faces,
-     the largest tilt (contact / climbing), distance driven, time; and Hector's pose error,
+     the largest tilt (contact / climbing), the smallest clearance between the robot's outline
+     and any chair leg, distance driven, time; and Hector's pose error,
   6. appends one row to the CSV, saves every status message to <csv>_<scenario>_runN.jsonl and
      the last annotated camera image (/qr/image_annotated) to <csv>_<scenario>_runN_camera.jpg.
+
+Scenario keys: world, start, target, expect (succeed | not_found | fail_safe), true_target,
+plates [{name, model (default = name), at, yaw_deg}], chairs [{name, at}], optional
+during [{when_state: ALIGN, spawn: <name>, ahead_m: 0.4}] (a chair put in front of the robot,
+its centre ahead_m in front of the robot's front, the first time that state is reported),
+target_yaw, timeout_s. fail_safe = the robot cannot do it: pass when it ends FAILED or
+TARGET_NOT_FOUND without contact.
 
 Usage (development PC; fresh start of Parts 1, 3, 4 for every run, robot not moved):
   ros2 launch gas_robot_bringup 1_simulation.launch.py robot:=gas_robot odom:=none \\
@@ -50,6 +58,11 @@ CAMERA_X = 0.28            # camera position in base_footprint (urdf/gas_robot.u
 FINAL_DISTANCE = 0.30      # config/qr_button.yaml final_distance
 PLATE_HEIGHT = 0.40
 THICKNESS = 0.005
+CHAIR_LEGS = [(0.2, 0.2), (0.2, -0.2), (-0.2, 0.2), (-0.2, -0.2)]   # models/test_chair
+LEG_HALF = 0.015
+with open(os.path.join(HERE, '..', 'src', 'gas_robot_bringup', 'config', 'gas_robot.yaml')) as f:
+    FOOTPRINT = json.loads(
+        yaml.safe_load(f)['scan_body_filter']['ros__parameters']['footprint'])
 END_STATES = ('SUCCEEDED', 'FAILED', 'TARGET_NOT_FOUND')
 
 
@@ -67,6 +80,28 @@ def wrap(a):
     return math.atan2(math.sin(a), math.cos(a))
 
 
+def outline_clearance(robot, points):
+    """Smallest distance from the robot outline (true pose) to any of the points minus the
+    leg half-size; negative = overlap."""
+    rx, ry, ryaw = robot
+    c, s = math.cos(ryaw), math.sin(ryaw)
+    poly = [(rx + c * x - s * y, ry + s * x + c * y) for x, y in FOOTPRINT]
+    best = float('inf')
+    for px, py in points:
+        inside = False
+        d = float('inf')
+        for i in range(len(poly)):
+            (ax, ay), (bx, by) = poly[i], poly[(i + 1) % len(poly)]
+            if (ay > py) != (by > py) and px < ax + (py - ay) * (bx - ax) / (by - ay):
+                inside = not inside
+            abx, aby = bx - ax, by - ay
+            t = max(0.0, min(1.0, ((px - ax) * abx + (py - ay) * aby)
+                             / max(abx * abx + aby * aby, 1e-12)))
+            d = min(d, math.hypot(px - (ax + t * abx), py - (ay + t * aby)))
+        best = min(best, (-d if inside else d) - LEG_HALF)
+    return best
+
+
 class Watcher(Node):
     def __init__(self, log_path):
         super().__init__('qr_button_test',
@@ -75,6 +110,8 @@ class Watcher(Node):
         self.dist = 0.0
         self.max_tilt = 0.0
         self.status = None
+        self.legs = []                 # chair leg centres (world)
+        self.min_clearance = float('inf')
         self.log = open(log_path, 'w')
         self.create_subscription(Odometry, 'odom_ground_truth', self.on_truth, 10)
         self.create_subscription(
@@ -94,6 +131,11 @@ class Watcher(Node):
             self.dist += math.hypot(cur[0] - self.truth[0], cur[1] - self.truth[1])
         self.truth = cur
         self.max_tilt = max(self.max_tilt, tilt_of(p.orientation))
+        if self.legs:
+            self.min_clearance = min(self.min_clearance, outline_clearance(cur, self.legs))
+
+    def add_chair(self, x, y):
+        self.legs += [(x + lx, y + ly) for lx, ly in CHAIR_LEGS]
 
     def on_image(self, msg):
         self.image = msg
@@ -186,8 +228,10 @@ def main():
             w.spawn_model(p['name'], p.get('model', p['name']), p['at'][0], p['at'][1],
                           PLATE_HEIGHT, yaw)
     for c in scen.get('chairs', []) or []:
-        w.spawn_model(c['name'], 'test_chair', c['at'][0], c['at'][1], 0.0, 0.0)
+        if w.spawn_model(c['name'], 'test_chair', c['at'][0], c['at'][1], 0.0, 0.0):
+            w.add_chair(c['at'][0], c['at'][1])
     w.wait(2.0)
+    events = list(scen.get('during', []) or [])
 
     tx, ty = scen['target']
     args = ['ros2', 'launch', 'gas_robot_bringup', '6_qr_button.launch.py',
@@ -204,6 +248,20 @@ def main():
         w.wait(0.2)
         if w.status and w.status['state'] in END_STATES:
             break
+        for ev in list(events):
+            if w.status and w.status['state'] == ev['when_state']:
+                events.remove(ev)
+                rx, ry, ryaw = w.truth
+                front = max(x for x, _ in FOOTPRINT)
+                d = front + float(ev['ahead_m'])
+                cx, cy = rx + d * math.cos(ryaw), ry + d * math.sin(ryaw)
+                print(f"  EVENT at {ev['when_state']}: chair {ev['spawn']} {ev['ahead_m']} m "
+                      'in front of the robot', flush=True)
+                if w.spawn_model(ev['spawn'], 'test_chair', cx, cy, 0.0, ryaw):
+                    # legs turned with the robot heading
+                    c, s = math.cos(ryaw), math.sin(ryaw)
+                    w.legs += [(cx + c * lx - s * ly, cy + s * lx + c * ly)
+                               for lx, ly in CHAIR_LEGS]
         if w.get_clock().now().nanoseconds * 1e-9 - t0 > timeout:
             w.status = {'state': 'TIMEOUT', 'detail': f'no end state within {timeout:.0f} s'}
             print('  TIMEOUT', flush=True)
@@ -244,6 +302,7 @@ def main():
            'expected': scen['expect'], 'detail': w.status.get('detail', ''),
            'time_s': round(elapsed, 1), 'distance_driven_m': round(w.dist, 2),
            'max_tilt_deg': round(w.max_tilt, 2), 'faced_plate': faced,
+           'min_chair_clearance_m': (round(w.min_clearance, 3) if w.legs else ''),
            'hector_error_m': hector_err,
            'final_x': round(robot[0], 3), 'final_y': round(robot[1], 3),
            'final_yaw_deg': round(math.degrees(robot[2]), 2)}
@@ -258,8 +317,10 @@ def main():
     for k in ('distance_error_m', 'lateral_error_m', 'yaw_error_deg', 'step'):
         if k in w.status:
             row['robot_says_' + k] = w.status[k]
-    expected_state = 'SUCCEEDED' if scen['expect'] == 'succeed' else 'TARGET_NOT_FOUND'
-    row['pass'] = (row['state'] == expected_state and row['max_tilt_deg'] <= 2.0
+    expected = {'succeed': ('SUCCEEDED',), 'not_found': ('TARGET_NOT_FOUND',),
+                'fail_safe': ('FAILED', 'TARGET_NOT_FOUND')}[scen['expect']]
+    no_contact = row['max_tilt_deg'] <= 2.0 and (not w.legs or w.min_clearance > 0.01)
+    row['pass'] = (row['state'] in expected and no_contact
                    and (scen['expect'] != 'succeed' or (
                        faced == scen['true_target']
                        and abs(row['distance_error_m']) <= 0.03
@@ -270,7 +331,8 @@ def main():
     keys = ['scenario', 'run', 'pass', 'state', 'expected', 'faced_plate', 'camera_to_code_m',
             'distance_error_m', 'lateral_error_m', 'yaw_error_deg', 'robot_says_distance_error_m',
             'robot_says_lateral_error_m', 'robot_says_yaw_error_deg', 'robot_says_step',
-            'time_s', 'distance_driven_m', 'max_tilt_deg', 'hector_error_m', 'final_x',
+            'time_s', 'distance_driven_m', 'max_tilt_deg', 'min_chair_clearance_m',
+            'hector_error_m', 'final_x',
             'final_y', 'final_yaw_deg', 'detail']
     new = not os.path.exists(out_path)
     with open(out_path, 'a', newline='') as f:

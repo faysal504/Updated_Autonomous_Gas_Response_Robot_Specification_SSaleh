@@ -1,0 +1,9 @@
+{"state": "WAITING", "detail": "for TF map -> base_footprint, camera mounting, scan, Nav2", "sim_time": 133.1}
+{"state": "APPROACH", "detail": "Nav2 goal (2.88, -1.07) heading 4 deg; wall side: map", "sim_time": 133.8}
+{"state": "APPROACH", "detail": "approach pose reached", "sim_time": 148.6}
+{"state": "SEARCH", "detail": "target code not in view: turning to look for it", "sim_time": 148.6}
+{"state": "SEARCH", "detail": "moving +0.7 m along the wall to look again", "sim_time": 194.1}
+{"state": "SEARCH", "detail": "moving -0.7 m along the wall to look again", "sim_time": 237.0}
+{"state": "SEARCH", "detail": "moving +1.4 m along the wall to look again", "sim_time": 278.3}
+{"state": "SEARCH", "detail": "moving -1.4 m along the wall to look again", "sim_time": 330.6}
+{"state": "TARGET_NOT_FOUND", "detail": "the target code was not seen near the given position", "time_s": 269.3, "sim_time": 403.1}
